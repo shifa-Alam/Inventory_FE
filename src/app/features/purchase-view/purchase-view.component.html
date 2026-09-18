@@ -4,7 +4,7 @@
     <div class="page-header" style="margin-bottom:0">
       <div>
         <h2>{{ 'purchase_view.title' | translate }}</h2>
-        <p class="sub">Amira Traders — Wholesale System</p>
+        <p class="sub">{{ settings.shop_name }}</p>
       </div>
       <button class="btn btn-ghost" (click)="location.back()" style="margin-right:8px">
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
@@ -22,8 +22,11 @@
     <!-- Doc header -->
     <div class="doc-header">
       <div class="company-info">
-        <div class="company-name">Amira Traders</div>
-        <div class="company-sub">Wholesale Distribution System · Dhaka, Bangladesh</div>
+        <img *ngIf="settings.logo_url" class="company-logo" [src]="settings.logo_url" alt="" />
+        <div class="company-name">{{ settings.shop_name }}</div>
+        <div class="company-sub" *ngIf="settings.shop_sub || settings.address">
+          {{ settings.shop_sub }}{{ settings.shop_sub && settings.address ? ' · ' : '' }}{{ settings.address }}
+        </div>
       </div>
       <div class="inv-meta">
         <div class="inv-badge">{{ 'purchase_view.purchase_order' | translate }}</div>

@@ -42,6 +42,7 @@ export class InvoiceCodeComponent implements AfterViewInit, OnChanges {
         format: 'CODE128',
         displayValue: true,
         fontSize: 12,
+        fontOptions: 'bold',
         height: 38,
         width: 1.4,
         margin: 0,

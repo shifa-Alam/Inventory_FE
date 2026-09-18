@@ -169,28 +169,97 @@
   .exp-list { padding: 8px 12px 14px; }
 }
 
-/* ── Print ──
-   Whitespace lives in padding, never @page margin: the print dialog's
-   Default/None/Minimum choice overrides @page and would otherwise collapse it.
-   Everything prints pure black on white so a low-toner printer stays legible. */
+/* ── Print ── Everything below is sized to land on one A4 sheet, not the
+   screen sizes — the on-screen hero number, KPI cards and statement rows are
+   built for a browser tab, not a page budget, so printing them unscaled ran
+   to two-plus pages. Whitespace lives in padding, never @page margin: the
+   print dialog's Default/None/Minimum choice overrides @page and would
+   otherwise collapse it. Everything prints pure black on white so a
+   low-toner printer stays legible. */
 @media print {
   @page { size: A4; margin: 0; }
-  :host { display: block; padding: 12mm 10mm !important; }
+  :host { display: block; padding: 8mm 9mm !important; font-size: 11px; }
 
   .no-print { display: none !important; }
   .print-only { display: block !important; }
-  .print-title { margin-bottom: 8mm; }
-  .print-title h3 { margin: 0 0 2px; font-size: 16px; }
-  .print-title p { margin: 0; font-size: 12px; }
+  .print-title { margin-bottom: 4mm; }
+  .print-letterhead {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+    margin-bottom: 3mm; padding-bottom: 3mm; border-bottom: 1px solid #000;
+  }
+  .print-brand { display: flex; align-items: center; gap: 8px; }
+  .print-logo { width: 32px; height: 32px; object-fit: contain; flex-shrink: 0; }
+  .print-shop { font-size: 15px; font-weight: 800; }
+  .print-shop-sub { font-size: 9.5px; margin-top: 1px; }
+  .print-title-meta { text-align: right; }
+  .print-title h3 { margin: 0 0 2px; font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+  .print-title p { margin: 0; font-size: 12px; font-weight: 700; }
 
+  /* Dark, bold text throughout — this is a financial document read by
+     non-technical customers/owners, often older ones, off a printed page or
+     a faded photocopy; nothing here should ever be a thin, low-contrast
+     weight just because it was a muted screen colour. */
   .pl-page, .pl-page * {
     color: #000 !important; background: transparent !important;
     box-shadow: none !important; opacity: 1 !important;
+    font-weight: 700 !important;
   }
   .hero, .panel, .kpi { border: 1px solid #000 !important; border-radius: 0 !important; }
   .statement .sum td, .statement .tot td { border-color: #000 !important; }
   /* Bars are colour-coded; without colour they carry no meaning on paper. */
   .hero-bar, .exp-bar { display: none !important; }
-  .pl-grid { grid-template-columns: 1fr; gap: 8mm; }
-  .hero, .kpis, .panel { page-break-inside: avoid; }
+
+  /* Statement + expense breakdown stay side-by-side instead of the on-screen
+     single-column stack below 900px — stacking them is what pushed this onto
+     a second sheet. */
+  .pl-grid { grid-template-columns: 1.3fr 1fr; gap: 5mm; }
+  .pl-summary, .kpi, .panel, .compare-note { page-break-inside: avoid; }
+
+  /* ── Summary line: hero + all four KPI cards on one row.
+     .pl-summary is flex; .hero stays one item (its internal label/value/
+     chips must stay grouped), while .kpis is unwrapped with display:contents
+     so its four .kpi cards become flex items in the SAME row as .hero,
+     instead of a second line underneath it. */
+  .pl-summary { display: flex; align-items: stretch; gap: 3mm; margin-bottom: 5mm; }
+  .hero { flex: 1.6 1 0; min-width: 0; margin-bottom: 0; padding: 6px 10px; gap: 10px; }
+  .hero-val { font-size: 19px; letter-spacing: -.4px; }
+  .hero-lbl { font-size: 8px; }
+  .hero-meta { margin-top: 3px; gap: 5px; }
+  .chip { font-size: 8.5px; padding: 2px 6px; }
+
+  .kpis { display: contents; }
+  .kpi {
+    flex: 1 1 0; min-width: 0; margin-bottom: 0; padding: 6px 8px; gap: 1px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .k-lbl { font-size: 7.5px; }
+  .k-val { font-size: 13px; letter-spacing: -.2px; }
+  .k-sub, .k-delta { font-size: 8px; }
+
+  /* Panel headers get a filled band (light grey survives B&W toner, unlike
+     a colour tint) so "Statement" and "Expense Breakdown" read as section
+     titles at a glance, not just the first row of the table. */
+  .panel-head {
+    padding: 6px 10px; margin: 0 0 2px;
+    background: #ececec !important; border-bottom: 1px solid #000 !important;
+  }
+  .panel-head h3 { font-size: 11.5px; letter-spacing: .02em; text-transform: uppercase; }
+  .range-note { font-size: 9px; }
+  .statement td { padding: 3.5px 10px; font-size: 10.5px; }
+  .statement .amt small { font-size: 8.5px; }
+  .statement .ded td:first-child { padding-left: 20px; }
+  .statement .tot td { font-size: 11.5px; }
+  .statement .tot.net td { background: #ececec !important; }
+  .statement .uncollected-note td { padding-top: 2px; padding-bottom: 5px; font-size: 9px; }
+
+  .exp-list { padding: 5px 10px 8px; gap: 6px; }
+  .exp-top { font-size: 10px; }
+  .exp-bar { margin-top: 2px; }
+
+  /* Own boxed footer, matching the hero/panel treatment, rather than a bare
+     line of text floating under everything else. */
+  .compare-note {
+    font-size: 9.5px; margin-top: 5mm; padding: 6px 12px;
+    border: 1px solid #000 !important;
+  }
 }

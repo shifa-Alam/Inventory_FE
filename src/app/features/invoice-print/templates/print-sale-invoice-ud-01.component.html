@@ -1,5 +1,10 @@
 <div class="ud-doc">
 
+  <!-- Full-page watermark, not the small ink-stamp badge — unmissable even
+       on a quick glance or a skimmed photocopy, and it never competes with
+       the letterhead for space the way a corner badge did. -->
+  <div class="ud-watermark" *ngIf="!isPaid">DUE</div>
+
   <!-- ── Letterhead ───────────────────────────────────────────────
        Logo optional; the identity has to survive without one, so the
        name carries the weight and the logo is a bonus. -->
@@ -22,22 +27,11 @@
     <div class="ud-meta">
       <div class="ud-title">{{ settings.options.invoice_title || ('invoice.page_title' | translate) }}</div>
       <table class="ud-meta-tbl">
-        <tr>
-          <td class="ud-meta-k">{{ 'invoice.invoice_no' | translate }}</td>
-          <td class="ud-meta-v">{{ invoice?.invoice_no }}</td>
-        </tr>
-        <tr>
-          <td class="ud-meta-k">{{ 'invoice.date' | translate }}</td>
-          <td class="ud-meta-v">{{ invoice?.created_at | date:'dd MMM yyyy' }}</td>
-        </tr>
         <tr *ngIf="invoice?.delivery_date">
-          <td class="ud-meta-k">{{ 'invoice.delivery_date' | translate }}</td>
+          <td class="ud-meta-k">Del. Date</td>
           <td class="ud-meta-v">{{ invoice?.delivery_date | date:'dd MMM yyyy' }}</td>
         </tr>
       </table>
-      <span class="ud-status" *ngIf="settings.options.show_status" [class.is-paid]="isPaid">
-        {{ (isPaid ? 'invoice.status_paid' : 'invoice.status_due') | translate }}
-      </span>
     </div>
   </header>
 
@@ -57,13 +51,13 @@
   <!-- ── Parties ── -->
   <section class="ud-parties">
     <div class="ud-party">
-      <span class="ud-party-lbl">{{ 'invoice.from' | translate }}</span>
+      <span class="ud-party-lbl">Biller</span>
       <span class="ud-party-name">{{ settings.shop_name }}</span>
       <span class="ud-party-line" *ngIf="settings.address">{{ settings.address }}</span>
       <span class="ud-party-line" *ngIf="settings.phone">{{ settings.phone }}</span>
     </div>
     <div class="ud-party ud-party-to" *ngIf="settings.options.show_customer">
-      <span class="ud-party-lbl">{{ 'invoice.bill_to' | translate }}</span>
+      <span class="ud-party-lbl">Customer</span>
       <span class="ud-party-name">{{ invoice?.customer_name || ('invoice.walk_in' | translate) }}</span>
       <span class="ud-party-line" *ngIf="invoice?.customer_phone">{{ invoice?.customer_phone }}</span>
       <span class="ud-party-line" *ngIf="invoice?.customer_address">{{ invoice?.customer_address }}</span>
@@ -74,11 +68,11 @@
   <table class="ud-items">
     <thead>
       <tr>
-        <th class="c w-no">{{ 'invoice.col_no' | translate }}</th>
-        <th>{{ 'invoice.col_product' | translate }}</th>
+        <th class="c w-no">SL</th>
+        <th>Items</th>
         <th class="c w-qty">{{ 'invoice.col_qty' | translate }}</th>
+        <th class="r w-num">T.P</th>
         <th class="r w-num" *ngIf="settings.options.show_mrp">{{ 'invoice.col_mrp' | translate }}</th>
-        <th class="r w-num">{{ 'invoice.col_rate' | translate }}</th>
         <th class="r w-amt">{{ 'invoice.col_amount' | translate }}</th>
       </tr>
     </thead>
@@ -90,10 +84,10 @@
           <small class="ud-sku" *ngIf="settings.options.show_sku && item.barcode">{{ item.barcode }}</small>
         </td>
         <td class="c">{{ item.quantity }}<small *ngIf="item.unit_label"> {{ item.unit_label }}</small></td>
+        <td class="r">{{ item.rate | invMoney:settings:false }}</td>
         <td class="r" *ngIf="settings.options.show_mrp">
           {{ item.mrp ? (item.mrp | invMoney:settings:false) : '—' }}
         </td>
-        <td class="r">{{ item.rate | invMoney:settings:false }}</td>
         <td class="r b">{{ item.quantity * item.rate | invMoney:settings:false }}</td>
       </tr>
       <tr class="ud-empty" *ngIf="!invoice?.items?.length">
@@ -107,8 +101,8 @@
           {{ 'invoice.total_items' | translate }}: {{ lineCount }}
         </td>
         <td class="c b">{{ totalQty }}</td>
-        <td *ngIf="settings.options.show_mrp"></td>
         <td></td>
+        <td *ngIf="settings.options.show_mrp"></td>
         <td class="r b">{{ subtotal | invMoney:settings:false }}</td>
       </tr>
     </tfoot>
@@ -121,6 +115,12 @@
     <div class="ud-words">
       <span class="ud-words-lbl">{{ 'invoice.in_words' | translate }}</span>
       <span class="ud-words-val">{{ payableInWords }}</span>
+      <div class="ud-codes" *ngIf="settings.options.show_barcode || settings.options.show_qr">
+        <app-invoice-code *ngIf="settings.options.show_barcode" type="barcode"
+          [value]="invoice?.invoice_no"></app-invoice-code>
+        <app-invoice-code *ngIf="settings.options.show_qr" type="qr" [value]="invoice?.invoice_no"
+          [size]="76"></app-invoice-code>
+      </div>
     </div>
 
     <table class="ud-totals">
@@ -169,15 +169,8 @@
        not zero. A guaranteed gap is worth more than a pinned footer. -->
   <div class="ud-spacer"></div>
 
-  <!-- ── Codes + signatures ── -->
+  <!-- ── Signatures ── -->
   <footer class="ud-foot">
-    <div class="ud-codes" *ngIf="settings.options.show_barcode || settings.options.show_qr">
-      <app-invoice-code *ngIf="settings.options.show_barcode" type="barcode"
-        [value]="invoice?.invoice_no"></app-invoice-code>
-      <app-invoice-code *ngIf="settings.options.show_qr" type="qr" [value]="invoice?.invoice_no"
-        [size]="76"></app-invoice-code>
-    </div>
-
     <div class="ud-sigs" *ngIf="settings.options.show_signature">
       <div class="ud-sig">
         <span class="ud-sig-line"></span>

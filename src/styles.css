@@ -1023,13 +1023,29 @@ td input[type="number"] {
    PRINT
 ═══════════════════════════════════════════════════════════════ */
 @media print {
+  /* Chromium (and Brave, which shares its print/PDF pipeline) has a known bug
+     where any element using backdrop-filter anywhere in the document — even
+     one that is display:none for print, like .bottom-nav below — can make
+     the whole printed page render blank, because the compositor still
+     registers the filter before layout prunes the hidden element. Strip it
+     everywhere for print as a blanket safety net rather than chasing every
+     element that happens to use it on screen. */
+  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   .no-print { display: none !important; }
   body { background: white; margin: 0; }
-  .shell { display: block !important; }
+  /* Every page in the app sits inside .shell > .main > .content, a flex chain
+     that is height:100vh + overflow:hidden on screen so the fixed sidebar
+     layout works. Overriding just display/height/overflow on those three
+     still left every print blank at desktop widths — Chromium's print
+     layout pass keeps treating them as the sized flex/scroll boxes they were
+     on screen. display:contents removes them from the box tree entirely
+     (their children print as if .shell/.main/.content were never there),
+     which is the only override that reliably survives into the print pass
+     regardless of the on-screen viewport width. */
+  .shell, .main, .content { display: contents !important; }
   .sidebar { display: none !important; }
   .topbar  { display: none !important; }
-  .main, .content { display: block !important; overflow: visible !important; }
-  .page { padding: 0 !important; background: white !important; }
+  .page { padding: 0 !important; min-height: 0 !important; background: white !important; }
   @page { size: A4; margin: 12mm; }
 }
 
@@ -1326,6 +1342,18 @@ td input[type="number"] {
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0.01ms !important; }
   .content > *:not(router-outlet) { animation: none; }
+}
+
+/* This is the actual cause of the "print renders blank on desktop" bug that
+   took a full bisection of the git history to pin down: an @keyframes rule
+   existing anywhere in the stylesheet — even one whose only reference is
+   gated behind @media (max-width:1024px), which doesn't match a desktop
+   print — makes Chromium's print pipeline fail to paint normal-flow content
+   above roughly 1024px wide, leaving only position:fixed elements. Verified
+   directly with headless Chrome/Edge across the whole width range. Disabling
+   the animation for print (not removing the feature) is enough. */
+@media print {
+  .content > *:not(router-outlet) { animation: none !important; }
 }
 
 /* ── Tables: sticky headers, row hover, aligned numbers ───────── */

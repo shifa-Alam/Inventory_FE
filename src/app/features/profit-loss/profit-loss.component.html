@@ -38,10 +38,24 @@
 
   <ng-container *ngIf="data && !loading">
 
-    <!-- Range must appear on paper too -->
+    <!-- Letterhead + range: only shown on paper, since the sidebar/topbar
+         already carry the shop identity on screen. Shop on the left, report
+         title + range on the right — the same split every invoice template
+         in the app uses for its letterhead. -->
     <div class="print-only print-title">
-      <h3>{{ 'profit_loss.title' | translate }}</h3>
-      <p>{{ data.date_from }} — {{ data.date_to }}</p>
+      <div class="print-letterhead">
+        <div class="print-brand">
+          <img *ngIf="settings.logo_url" class="print-logo" [src]="settings.logo_url" alt="" />
+          <div>
+            <div class="print-shop">{{ settings.shop_name }}</div>
+            <div class="print-shop-sub" *ngIf="settings.address">{{ settings.address }}</div>
+          </div>
+        </div>
+        <div class="print-title-meta">
+          <h3>Profit &amp; Loss Report</h3>
+          <p>{{ data.date_from }} — {{ data.date_to }}</p>
+        </div>
+      </div>
     </div>
 
     <!-- ── Empty state ── -->
@@ -53,6 +67,9 @@
 
     <ng-container *ngIf="!isEmpty">
 
+      <!-- pl-summary exists purely so print can put the hero and the KPI
+           cards on one shared line — see the @media print rules for why. -->
+      <div class="pl-summary">
       <!-- ── Hero: the answer ── -->
       <div class="hero" [class.loss]="isLoss">
         <div class="hero-main">
@@ -112,6 +129,7 @@
           <span class="k-lbl">{{ 'profit_loss.invoices' | translate }}</span>
           <span class="k-val">{{ data.invoices | number }}</span>
         </div>
+      </div>
       </div>
 
       <div class="pl-grid">

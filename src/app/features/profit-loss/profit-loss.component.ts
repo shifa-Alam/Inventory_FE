@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiService } from '../../core/services/api.service';
+import { TenantSettingsService, TenantInvoiceSettings, DEFAULT_INVOICE_SETTINGS } from '../../core/services/tenant-settings.service';
 
 type Preset = 'this_month' | 'last_month' | 'today' | 'this_year' | 'custom';
 
@@ -26,10 +27,23 @@ export class ProfitLossComponent implements OnInit {
   dateFrom = '';
   dateTo = '';
   data: any = null;
+  /** Own shop's identity for the printed letterhead — a P&L statement is a
+   *  financial document just like an invoice, and shouldn't leave the
+   *  printed page unable to say whose business it belongs to. */
+  settings: TenantInvoiceSettings = DEFAULT_INVOICE_SETTINGS;
 
-  constructor(private api: ApiService) {}
+  constructor(
+    private api: ApiService,
+    private tenantSettings: TenantSettingsService
+  ) {}
 
-  ngOnInit(): void { this.applyPreset('this_month'); }
+  ngOnInit(): void {
+    this.applyPreset('this_month');
+    this.tenantSettings.getSettings().subscribe({
+      next: (s) => { this.settings = s; },
+      error: () => { this.settings = DEFAULT_INVOICE_SETTINGS; },
+    });
+  }
 
   /** Local YYYY-MM-DD — toISOString() would shift the day in +06 Dhaka. */
   private iso(d: Date): string {
