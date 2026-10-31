@@ -5,9 +5,9 @@
 
 .sl-fg { display: flex; flex-direction: column; gap: 2px; min-width: 110px; }
 .sl-fg-grow { flex: 1; }
-.sl-lbl { font-size: 10px; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.4px; }
-.sl-inp { height: 30px; padding: 0 8px; font-size: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); width: 100%; box-sizing: border-box; }
-.sl-inp:focus { outline: none; border-color: var(--primary); }
+.sl-lbl { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+.sl-inp { height: 36px; padding: 0 10px; font-size: 13.5px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); width: 100%; box-sizing: border-box; }
+.sl-inp:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
 
 .sl-ac-wrap { position: relative; }
 .sl-ac-field { position: relative; }
@@ -18,16 +18,22 @@
 .sl-ac-sub { font-size: 10.5px; color: var(--text-light); }
 
 .sl-quick-row { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; flex-wrap: wrap; gap: 6px; }
-.sl-count { font-size: 11px; color: var(--text-light); font-weight: 500; }
+.sl-count { font-size: 12.5px; color: var(--text-muted); font-weight: 500; }
 .sl-qbts { display: flex; gap: 4px; flex-wrap: wrap; }
-.sl-qb { padding: 3px 9px; font-size: 11px; font-weight: 500; border: 1px solid var(--border); border-radius: 20px; background: var(--bg); color: var(--text); cursor: pointer; transition: background .15s; }
+.sl-qb { padding: 5px 12px; font-size: 12.5px; font-weight: 500; border: 1px solid var(--border-strong); border-radius: 20px; background: var(--surface); color: var(--text); cursor: pointer; transition: background .15s; }
 .sl-qb:hover { background: var(--primary-light); border-color: var(--primary-mid); color: var(--primary-dark); }
-.sl-qb-active { background: var(--primary-light) !important; border-color: var(--primary) !important; color: var(--primary-dark) !important; font-weight: 700; }
+.sl-qb-active { background: var(--primary-light) !important; border-color: var(--primary) !important; color: var(--primary) !important; font-weight: 600; }
 .sl-qb-clear { border-color: var(--danger-mid); color: var(--danger-text); }
 .sl-qb-clear:hover { background: var(--danger-light); }
 
-/* Action buttons */
-.action-btns { display: flex; gap: 3px; align-items: center; flex-wrap: nowrap; }
+/* Action buttons — one fixed 28px height for every row action. The desktop
+   .btn rule (styles.css) comes later than .btn-xs and out-sized it, which is
+   what made a single "Pay" button stretch its row taller than the rest. */
+.action-btns { display: flex; gap: 4px; align-items: center; flex-wrap: nowrap; }
+.action-btns .btn { height: 28px; padding: 0 10px; font-size: 13px; gap: 5px; box-shadow: none; }
+.action-btns .btn.is-on { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+.action-btns .btn-pay { color: var(--primary); }
+.action-btns .btn-ico-danger:hover { color: var(--danger-text); border-color: var(--danger-mid); background: var(--danger-light); }
 
 /* Icon-only row actions: square and tight.
    btn-xs pads 9px either side, which around an 11px glyph left the button
@@ -37,9 +43,10 @@
    read as the primary action of the row. */
 .action-btns .btn-ico {
   padding: 0;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
+  color: var(--text-muted);
 }
 
 /* Selected row */
@@ -53,12 +60,9 @@
 
 /* Due chip */
 .due-chip {
-  display: inline-block;
-  background: var(--danger-light);
-  color: var(--danger-text);
-  border: 1px solid var(--danger-mid);
-  font-size: 11px; font-weight: 700;
-  padding: 1px 7px; border-radius: 20px;
+  color: var(--warning-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Panel row */
@@ -176,15 +180,8 @@
    column-wise when you run your eye down the list, and a slightly tighter
    tracking because INV-20260731-00058 is a long string to fit. */
 .inv-chip {
-  display: inline-block;
-  background: var(--bg-alt, #f1f5f9);
   color: var(--text);
-  border: 1px solid var(--border-light, #e2e8f0);
-  border-radius: 20px;
-  padding: 2px 9px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: -0.2px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -193,25 +190,18 @@
    them: those two carry a warning, these are just figures. If every capsule
    shouted, none of them would. */
 .amt-chip {
-  display: inline-block;
-  background: var(--bg-alt, #f1f5f9);
   color: var(--text-muted);
-  border-radius: 20px;
-  padding: 2px 9px;
-  font-size: 12px;
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 /* Net total is the figure people look for, so it alone gets full contrast. */
-.amt-net { color: var(--text); font-weight: 700; }
-.amt-paid { color: var(--success-text, #15803d); }
+.amt-net { color: var(--text); font-weight: 600; }
 
 /* Header matched to the compact body. .compact-rows lives on <tbody>, so it
    can never reach <th> in <thead> — the header stayed at full height above
    half-height rows on every table using that convention. */
-.desktop-table thead th { padding: 7px 10px; }
+.desktop-table thead th { padding: 9px 10px; }
 
 /* ── Mobile touch targets ──────────────────────────────────────────
    .sl-qb and .sl-ac-clear are custom pill/icon controls, not `.btn`, so

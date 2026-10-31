@@ -118,27 +118,27 @@
               </td>
               <td>
                 <span *ngIf="s.status === 'Cancelled'" class="badge badge-danger">{{ 'sales_list.status_cancelled' | translate }}</span>
-                <span *ngIf="s.status !== 'Cancelled'" class="badge" [ngClass]="s.due_amount == 0 ? 'badge-success' : 'badge-warn'">
+                <span *ngIf="s.status !== 'Cancelled'" class="badge" [ngClass]="s.due_amount == 0 ? 'badge-success' : 'badge-warning'">
                   {{ s.due_amount == 0 ? ('sales_list.status_paid' | translate) : ('sales_list.status_due' | translate) }}
                 </span>
               </td>
               <td>
                 <div class="action-btns">
-                  <button class="btn btn-outline btn-xs btn-ico" (click)="viewInvoice(s)" [title]="'sales_list.view_print' | translate">
+                  <button class="btn btn-ghost btn-xs btn-ico" (click)="viewInvoice(s)" [title]="'sales_list.view_print' | translate">
                     <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                   </button>
-                  <button class="btn btn-secondary btn-xs btn-ico" *ngIf="s.status !== 'Cancelled'"
-                    [class.btn-ghost]="selectedSale?.id === s.id && activePanel === 'edit'"
+                  <button class="btn btn-ghost btn-xs btn-ico" *ngIf="s.status !== 'Cancelled'"
+                    [class.is-on]="selectedSale?.id === s.id && activePanel === 'edit'"
                     (click)="openEdit(s)" [title]="'sales_list.edit_delivery_tooltip' | translate">
                     <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                   </button>
-                  <button class="btn btn-success btn-xs" *ngIf="s.due_amount > 0 && s.status !== 'Cancelled'"
-                    [class.btn-ghost]="selectedSale?.id === s.id && activePanel === 'payment'"
+                  <button class="btn btn-ghost btn-xs btn-pay" *ngIf="s.due_amount > 0 && s.status !== 'Cancelled'"
+                    [class.is-on]="selectedSale?.id === s.id && activePanel === 'payment'"
                     (click)="openPayment(s)" [title]="'sales_list.panel_collect' | translate">
                     <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                     {{ 'sales_list.pay_btn' | translate }}
                   </button>
-                  <button class="btn btn-danger btn-xs btn-ico" *ngIf="canManage && s.status !== 'Cancelled'"
+                  <button class="btn btn-ghost btn-xs btn-ico btn-ico-danger" *ngIf="canManage && s.status !== 'Cancelled'"
                     (click)="cancelSale(s)" [title]="'sales_list.void_tooltip' | translate">
                     <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
                   </button>
@@ -366,7 +366,7 @@
           </div>
         </div>
         <span *ngIf="s.status === 'Cancelled'" class="badge badge-danger">{{ 'sales_list.status_cancelled' | translate }}</span>
-        <span *ngIf="s.status !== 'Cancelled'" class="badge" [ngClass]="s.due_amount == 0 ? 'badge-success' : 'badge-warn'">
+        <span *ngIf="s.status !== 'Cancelled'" class="badge" [ngClass]="s.due_amount == 0 ? 'badge-success' : 'badge-warning'">
           {{ s.due_amount == 0 ? ('sales_list.status_paid' | translate) : ('sales_list.status_due' | translate) }}
         </span>
       </div>

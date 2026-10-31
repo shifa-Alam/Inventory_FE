@@ -21,19 +21,92 @@
 
   <ng-container *ngIf="!loading">
 
-    <!-- ── Smart Insights ───────────────────────────────────── -->
+    <!-- ── KPIs: the four numbers an owner checks first ────────────── -->
+    <div class="kpi-row">
+
+      <!-- Today Sales -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-lbl">{{ 'dashboard.today_sales' | translate }}</div>
+          <span class="trend-badge" *ngIf="data.today_trend != null" [class.up]="data.today_trend >= 0" [class.down]="data.today_trend < 0">
+            {{ data.today_trend >= 0 ? '▲' : '▼' }} {{ data.today_trend | number:'1.0-1' }}%
+          </span>
+        </div>
+        <div class="kpi-val">৳{{ fmt(data.today_sales ?? 0) }}</div>
+        <div class="kpi-sub">{{ 'dashboard.vs_yesterday' | translate }} ৳{{ fmt(data.yesterday_sales ?? 0) }}</div>
+      </div>
+
+      <!-- Month Sales -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-lbl">{{ 'dashboard.month_sales' | translate }}</div>
+          <span class="trend-badge" *ngIf="data.month_trend != null" [class.up]="data.month_trend >= 0" [class.down]="data.month_trend < 0">
+            {{ data.month_trend >= 0 ? '▲' : '▼' }} {{ data.month_trend | number:'1.0-1' }}%
+          </span>
+        </div>
+        <div class="kpi-val">৳{{ fmt(data.month_sales ?? 0) }}</div>
+        <div class="kpi-sub">{{ data.month_invoices ?? 0 }} {{ 'dashboard.invoices' | translate }}</div>
+      </div>
+
+      <!-- Gross Profit -->
+      <div class="kpi-card" [ngClass]="grossProfitPositive ? '' : 'rose'">
+        <div class="kpi-top">
+          <div class="kpi-lbl">{{ 'dashboard.gross_profit' | translate }}</div>
+        </div>
+        <div class="kpi-val">{{ money(data.gross_profit ?? 0) }}</div>
+        <div class="kpi-sub">{{ data.gross_profit_margin ?? 0 | number:'1.0-1' }}% {{ 'dashboard.margin_label' | translate }}</div>
+      </div>
+
+      <!-- Outstanding Due -->
+      <div class="kpi-card clickable" (click)="go('/customer-payment')">
+        <div class="kpi-top">
+          <div class="kpi-lbl">{{ 'dashboard.outstanding_due' | translate }}</div>
+        </div>
+        <div class="kpi-val" [class.due]="(data.total_outstanding_due ?? 0) > 0">৳{{ fmt(data.total_outstanding_due ?? 0) }}</div>
+        <div class="kpi-sub">{{ data.top_due_customers?.length ?? 0 }} {{ 'dashboard.customers_label' | translate }}</div>
+      </div>
+
+    </div>
+
+    <!-- ── Four supporting figures: one quiet row, label + number only ── -->
+    <div class="kpi-strip">
+      <div class="ks-item">
+        <span class="ks-lbl">{{ 'dashboard.today_collections' | translate }}</span>
+        <span class="ks-val">৳{{ fmt(data.today_collections ?? 0) }}</span>
+      </div>
+      <div class="ks-item clickable" (click)="router.navigate(['/expenses'])">
+        <span class="ks-lbl">{{ 'dashboard.month_expenses' | translate }}</span>
+        <span class="ks-val">৳{{ fmt(data.month_expenses ?? 0) }}</span>
+      </div>
+      <div class="ks-item">
+        <span class="ks-lbl">{{ 'dashboard.net_profit' | translate }}</span>
+        <span class="ks-val" [class.neg]="!netProfitPositive">{{ money(data.net_profit ?? 0) }}</span>
+      </div>
+      <div class="ks-item">
+        <span class="ks-lbl">{{ 'dashboard.stock_value' | translate }}</span>
+        <span class="ks-val">৳{{ fmt(data.stock_value ?? 0) }}</span>
+      </div>
+    </div>
+
+    <!-- ── Needs attention: worst first, three at a glance ─────────── -->
     <!-- Each line ships a translation key + params (see api response) instead
          of ready-made English text, so it renders in whatever language the
          app is set to rather than always showing English. -->
-    <div class="insights-strip" *ngIf="(data.smart_insights ?? []).length">
-      <div class="insight-pill" *ngFor="let ins of data.smart_insights" [ngClass]="insightClass(ins.type)">
+    <div class="attention card" *ngIf="(data.smart_insights ?? []).length">
+      <div class="att-head">
+        <span class="card-ttl">{{ 'dashboard.attention_title' | translate }}</span>
+        <button type="button" class="link-btn" *ngIf="hiddenInsightCount > 0" (click)="showAllInsights = !showAllInsights">
+          {{ showAllInsights ? ('dashboard.show_less' | translate) : ('dashboard.show_more_insights' | translate: { n: hiddenInsightCount }) }}
+        </button>
+      </div>
+      <div class="insight-pill" *ngFor="let ins of visibleInsights" [ngClass]="insightClass(ins.type)">
         <span class="ins-dot"></span>{{ ('dashboard.insights.' + ins.key) | translate: ins.params }}
       </div>
     </div>
 
     <!-- Everyone sees the same dashboard; the deep numbers just start folded
-         away so a daily glance isn't a wall of figures. One toggle, not a
-         role split — the headline KPI row below always stays visible. -->
+         away so a daily glance isn't a wall of figures. Sits BELOW the
+         headline figures so opening it never pushes them down the page. -->
     <button type="button" class="btn btn-ghost btn-sm details-toggle" (click)="toggleDetails()">
       <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" [class.rot]="detailsOpen">
         <polyline points="6 9 12 15 18 9"/>
@@ -49,7 +122,7 @@
       <div class="stat-chip"><span class="sc-lbl">{{ 'dashboard.lifetime_sales' | translate }}</span><span class="sc-val">৳{{ fmt(data.lifetime_sales ?? 0) }}</span></div>
       <div class="stat-chip"><span class="sc-lbl">{{ 'dashboard.avg_daily' | translate }}</span><span class="sc-val">৳{{ fmt(data.avg_daily_sales ?? 0) }}</span></div>
       <div class="stat-chip"><span class="sc-lbl">{{ 'dashboard.avg_order_value' | translate }}</span><span class="sc-val">৳{{ fmt(data.avg_order_value ?? 0) }}</span></div>
-      <div class="stat-chip"><span class="sc-lbl">{{ 'dashboard.todays_net_profit' | translate }}</span><span class="sc-val" [class.neg]="(data.today_net_profit ?? 0) < 0">৳{{ fmt(data.today_net_profit ?? 0) }}</span></div>
+      <div class="stat-chip"><span class="sc-lbl">{{ 'dashboard.todays_net_profit' | translate }}</span><span class="sc-val" [class.neg]="(data.today_net_profit ?? 0) < 0">{{ money(data.today_net_profit ?? 0) }}</span></div>
     </div>
 
     <!-- ── Order status + Financial position ────────────────── -->
@@ -59,7 +132,7 @@
       <div class="mini-card"><span class="mini-val warn">{{ data.returned_orders ?? 0 }}</span><span class="mini-lbl">{{ 'dashboard.returns_mtd' | translate }}</span></div>
       <div class="mini-card clickable" (click)="go('/customer-payment')"><span class="mini-val">৳{{ fmt(data.receivables ?? 0) }}</span><span class="mini-lbl">{{ 'dashboard.receivables' | translate }}</span></div>
       <div class="mini-card clickable" (click)="go('/purchases')"><span class="mini-val danger">৳{{ fmt(data.payables ?? 0) }}</span><span class="mini-lbl">{{ 'dashboard.payables' | translate }} ({{ data.pending_purchase_payments ?? 0 }})</span></div>
-      <div class="mini-card"><span class="mini-val" [class.neg]="(data.net_cash_flow ?? 0) < 0">৳{{ fmt(data.net_cash_flow ?? 0) }}</span><span class="mini-lbl">{{ 'dashboard.net_cash_flow' | translate }}</span></div>
+      <div class="mini-card"><span class="mini-val" [class.neg]="(data.net_cash_flow ?? 0) < 0">{{ money(data.net_cash_flow ?? 0) }}</span><span class="mini-lbl">{{ 'dashboard.net_cash_flow' | translate }}</span></div>
     </div>
 
     <!-- ── Inventory health ─────────────────────────────────── -->
@@ -71,127 +144,6 @@
       <div class="mini-card"><span class="mini-val">৳{{ fmt(data.stock_value ?? 0) }}</span><span class="mini-lbl">{{ 'dashboard.inventory_cost' | translate }}</span></div>
       <div class="mini-card"><span class="mini-val">৳{{ fmt(data.inventory_retail_value ?? 0) }}</span><span class="mini-lbl">{{ 'dashboard.inventory_retail' | translate }}</span></div>
     </div>
-
-    </div>
-
-    <!-- ── ROW 1: KPI cards (4 × 2) ─────────────────────────── -->
-    <div class="kpi-row">
-
-      <!-- Today Sales -->
-      <div class="kpi-card blue">
-        <div class="kpi-top">
-          <div class="kpi-icon">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-          </div>
-          <span class="trend-badge" *ngIf="data.today_trend != null" [class.up]="data.today_trend >= 0" [class.down]="data.today_trend < 0">
-            {{ data.today_trend >= 0 ? '▲' : '▼' }} {{ data.today_trend | number:'1.0-1' }}%
-          </span>
-        </div>
-        <div class="kpi-val">৳{{ fmt(data.today_sales ?? 0) }}</div>
-        <div class="kpi-lbl">{{ 'dashboard.today_sales' | translate }}</div>
-        <div class="kpi-sub">{{ data.today_invoices ?? 0 }} {{ 'dashboard.invoices' | translate }} · {{ 'dashboard.vs_yesterday' | translate }} ৳{{ fmt(data.yesterday_sales ?? 0) }}</div>
-      </div>
-
-      <!-- Month Sales -->
-      <div class="kpi-card violet">
-        <div class="kpi-top">
-          <div class="kpi-icon">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          </div>
-          <span class="trend-badge" *ngIf="data.month_trend != null" [class.up]="data.month_trend >= 0" [class.down]="data.month_trend < 0">
-            {{ data.month_trend >= 0 ? '▲' : '▼' }} {{ data.month_trend | number:'1.0-1' }}%
-          </span>
-        </div>
-        <div class="kpi-val">৳{{ fmt(data.month_sales ?? 0) }}</div>
-        <div class="kpi-lbl">{{ 'dashboard.month_sales' | translate }}</div>
-        <div class="kpi-sub">{{ data.month_invoices ?? 0 }} {{ 'dashboard.invoices' | translate }} · {{ 'dashboard.avg_label' | translate }} ৳{{ fmt(data.avg_order_value ?? 0) }}</div>
-      </div>
-
-      <!-- Gross Profit -->
-      <div class="kpi-card" [ngClass]="grossProfitPositive ? 'teal' : 'rose'">
-        <div class="kpi-top">
-          <div class="kpi-icon">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
-          </div>
-          <span class="margin-badge">{{ data.gross_profit_margin ?? 0 | number:'1.0-1' }}% {{ 'dashboard.margin_label' | translate }}</span>
-        </div>
-        <div class="kpi-val">{{ grossProfitPositive ? '+' : '' }}৳{{ fmt(data.gross_profit ?? 0) }}</div>
-        <div class="kpi-lbl">{{ 'dashboard.gross_profit' | translate }}</div>
-        <div class="kpi-sub">{{ 'dashboard.revenue_label' | translate }} − {{ 'dashboard.cogs_label' | translate }} ৳{{ fmt(data.month_cogs ?? 0) }}</div>
-      </div>
-
-      <!-- Net Profit -->
-      <div class="kpi-card" [ngClass]="netProfitPositive ? 'emerald' : 'rose'">
-        <div class="kpi-top">
-          <div class="kpi-icon">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
-          <span class="net-margin-badge" [class.positive]="netProfitPositive" [class.negative]="!netProfitPositive">
-            {{ data.net_profit_margin ?? 0 | number:'1.0-1' }}% {{ 'dashboard.net_margin_label' | translate }}
-          </span>
-        </div>
-        <div class="kpi-val">{{ netProfitPositive ? '+' : '' }}৳{{ fmt(data.net_profit ?? 0) }}</div>
-        <div class="kpi-lbl">{{ 'dashboard.net_profit' | translate }}</div>
-        <div class="kpi-sub">{{ 'dashboard.gross_label' | translate }} ৳{{ fmt(data.gross_profit ?? 0) }} − {{ 'dashboard.expenses_label' | translate }} ৳{{ fmt(data.month_expenses ?? 0) }}</div>
-      </div>
-
-      <!-- Collections -->
-      <div class="kpi-card green">
-        <div class="kpi-top">
-          <div class="kpi-icon">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-          </div>
-          <span class="rate-badge">{{ data.collection_rate ?? 0 | number:'1.0-1' }}% collected</span>
-        </div>
-        <div class="kpi-val">৳{{ fmt(data.month_collections ?? 0) }}</div>
-        <div class="kpi-lbl">{{ 'dashboard.today_collections' | translate }}</div>
-        <div class="kpi-sub">{{ 'dashboard.today_label' | translate }} ৳{{ fmt(data.today_collections ?? 0) }} · {{ 'dashboard.month_total' | translate }}</div>
-      </div>
-
-      <!-- Month Expenses -->
-      <div class="kpi-card expense-card">
-        <div class="kpi-top">
-          <div class="kpi-icon">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
-          <button class="link-btn" (click)="router.navigate(['/expenses'])">{{ 'dashboard.view_all' | translate }}</button>
-        </div>
-        <div class="kpi-val exp-val">৳{{ fmt(data.month_expenses ?? 0) }}</div>
-        <div class="kpi-lbl">{{ 'dashboard.month_expenses' | translate }}</div>
-        <div class="kpi-sub">
-          <ng-container *ngIf="expenseCatEntries().length > 0">
-            {{ expenseCatEntries()[0].label }}: ৳{{ fmt(expenseCatEntries()[0].amount) }}
-            <ng-container *ngIf="expenseCatEntries().length > 1"> · {{ expenseCatEntries()[1].label }}: ৳{{ fmt(expenseCatEntries()[1].amount) }}</ng-container>
-          </ng-container>
-          <ng-container *ngIf="expenseCatEntries().length === 0">{{ 'dashboard.no_expenses' | translate }}</ng-container>
-        </div>
-      </div>
-
-      <!-- Outstanding Due -->
-      <div class="kpi-card amber">
-        <div class="kpi-top">
-          <div class="kpi-icon">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          </div>
-          <span class="warn-badge" *ngIf="data.top_due_customers?.length">{{ data.top_due_customers.length }} customers</span>
-        </div>
-        <div class="kpi-val">৳{{ fmt(data.total_outstanding_due ?? 0) }}</div>
-        <div class="kpi-lbl">{{ 'dashboard.outstanding_due' | translate }}</div>
-        <div class="kpi-sub">{{ 'dashboard.all_customers' | translate }}</div>
-      </div>
-
-      <!-- Stock Value -->
-      <div class="kpi-card slate">
-        <div class="kpi-top">
-          <div class="kpi-icon">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-          </div>
-          <span class="low-badge" *ngIf="data.low_stock > 0">{{ data.low_stock }} low</span>
-        </div>
-        <div class="kpi-val">৳{{ fmt(data.stock_value ?? 0) }}</div>
-        <div class="kpi-lbl">{{ 'dashboard.stock_value' | translate }}</div>
-        <div class="kpi-sub">{{ data.total_products ?? 0 }} products · {{ data.total_customers ?? 0 }} customers</div>
-      </div>
 
     </div>
 
@@ -323,7 +275,7 @@
         <div class="pnl-line result">
           <span class="pnl-lbl bold">= {{ 'dashboard.gross_profit' | translate }}</span>
           <span class="pnl-val bold" [class.positive]="grossProfitPositive" [class.negative]="!grossProfitPositive">
-            {{ grossProfitPositive ? '+' : '' }}৳{{ fmt(data.gross_profit ?? 0) }}
+            {{ money(data.gross_profit ?? 0) }}
             <span class="pct-tag">{{ data.gross_profit_margin ?? 0 | number:'1.0-1' }}%</span>
           </span>
         </div>
@@ -339,7 +291,7 @@
         <div class="pnl-line result net-result">
           <span class="pnl-lbl bold">= {{ 'dashboard.net_profit' | translate }}</span>
           <span class="pnl-val bold net-val" [class.positive]="netProfitPositive" [class.negative]="!netProfitPositive">
-            {{ netProfitPositive ? '+' : '' }}৳{{ fmt(data.net_profit ?? 0) }}
+            {{ money(data.net_profit ?? 0) }}
             <span class="pct-tag net-pct">{{ data.net_profit_margin ?? 0 | number:'1.0-1' }}%</span>
           </span>
         </div>

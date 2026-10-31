@@ -26,14 +26,15 @@
    DESIGN TOKENS — Light Mode
 ═══════════════════════════════════════════════════════════════ */
 :root {
-  /* Brand */
-  --primary:            #6366f1;
-  --primary-dark:       #4f46e5;
-  --primary-hover:      #4338ca;
-  --primary-light:      #f0f0ff;
-  --primary-mid:        #e0e7ff;
-  --primary-subtle:     rgba(99,102,241,0.08);
-  --primary-ring:       rgba(99,102,241,0.18);
+  /* Brand — the product accent IS the logo blue (Clean Ledger direction), so
+     the UI and the Snova mark read as one identity instead of indigo-vs-blue. */
+  --primary:            #0252b3;
+  --primary-dark:       #014394;
+  --primary-hover:      #01387c;
+  --primary-light:      #eef4ff;
+  --primary-mid:        #d1e0ff;
+  --primary-subtle:     rgba(2,82,179,0.07);
+  --primary-ring:       rgba(2,82,179,0.18);
 
   /* Vendor wordmark — "SNOVA" blue + "TECH" green, sampled from the logo art
      (public/snovaPOS_2.png). Distinct from --primary, which is the product UI
@@ -50,69 +51,85 @@
   --brand-green:        #91ca47;
   --brand-green-text:   #57792b;
 
-  /* Semantic */
-  --success:            #16a34a;
-  --success-light:      #f0fdf4;
-  --success-mid:        #bbf7d0;
-  --success-text:       #15803d;
+  /* Semantic — state colours only (paid / due / out of stock), never decoration.
+     -text shades all clear 4.5:1 on white and on their own -light fill. */
+  --success:            #079455;
+  --success-light:      #ecfdf3;
+  --success-mid:        #abefc6;
+  --success-text:       #067647;
 
-  --warning:            #d97706;
-  --warning-light:      #fffbeb;
-  --warning-mid:        #fde68a;
-  --warning-text:       #92400e;
+  --warning:            #dc6803;
+  --warning-light:      #fffaeb;
+  --warning-mid:        #fedf89;
+  --warning-text:       #b54708;
 
-  --danger:             #e11d48;
-  --danger-light:       #fff1f2;
-  --danger-mid:         #fecdd3;
-  --danger-text:        #9f1239;
+  --danger:             #d92d20;
+  --danger-light:       #fef3f2;
+  --danger-mid:         #fecdca;
+  --danger-text:        #b42318;
 
-  --info:               #0284c7;
-  --info-light:         #f0f9ff;
-  --info-mid:           #bae6fd;
-  --info-text:          #0c4a6e;
+  --info:               #1570ef;
+  --info-light:         #eff8ff;
+  --info-mid:           #b2ddff;
+  --info-text:          #175cd3;
 
-  /* Backgrounds — layered neutral */
-  --bg:                 #f8fafc;
-  --bg-alt:             #f1f5f9;
+  /* Backgrounds — a cool grey ground under plain white cards */
+  --bg:                 #f6f7f9;
+  --bg-alt:             #f2f4f7;
   --bg-raised:          #ffffff;
   --surface:            #ffffff;
-  --surface-hover:      #f8fafc;
-  --surface-active:     #f1f5f9;
+  --surface-hover:      #f9fafb;
+  --surface-active:     #f2f4f7;
 
   /* Borders */
-  --border:             #e2e8f0;
-  --border-light:       #f1f5f9;
-  --border-strong:      #cbd5e1;
+  --border:             #e4e7ec;
+  --border-light:       #f2f4f7;
+  --border-strong:      #d0d5dd;
 
-  /* Text hierarchy */
-  --text:               #0f172a;
-  --text-muted:         #475569;
-  --text-light:         #94a3b8;
-  --text-placeholder:   #cbd5e1;
+  /* Text hierarchy — --text-light is the faintest grey that still reads
+     at 4.5:1 on white, so it is safe for small labels. */
+  --text:               #101828;
+  --text-muted:         #475467;
+  --text-light:         #667085;
+  --text-placeholder:   #98a2b3;
 
-  /* Sidebar */
-  --sidebar-bg:         #1e1b4b;
-  --sidebar-border:     rgba(255,255,255,0.05);
-  --sidebar-hover:      rgba(255,255,255,0.06);
-  --sidebar-active:     rgba(99,102,241,0.22);
-  --sidebar-text:       #a5b4fc;
-  --sidebar-text-dim:   rgba(148,163,196,0.5);
-  --sidebar-active-text:#e0e7ff;
+  /* Sidebar — light, like the page, separated by a hairline rather than a
+     dark slab. Every colour the sidebar paints comes from these tokens so
+     the dark theme can flip them all at once. */
+  --sidebar-bg:            #ffffff;
+  --sidebar-border:        #eaecf0;
+  --sidebar-hover:         #f2f4f7;
+  --sidebar-active:        #eef4ff;
+  --sidebar-text:          #344054;
+  --sidebar-text-dim:      #667085;
+  --sidebar-active-text:   #0252b3;
+  --sidebar-title:         #101828;
+  --sidebar-hover-text:    #101828;
+  --sidebar-control-bg:    #ffffff;
+  --sidebar-control-border:#d0d5dd;
+  --sidebar-control-text:  #344054;
+  --sidebar-control-hover: #f2f4f7;
+  --sidebar-logout-bg:     #ffffff;
+  --sidebar-logout-border: #fecdca;
+  --sidebar-logout-text:   #b42318;
+  --sidebar-logout-hover:  #fef3f2;
+  --sidebar-logo-tile:     #f5f8fc;
 
   /* Radius scale */
   --radius-xs:          4px;
-  --radius-sm:          6px;
-  --radius:             10px;
-  --radius-lg:          14px;
-  --radius-xl:          18px;
+  --radius-sm:          8px;
+  --radius:             12px;
+  --radius-lg:          16px;
+  --radius-xl:          20px;
   --radius-full:        9999px;
 
-  /* Elevation */
-  --shadow-xs:   0 1px 2px rgba(0,0,0,0.04);
-  --shadow-sm:   0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-  --shadow:      0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
-  --shadow-md:   0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -4px rgba(0,0,0,0.04);
-  --shadow-lg:   0 20px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.04);
+  /* Elevation — kept faint: cards are separated by their border, shadows
+     only lift things that genuinely float (menus, modals, toasts). */
+  --shadow-xs:   0 1px 2px rgba(16,24,40,0.05);
+  --shadow-sm:   0 1px 3px rgba(16,24,40,0.08), 0 1px 2px rgba(16,24,40,0.04);
+  --shadow:      0 4px 8px -2px rgba(16,24,40,0.08), 0 2px 4px -2px rgba(16,24,40,0.04);
+  --shadow-md:   0 12px 16px -4px rgba(16,24,40,0.08), 0 4px 6px -2px rgba(16,24,40,0.03);
+  --shadow-lg:   0 20px 24px -4px rgba(16,24,40,0.08), 0 8px 8px -4px rgba(16,24,40,0.03);
 
   /* Transitions */
   --transition-fast: 100ms ease;
@@ -124,63 +141,74 @@
    DESIGN TOKENS — Dark Mode
 ═══════════════════════════════════════════════════════════════ */
 body.dark {
-  /* Brand */
-  --primary:            #818cf8;
-  --primary-dark:       #6366f1;
-  --primary-hover:      #6366f1;
-  --primary-light:      #1e1b4b;
-  --primary-mid:        #2e2b5f;
-  --primary-subtle:     rgba(129,140,248,0.1);
-  --primary-ring:       rgba(129,140,248,0.2);
+  /* Brand — the logo blue lifted until it reads on a dark surface */
+  --primary:            #528bff;
+  --primary-dark:       #2e73f0;
+  --primary-hover:      #2466dc;
+  --primary-light:      #14213a;
+  --primary-mid:        #1c3155;
+  --primary-subtle:     rgba(82,139,255,0.1);
+  --primary-ring:       rgba(82,139,255,0.28);
 
   /* Semantic */
-  --success:            #34d399;
-  --success-light:      #022c22;
-  --success-mid:        #064e3b;
-  --success-text:       #6ee7b7;
+  --success:            #47cd89;
+  --success-light:      #0b2a1d;
+  --success-mid:        #11432d;
+  --success-text:       #75e0a7;
 
-  --warning:            #fbbf24;
-  --warning-light:      #1c1500;
-  --warning-mid:        #451a03;
-  --warning-text:       #fde68a;
+  --warning:            #fdb022;
+  --warning-light:      #2b1d06;
+  --warning-mid:        #4e3409;
+  --warning-text:       #fec84b;
 
-  --danger:             #fb7185;
-  --danger-light:       #1a0510;
-  --danger-mid:         #4c0519;
-  --danger-text:        #fecdd3;
+  --danger:             #f97066;
+  --danger-light:       #2d1110;
+  --danger-mid:         #55201c;
+  --danger-text:        #fda29b;
 
-  --info:               #38bdf8;
-  --info-light:         #071e2e;
-  --info-mid:           #0c4a6e;
-  --info-text:          #bae6fd;
+  --info:               #53b1fd;
+  --info-light:         #0d2136;
+  --info-mid:           #163a5f;
+  --info-text:          #84caff;
 
-  /* Backgrounds */
-  --bg:                 #07070e;
-  --bg-alt:             #0d0c1a;
-  --bg-raised:          #111120;
-  --surface:            #111120;
-  --surface-hover:      #17162a;
-  --surface-active:     #1d1c34;
+  /* Backgrounds — neutral charcoal, no purple cast */
+  --bg:                 #0c111d;
+  --bg-alt:             #121826;
+  --bg-raised:          #161b26;
+  --surface:            #161b26;
+  --surface-hover:      #1c2230;
+  --surface-active:     #222837;
 
   /* Borders */
-  --border:             #1e1d35;
-  --border-light:       #16152a;
-  --border-strong:      #2d2b50;
+  --border:             #262c39;
+  --border-light:       #1d2330;
+  --border-strong:      #353c4a;
 
-  /* Text */
-  --text:               #f1f5f9;
-  --text-muted:         #94a3b8;
-  --text-light:         #475569;
-  --text-placeholder:   #334155;
+  /* Text — --text-light still clears 4.5:1 on --surface */
+  --text:               #f5f5f6;
+  --text-muted:         #b3b8c2;
+  --text-light:         #8f96a3;
+  --text-placeholder:   #5d6472;
 
   /* Sidebar */
-  --sidebar-bg:         #05050e;
-  --sidebar-border:     rgba(255,255,255,0.04);
-  --sidebar-hover:      rgba(255,255,255,0.05);
-  --sidebar-active:     rgba(129,140,248,0.18);
-  --sidebar-text:       #818cf8;
-  --sidebar-text-dim:   rgba(129,140,248,0.35);
-  --sidebar-active-text:#e0e7ff;
+  --sidebar-bg:            #0c111d;
+  --sidebar-border:        rgba(255,255,255,0.07);
+  --sidebar-hover:         rgba(255,255,255,0.05);
+  --sidebar-active:        rgba(82,139,255,0.16);
+  --sidebar-text:          #b3b8c2;
+  --sidebar-text-dim:      #8f96a3;
+  --sidebar-active-text:   #d1e0ff;
+  --sidebar-title:         #f5f5f6;
+  --sidebar-hover-text:    #f5f5f6;
+  --sidebar-control-bg:    rgba(255,255,255,0.05);
+  --sidebar-control-border:rgba(255,255,255,0.12);
+  --sidebar-control-text:  #cecfd2;
+  --sidebar-control-hover: rgba(255,255,255,0.1);
+  --sidebar-logout-bg:     rgba(240,68,56,0.08);
+  --sidebar-logout-border: rgba(240,68,56,0.3);
+  --sidebar-logout-text:   #fda29b;
+  --sidebar-logout-hover:  rgba(240,68,56,0.18);
+  --sidebar-logo-tile:     floralwhite;
 
   /* Elevation — stronger for dark */
   --shadow-xs:   0 1px 2px rgba(0,0,0,0.25);
@@ -399,6 +427,7 @@ html, body {
 }
 
 .summary-chip::before {
+  display: none;
   content: '';
   position: absolute;
   left: 0; top: 0; bottom: 0;
@@ -414,10 +443,8 @@ html, body {
 .summary-chip.info::before    { background: var(--info);    }
 
 .chip-label {
-  font-size: 11.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.7px;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
@@ -445,11 +472,9 @@ html, body {
 }
 
 .form-group label {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
 }
 
 .req {
@@ -520,7 +545,7 @@ html, body {
 input, select, textarea {
   width: 100%;
   padding: 10px 13px;
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   font-size: 14.5px;
   font-family: inherit;
@@ -564,10 +589,10 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: po
   justify-content: center;
   gap: 6px;
   padding: 9px 16px;
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   font-family: inherit;
   line-height: 1;
   cursor: pointer;
@@ -583,9 +608,9 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: po
 .btn-primary {
   background: var(--primary);
   color: #fff;
-  border-color: var(--primary-dark);
+  border-color: var(--primary);
 }
-.btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-hover); }
+.btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
 
 .btn-success {
   background: var(--success);
@@ -622,12 +647,15 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: po
 }
 .btn-outline:hover { background: var(--primary-subtle); }
 
+/* The secondary button: white with a real border, so it reads as a button
+   rather than as floating text. */
 .btn-ghost {
-  background: transparent;
-  color: var(--text-muted);
-  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-xs);
 }
-.btn-ghost:hover { background: var(--bg-alt); color: var(--text); border-color: var(--border-strong); }
+.btn-ghost:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); }
 
 .btn-sm  { padding: 6px 12px; font-size: 13px; }
 /* Row-action size, for buttons living inside a compact table cell. btn-sm
@@ -646,18 +674,18 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: po
 table { width: 100%; border-collapse: collapse; }
 
 thead tr {
-  background: linear-gradient(180deg, var(--bg-alt), var(--bg));
-  border-bottom: 1px solid var(--border-strong);
+  background: var(--surface-hover);
+  border-bottom: 1px solid var(--border);
 }
 
+/* Sentence case, not caps: column names are read every time a cashier scans
+   a row, and all-caps forces letter-by-letter reading. */
 th {
   padding: 11px 14px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-light);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
   text-align: left;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   white-space: nowrap;
 }
 
@@ -675,11 +703,9 @@ tbody tr:last-child td { border-bottom: none; }
    categories, units, customers, suppliers, products). Add class="compact-rows"
    to the <tbody>. */
 .compact-rows td { padding: 6px 10px; font-size: 13px; }
-/* Row hover: a soft wash plus a brand rail on the leading edge, so the eye can
-   track a row across a wide financial table without heavy zebra striping. */
+/* Row hover: a soft wash is enough to track a row across a wide table. */
 tbody tr { transition: background var(--transition-fast, .12s); }
 tbody tr:hover { background: var(--surface-hover); }
-tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--primary); }
 
 td.bold  { font-weight: 600; }
 td.muted { color: var(--text-muted); }
@@ -781,12 +807,12 @@ th.right { text-align: right; }
   white-space: nowrap;
 }
 
-.badge-success { background: var(--success-light); color: var(--success-text); border: 1px solid var(--success-mid); }
-.badge-warning { background: var(--warning-light); color: var(--warning-text); border: 1px solid var(--warning-mid); }
-.badge-danger  { background: var(--danger-light);  color: var(--danger-text);  border: 1px solid var(--danger-mid); }
-.badge-info    { background: var(--info-light);    color: var(--info-text);    border: 1px solid var(--info-mid); }
-.badge-default { background: var(--bg-alt);        color: var(--text-muted);   border: 1px solid var(--border); }
-.badge-primary { background: var(--primary-subtle); color: var(--primary);     border: 1px solid var(--primary-mid); }
+.badge-success { background: var(--success-light); color: var(--success-text); }
+.badge-warning { background: var(--warning-light); color: var(--warning-text); }
+.badge-danger  { background: var(--danger-light);  color: var(--danger-text); }
+.badge-info    { background: var(--info-light);    color: var(--info-text); }
+.badge-default { background: var(--bg-alt);        color: var(--text-muted); }
+.badge-primary { background: var(--primary-light); color: var(--primary); }
 
 /* ═══════════════════════════════════════════════════════════════
    AMOUNT CELLS
@@ -1362,7 +1388,7 @@ td input[type="number"] {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--surface);
+  background: var(--surface-hover);
   box-shadow: inset 0 -1px 0 var(--border);
 }
 tbody tr { transition: background var(--transition-fast); }
@@ -1384,7 +1410,7 @@ select:focus-visible,
 /* ── Cards: gentle elevation, smoother edges ──────────────────── */
 .card { box-shadow: var(--shadow-xs); transition: box-shadow var(--transition); }
 .summary-chip { transition: transform var(--transition), box-shadow var(--transition); }
-.summary-chip:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+
 
 /* ── Slim modern scrollbars ───────────────────────────────────── */
 * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }

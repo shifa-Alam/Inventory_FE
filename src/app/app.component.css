@@ -4,7 +4,9 @@
   position: fixed; left: 24px; bottom: 24px; z-index: 9997;
   display: flex; align-items: center; gap: 12px;
   padding: 10px 10px 10px 16px; max-width: 420px;
-  background: var(--sidebar-bg, #1e1b4b); color: #fff;
+  /* A fixed near-black, not a theme token: the banner must stand out from the
+     page in both themes, and the sidebar is no longer dark to borrow from. */
+  background: #101828; color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px;
   box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.14);
   font-size: 13.5px; font-weight: 500;
@@ -13,9 +15,9 @@
 .ub-msg { flex: 1; line-height: 1.3; }
 .ub-btn {
   flex-shrink: 0; padding: 7px 14px; border: 0; border-radius: 9px; cursor: pointer;
-  background: #fff; color: #1e1b4b; font-size: 13px; font-weight: 700;
+  background: #fff; color: #101828; font-size: 13px; font-weight: 700;
 }
-.ub-btn:hover { background: #e0e7ff; }
+.ub-btn:hover { background: #eef4ff; }
 .ub-x {
   flex-shrink: 0; width: 28px; height: 28px; border: 0; border-radius: 50%; cursor: pointer;
   background: transparent; color: rgba(255, 255, 255, 0.7); font-size: 18px; line-height: 1;

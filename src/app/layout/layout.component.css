@@ -22,6 +22,7 @@
   width: 210px;
   min-width: 210px;
   background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -53,7 +54,7 @@
 }
 
 .sidebar-logo:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--sidebar-hover);
 }
 
 .sidebar-logo:focus-visible {
@@ -69,8 +70,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 11px;
-  background-color: floralwhite;
-  /* border: 1px solid rgba(255, 255, 255, 0.08); */
+  background-color: var(--sidebar-logo-tile);
 }
 
 .logo-tile img {
@@ -87,7 +87,7 @@
   display: block;
   font-size: 13.5px;
   font-weight: 700;
-  color: #f1f5f9;
+  color: var(--sidebar-title);
   letter-spacing: -0.2px;
   line-height: 1.25;
   white-space: nowrap;
@@ -118,7 +118,7 @@
    and keeps the hairline flush with the nav's, which is not inset either. */
 .tenant-chip {
   padding: 9px 16px 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--sidebar-border);
 }
 
 /* Same treatment as .nav-group-label rather than a new one — it is doing the
@@ -130,7 +130,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: rgba(148, 163, 184, 0.45);
+  color: var(--sidebar-text-dim);
 }
 
 /* Sits just below .logo-title in the scale: clearly the second-most prominent
@@ -140,7 +140,7 @@
   margin-top: 2px;
   font-size: 13px;
   font-weight: 700;
-  color: #f1f5f9;
+  color: var(--sidebar-title);
   letter-spacing: -0.2px;
   line-height: 1.3;
   /* Long shop names must not widen the sidebar or wrap to a third line. */
@@ -151,7 +151,7 @@
 
 /* divider lives on the nav, not the link, so the hover pill floats cleanly */
 .sidebar-nav {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--sidebar-border);
 }
 
 /* Nav */
@@ -169,7 +169,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: rgba(148, 163, 184, 0.45);
+  color: var(--sidebar-text-dim);
   padding: 14px 8px 3px;
   margin-top: 2px;
 }
@@ -187,7 +187,7 @@
 
 /* thin separator above every group label except the first */
 .sidebar-nav>.nav-group-label~.nav-group-label {
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--sidebar-border);
 }
 
 .sidebar-nav a {
@@ -210,7 +210,7 @@
 
 .sidebar-nav a:hover {
   background: var(--sidebar-hover);
-  color: #e2e8f0;
+  color: var(--sidebar-hover-text);
 }
 
 .sidebar-nav a:hover svg {
@@ -230,7 +230,7 @@
 /* Footer */
 .sidebar-footer {
   padding: 10px 10px 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--sidebar-border);
 }
 
 .sidebar-user {
@@ -257,7 +257,7 @@
   display: block;
   font-size: 11.5px;
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--sidebar-title);
 }
 
 .user-role {
@@ -277,9 +277,9 @@
   flex: 1;
   padding: 5px 0;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
-  color: #cbd5e1;
+  border: 1px solid var(--sidebar-control-border);
+  background: var(--sidebar-control-bg);
+  color: var(--sidebar-control-text);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -288,8 +288,8 @@
 }
 
 .lang-toggle-btn:hover {
-  background: var(--sidebar-hover);
-  color: #e2e8f0;
+  background: var(--sidebar-control-hover);
+  color: var(--sidebar-hover-text);
 }
 
 .theme-toggle-btn {
@@ -299,17 +299,17 @@
   width: 30px;
   height: 28px;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
-  color: #cbd5e1;
+  border: 1px solid var(--sidebar-control-border);
+  background: var(--sidebar-control-bg);
+  color: var(--sidebar-control-text);
   cursor: pointer;
   flex-shrink: 0;
   transition: background 0.12s, color 0.12s;
 }
 
 .theme-toggle-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #e2e8f0;
+  background: var(--sidebar-control-hover);
+  color: var(--sidebar-hover-text);
 }
 
 /* The theme toggle exists twice: once in the sidebar footer, once in the mobile
@@ -330,9 +330,9 @@
   gap: 4px;
   padding: 5px 10px;
   border-radius: 6px;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  background: rgba(239, 68, 68, 0.08);
-  color: #fca5a5;
+  border: 1px solid var(--sidebar-logout-border);
+  background: var(--sidebar-logout-bg);
+  color: var(--sidebar-logout-text);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -341,8 +341,8 @@
 }
 
 .logout-btn:hover {
-  background: rgba(239, 68, 68, 0.2);
-  color: #fecaca;
+  background: var(--sidebar-logout-hover);
+  color: var(--sidebar-logout-text);
 }
 
 /* ─── Main ─────────────────────────────────────────────────────── */
@@ -380,8 +380,8 @@
      bar the same physical "floating above the content" depth a native
      iOS/Android app bar has, without needing the page to scroll under it
      (it doesn't — .content is a separate flex sibling, not overlapped). */
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  border-bottom: 1px solid var(--sidebar-border);
+  box-shadow: var(--shadow-xs);
   flex-shrink: 0;
   position: relative;
   z-index: 5;
@@ -416,7 +416,7 @@
 .topbar-tenant {
   font-size: 13.5px;
   font-weight: 700;
-  color: #f1f5f9;
+  color: var(--sidebar-title);
   letter-spacing: -0.2px;
   line-height: 1.25;
   white-space: nowrap;
@@ -429,7 +429,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.8px;
-  color: rgba(148, 163, 184, 0.65);
+  color: var(--sidebar-text-dim);
   line-height: 1.25;
 }
 
@@ -440,7 +440,7 @@
   font-weight: 700;
   text-transform: none;
   letter-spacing: -0.2px;
-  color: #f1f5f9;
+  color: var(--sidebar-title);
 }
 
 .topbar-right {
@@ -450,9 +450,9 @@
 }
 
 .hamburger {
-  background: rgba(255, 255, 255, 0.08);
-  border: none;
-  color: #94a3b8;
+  background: var(--sidebar-control-bg);
+  border: 1px solid var(--sidebar-control-border);
+  color: var(--sidebar-control-text);
   cursor: pointer;
   padding: 7px;
   display: flex;
@@ -462,14 +462,14 @@
 }
 
 .hamburger:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: #e2e8f0;
+  background: var(--sidebar-control-hover);
+  color: var(--sidebar-hover-text);
 }
 
 .lang-toggle-topbar {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #cbd5e1;
+  background: var(--sidebar-control-bg);
+  border: 1px solid var(--sidebar-control-border);
+  color: var(--sidebar-control-text);
   font-size: 11px;
   font-weight: 600;
   padding: 5px 12px;
@@ -479,7 +479,7 @@
 }
 
 .lang-toggle-topbar:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--sidebar-control-hover);
 }
 
 /* ─── Bottom Navigation — Material 3 navigation bar ─────────────── */
@@ -698,6 +698,7 @@
 }
 
 .sidebar-nav a.active::after {
+  display: none;
   content: "";
   position: absolute;
   left: -12px;
@@ -834,6 +835,7 @@
 .nav-sec-btn.here { color: var(--sidebar-active-text); }
 .nav-sec-btn.here .sec-label { font-weight: 650; }
 .nav-sec-btn.here::before {
+  display: none;
   content: ''; position: absolute; left: 0; width: 3px; height: 18px;
   border-radius: 0 3px 3px 0; background: var(--primary);
 }
@@ -844,7 +846,7 @@
   display: flex; flex-direction: column;
   margin: 1px 0 6px 15px;
   padding-left: 9px;
-  border-left: 1px solid rgba(255, 255, 255, .08);
+  border-left: 1px solid var(--sidebar-border);
   animation: nav-sub-in .16s ease;
 }
 @keyframes nav-sub-in { from { opacity: 0; transform: translateY(-3px); } }
@@ -907,15 +909,15 @@
   width: 28px;
   height: 26px;
   margin: 0 8px 0 auto;   /* sits at the right end of the logo row */
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--sidebar-text);
+  border: 1px solid var(--sidebar-control-border);
+  background: var(--sidebar-control-bg);
+  color: var(--sidebar-control-text);
   border-radius: 6px;
   cursor: pointer;
   flex-shrink: 0;
   transition: background .12s, color .12s;
 }
-.rail-toggle:hover { background: rgba(255, 255, 255, 0.14); color: #e2e8f0; }
+.rail-toggle:hover { background: var(--sidebar-control-hover); color: var(--sidebar-hover-text); }
 .rail-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* The drawer already has its own control (the hamburger), and a rail makes no
@@ -1004,9 +1006,9 @@
     margin: 0;
     padding: 6px;
     background: var(--sidebar-bg);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--sidebar-border);
     border-radius: 10px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+    box-shadow: var(--shadow-lg);
   }
 
   /* Full-size rows inside the panel — this is the one place in the collapsed

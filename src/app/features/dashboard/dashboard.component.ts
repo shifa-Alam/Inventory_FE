@@ -68,6 +68,29 @@ export class DashboardComponent implements OnInit {
     }[type] ?? 'ins-info';
   }
 
+  // ── Insights: worst first, only a few at a glance ─────────────────
+  // Eight sentences above the numbers buried the numbers. The list is sorted
+  // by how much each one needs action and cut to INSIGHTS_SHOWN; the rest
+  // (usually the good-news and FYI lines) sit behind "Show N more".
+  private static readonly INSIGHT_RANK: Record<string, number> = { danger: 0, warning: 1, info: 2, positive: 3 };
+  static readonly INSIGHTS_SHOWN = 3;
+  showAllInsights = false;
+
+  get sortedInsights(): any[] {
+    const rank = DashboardComponent.INSIGHT_RANK;
+    return [...(this.data.smart_insights ?? [])]
+      .sort((a, b) => (rank[a.type] ?? 2) - (rank[b.type] ?? 2));
+  }
+
+  get visibleInsights(): any[] {
+    const all = this.sortedInsights;
+    return this.showAllInsights ? all : all.slice(0, DashboardComponent.INSIGHTS_SHOWN);
+  }
+
+  get hiddenInsightCount(): number {
+    return Math.max(0, (this.data.smart_insights ?? []).length - DashboardComponent.INSIGHTS_SHOWN);
+  }
+
   // ── Receivables aging ──────────────────────────────────────────────
   // The bar is only meaningful as a share of what is owed, so every getter
   // below guards the empty case: a tenant with a clean ledger must render no
@@ -124,6 +147,11 @@ export class DashboardComponent implements OnInit {
 
   fmt(n: number): string {
     return Math.round(n).toLocaleString('en-US');
+  }
+
+  /** Taka amount that may be negative: "−৳32,364", not "৳-32,364". */
+  money(n: number): string {
+    return (n < 0 ? '−৳' : '৳') + this.fmt(Math.abs(n));
   }
 
   topBarWidth(rev: number): number {

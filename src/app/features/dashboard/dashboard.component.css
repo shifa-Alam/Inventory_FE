@@ -28,15 +28,15 @@
 
 /* ── Generic card ──────────────────────────────────────────────── */
 .card {
-  background: var(--surface); border-radius: 16px; padding: 20px 24px;
-  box-shadow: var(--shadow-sm);
+  background: var(--surface); border-radius: var(--radius); padding: 20px 24px;
+  box-shadow: var(--shadow-xs);
   border: 1px solid var(--border);
 }
 .card-head {
   display: flex; align-items: flex-start; justify-content: space-between;
   margin-bottom: 16px;
 }
-.card-ttl { font-size: .95rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.card-ttl { font-size: .95rem; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; }
 .card-sub { font-size: .75rem; color: var(--text-light); display: block; margin-top: 2px; }
 .link-btn {
   font-size: .78rem; color: var(--primary); font-weight: 600; background: none; border: none;
@@ -48,8 +48,8 @@
 
 /* ── Button ghost ──────────────────────────────────────────────── */
 .btn { display: inline-flex; align-items: center; gap: 6px; font-size: .83rem; font-weight: 600; border-radius: 8px; cursor: pointer; border: none; transition: all .15s; }
-.btn-ghost { background: var(--bg-alt); color: var(--text-muted); border: 1px solid var(--border); padding: 7px 14px; }
-.btn-ghost:hover { background: var(--surface-active); }
+.btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); padding: 7px 14px; box-shadow: var(--shadow-xs); }
+.btn-ghost:hover { background: var(--surface-hover); }
 .btn-sm { padding: 6px 12px; font-size: .78rem; }
 
 /* ── KPI row (4 × 2) ──────────────────────────────────────────── */
@@ -63,37 +63,70 @@
 @media (max-width: 560px)  { .kpi-row { grid-template-columns: 1fr 1fr; } }
 
 .kpi-card {
-  border-radius: 16px; padding: 18px 20px; position: relative; overflow: hidden;
-  border: 1px solid transparent;
+  border-radius: var(--radius); padding: 18px 20px; position: relative; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+  display: flex; flex-direction: column;
 }
-.kpi-card.blue         { background: var(--kpi-blue-bg,    linear-gradient(135deg,#eff6ff,#dbeafe)); border-color: var(--kpi-blue-bd,    #bfdbfe); }
-.kpi-card.green        { background: var(--kpi-green-bg,   linear-gradient(135deg,#f0fdf4,#dcfce7)); border-color: var(--kpi-green-bd,   #bbf7d0); }
-.kpi-card.violet       { background: var(--kpi-violet-bg,  linear-gradient(135deg,#f5f3ff,#ede9fe)); border-color: var(--kpi-violet-bd,  #ddd6fe); }
-.kpi-card.teal         { background: var(--kpi-teal-bg,    linear-gradient(135deg,#f0fdfa,#ccfbf1)); border-color: var(--kpi-teal-bd,    #99f6e4); }
-.kpi-card.emerald      { background: var(--kpi-emerald-bg, linear-gradient(135deg,#ecfdf5,#d1fae5)); border-color: var(--kpi-emerald-bd, #6ee7b7); }
-.kpi-card.rose         { background: var(--kpi-rose-bg,    linear-gradient(135deg,#fff1f2,#ffe4e6)); border-color: var(--kpi-rose-bd,    #fecdd3); }
-.kpi-card.amber        { background: var(--kpi-amber-bg,   linear-gradient(135deg,#fffbeb,#fef3c7)); border-color: var(--kpi-amber-bd,   #fde68a); }
-.kpi-card.slate        { background: var(--kpi-slate-bg,   linear-gradient(135deg,#f8fafc,#f1f5f9)); border-color: var(--kpi-slate-bd,   #e2e8f0); }
-.kpi-card.expense-card { background: var(--kpi-expense-bg, linear-gradient(135deg,#fff7ed,#ffedd5)); border-color: var(--kpi-expense-bd, #fed7aa); }
-.exp-val { color: #c2410c !important; }
 
-.kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.kpi-icon {
-  width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,.18);
-  display: flex; align-items: center; justify-content: center;
+/* Wraps rather than truncating: when a card is narrow the badge drops under
+   the label, so the label is never cut to "Today Collec...". */
+.kpi-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; margin-bottom: 10px; min-height: 22px; }
+.kpi-val  { font-size: 1.75rem; font-weight: 700; color: var(--text); line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.kpi-lbl  { font-size: .85rem; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+/* The four headline cards. Larger figures than before: with only four,
+   each can be read from across the counter. */
+.kpi-row .kpi-val { font-size: 2rem; }
+.kpi-val.due { color: var(--warning-text); }
+.kpi-card.clickable { cursor: pointer; transition: border-color .15s, background .15s; }
+.kpi-card.clickable:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+
+/* Supporting figures: one white bar split into four, label over number,
+   no badges or sub-lines, so it reads as secondary to the cards above. */
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow-xs);
+  margin-bottom: 18px; overflow: hidden;
 }
-.kpi-val  { font-size: 1.6rem; font-weight: 800; color: var(--text); line-height: 1; }
-.kpi-lbl  { font-size: .78rem; font-weight: 600; color: var(--text-muted); margin-top: 5px; text-transform: uppercase; letter-spacing: .04em; }
-.kpi-sub  { font-size: .72rem; color: var(--text-muted); margin-top: 4px; }
+.ks-item { display: flex; flex-direction: column; gap: 3px; padding: 14px 20px; border-right: 1px solid var(--border-light); min-width: 0; }
+.ks-item:last-child { border-right: none; }
+.ks-item.clickable { cursor: pointer; }
+.ks-item.clickable:hover { background: var(--surface-hover); }
+.ks-lbl { font-size: .8rem; font-weight: 500; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ks-val { font-size: 1.15rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.ks-val.neg { color: var(--danger-text); }
+
+/* Needs attention: a titled list, not a wall of sentences. */
+.attention { padding: 6px 0 8px; margin-bottom: 14px; }
+.att-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px 6px; }
+.attention .insight-pill { padding: 8px 18px; }
+
+@media (max-width: 900px) {
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ks-item:nth-child(2) { border-right: none; }
+  .ks-item:nth-child(-n+2) { border-bottom: 1px solid var(--border-light); }
+}
+@media (max-width: 560px) {
+  .kpi-row .kpi-val { font-size: 1.3rem; }
+  .kpi-strip { margin: 0 14px 12px; }
+  .ks-item { padding: 11px 14px; }
+  .attention { margin: 0 14px 12px; }
+  .att-head, .attention .insight-pill { padding-left: 14px; padding-right: 14px; }
+}
+
+/* Loss is the one figure that earns colour on its own card. */
+.kpi-card.rose .kpi-val { color: var(--danger-text); }
+.kpi-sub  { font-size: .78rem; color: var(--text-muted); margin-top: 8px; }
 
 /* trend / rate badges */
 .trend-badge, .rate-badge, .margin-badge, .warn-badge, .low-badge, .net-margin-badge {
-  font-size: .68rem; font-weight: 700; padding: 2px 7px; border-radius: 20px;
+  font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: 20px; white-space: nowrap;
 }
 .trend-badge.up        { background: var(--success-light); color: var(--success-text); }
 .trend-badge.down      { background: var(--danger-light);  color: var(--danger-text); }
 .rate-badge            { background: var(--success-light); color: var(--success-text); }
-.margin-badge          { background: var(--primary-light); color: var(--primary-dark); }
+.margin-badge          { background: var(--bg-alt); color: var(--text-muted); }
 .warn-badge            { background: var(--warning-light); color: var(--warning-text); }
 .low-badge             { background: var(--danger-light);  color: var(--danger-text); }
 .net-margin-badge.positive { background: var(--success-light); color: var(--success-text); }
@@ -106,8 +139,8 @@
   display: flex; align-items: center; gap: 10px; font-size: .75rem; color: var(--text-muted);
 }
 .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 3px; }
-.blue-dot  { background: #6366f1; }
-.green-dot { background: #22c55e; }
+.blue-dot  { background: var(--primary); }
+.green-dot { background: var(--success); }
 
 .chart-body  { padding: 8px 0; }
 .chart-cols  { display: flex; gap: 8px; align-items: flex-end; height: 200px; }
@@ -116,8 +149,8 @@
   flex: 1; display: flex; flex-direction: column; align-items: center;
   height: 100%; position: relative;
 }
-.chart-col.col-today .bar-sales { background: #4f46e5; }
-.chart-col.col-today .bar-collect { background: #16a34a; }
+.chart-col.col-today .bar-sales { background: var(--primary); }
+.chart-col.col-today .bar-collect { background: var(--success); }
 
 .bar-amounts {
   flex: 0 0 auto; min-height: 20px; display: flex; align-items: flex-end;
@@ -133,8 +166,8 @@
   flex: 1; border-radius: 5px 5px 0 0; min-height: 0;
   transition: height .3s ease;
 }
-.bar-sales   { background: #a5b4fc; }
-.bar-collect { background: #86efac; }
+.bar-sales   { background: color-mix(in srgb, var(--primary) 40%, var(--surface)); }
+.bar-collect { background: color-mix(in srgb, var(--success) 40%, var(--surface)); }
 
 .bar-footer {
   flex: 0 0 auto; text-align: center; padding-top: 5px;
@@ -165,7 +198,7 @@
 .margin-ok   { background: var(--warning-light); color: var(--warning-text); }
 .margin-low  { background: var(--danger-light);  color: var(--danger-text); }
 .top-bar-wrap { height: 4px; background: var(--bg-alt); border-radius: 2px; margin-top: 5px; }
-.top-bar-fill { height: 100%; background: linear-gradient(90deg,#818cf8,#6366f1); border-radius: 2px; }
+.top-bar-fill { height: 100%; background: var(--primary); border-radius: 2px; }
 .top-stats { text-align: right; }
 .top-rev   { display: block; font-size: .8rem; font-weight: 700; color: var(--text); }
 .top-qty   { font-size: .68rem; color: var(--text-light); }
@@ -181,7 +214,7 @@
 .due-info  { flex: 1; min-width: 0; }
 .due-name  { font-size: .82rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .due-phone { font-size: .68rem; color: var(--text-light); }
-.due-amount { font-size: .88rem; font-weight: 700; color: var(--danger); white-space: nowrap; }
+.due-amount { font-size: .88rem; font-weight: 700; color: var(--warning-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* low stock */
 .stock-item { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border-light); }
@@ -192,11 +225,11 @@
 .stock-bar-fill { height: 100%; border-radius: 3px; transition: width .3s; }
 .bar-zero     { background: var(--danger); }
 .bar-critical { background: var(--warning); }
-.bar-low      { background: #eab308; }
+.bar-low      { background: var(--warning); }
 .stock-qty   { font-size: .8rem; font-weight: 700; flex-shrink: 0; }
 .qty-zero     { color: var(--danger); }
 .qty-critical { color: var(--warning); }
-.qty-low      { color: #eab308; }
+.qty-low      { color: var(--warning-text); }
 .alert-badge  { background: var(--danger-light); color: var(--danger-text); font-size: .65rem; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
 
 /* ── Slow-moving items ─────────────────────────────────────────── */
@@ -210,7 +243,7 @@
 @media (max-width: 560px) { .slow-grid { grid-template-columns: 1fr 1fr; } }
 
 .slow-item {
-  background: var(--bg-alt); border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
   padding: 10px 12px;
 }
 .slow-name  { font-size: .8rem; font-weight: 600; color: var(--text); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -224,18 +257,18 @@
 .recent-card { margin-bottom: 8px; }
 .db-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
 .db-table th {
-  padding: 8px 12px; text-align: left; font-size: .7rem; font-weight: 700;
-  color: var(--text-light); text-transform: uppercase; letter-spacing: .05em;
+  padding: 8px 12px; text-align: left; font-size: .75rem; font-weight: 600;
+  color: var(--text-muted); background: var(--surface-hover);
   border-bottom: 1px solid var(--border); white-space: nowrap;
 }
 .db-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
 .db-table tbody tr:hover { background: var(--surface-hover); }
 .db-table .right { text-align: right; }
 .bold  { font-weight: 700; }
-.mono  { font-family: 'Courier New', monospace; font-size: .78rem; }
+.mono  { font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .muted { color: var(--text-muted); }
 .fw7   { font-weight: 700; color: var(--text); }
-.paid-col { color: var(--success); font-weight: 600; }
+.paid-col { color: var(--text); }
 .due-pill  { background: var(--danger-light); color: var(--danger-text); font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
 .paid-pill { background: var(--success-light); color: var(--success-text); font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
 
@@ -300,7 +333,7 @@
   display: flex; justify-content: space-between; align-items: center;
   margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
 }
-.exp-total-lbl { font-size: .78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.exp-total-lbl { font-size: .82rem; font-weight: 500; color: var(--text-muted); }
 .exp-total-val { font-size: 1rem; font-weight: 800; color: var(--text); }
 
 /* Expense category bar colours */
@@ -351,8 +384,8 @@
      mobile (see above) so the sticky header and the 14px-padded rows below
      can span edge-to-edge — everything in between needs its own 14px or it
      ends up flush against the screen instead. */
-  .insights-strip { padding: 0 14px; margin-bottom: 12px; gap: 6px; }
-  .insight-pill { font-size: 12px; padding: 7px 12px; }
+  .insights-strip { margin: 0 14px 12px; grid-template-columns: 1fr; }
+  .insight-pill { font-size: 13px; padding: 8px 14px; }
   .details-toggle { margin: 0 14px 14px; }
   .stat-strip { padding: 0 14px; margin-bottom: 12px; }
   .mini-grid  { padding: 0 14px; margin-bottom: 12px; }
@@ -404,25 +437,27 @@
 ══════════════════════════════════════════════════════════════ */
 
 /* Smart insights */
-.insights-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.insight-pill {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+.insights-strip {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  margin-bottom: 14px; padding: 4px 0;
   background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow-xs);
 }
+.insight-pill {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 9px 18px; font-size: 13.5px; font-weight: 500; line-height: 1.4;
+  color: var(--text);
+}
+.insight-pill .ins-dot { margin-top: 6px; }
 .insight-pill .ins-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 /* Theme-aware tokens (same ones .badge-* / .alert-* already use elsewhere) —
    these flip automatically under body.dark, unlike the hardcoded light-only
    hex values this used to have, which is what made these pills wash out and
    go badly illegible in dark mode. */
-.ins-positive { border-color: var(--success-mid); background: var(--success-light); color: var(--success-text); }
 .ins-positive .ins-dot { background: var(--success); }
-.ins-warning  { border-color: var(--warning-mid); background: var(--warning-light); color: var(--warning-text); }
-.ins-warning .ins-dot { background: var(--warning); }
-.ins-danger   { border-color: var(--danger-mid); background: var(--danger-light); color: var(--danger-text); }
-.ins-danger .ins-dot { background: var(--danger); }
-.ins-info     { border-color: var(--info-mid); background: var(--info-light); color: var(--info-text); }
-.ins-info .ins-dot { background: var(--info); }
+.ins-warning .ins-dot  { background: var(--warning); }
+.ins-danger .ins-dot   { background: var(--danger); }
+.ins-info .ins-dot     { background: var(--info); }
 
 /* Executive stat strip */
 .stat-strip {
@@ -433,9 +468,9 @@
   background: var(--surface); border: 1px solid var(--border);
   border-radius: 12px; padding: 12px 14px;
 }
-.sc-lbl { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
-.sc-val { font-size: 17px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
-.sc-val.neg { color: var(--danger); }
+.sc-lbl { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+.sc-val { font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+.sc-val.neg { color: var(--danger-text); }
 
 /* Mini stat grid (orders / financials / inventory)
    Fluid columns so the row always fills the width instead of leaving a gap,
@@ -449,39 +484,23 @@
 .mini-card {
   position: relative; overflow: hidden;
   display: flex; flex-direction: column-reverse; gap: 6px; align-items: flex-start;
-  background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 180%);
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg, 14px); padding: 13px 16px 15px;
+  border-radius: var(--radius); padding: 13px 16px 15px;
   transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease;
 }
-/* A hairline accent rail, tinted by the figure's state. */
-.mini-card::before {
-  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
-  background: var(--primary); opacity: .5;
-}
-.mini-card:has(.mini-val.ok)::before     { background: var(--success); opacity: .8; }
-.mini-card:has(.mini-val.warn)::before   { background: var(--warning); opacity: .8; }
-.mini-card:has(.mini-val.danger)::before,
-.mini-card:has(.mini-val.neg)::before    { background: var(--danger);  opacity: .8; }
-
 .mini-card.clickable { cursor: pointer; }
-.mini-card.clickable:hover {
-  box-shadow: var(--shadow-md, 0 6px 18px rgba(15,23,42,.08));
-  transform: translateY(-2px); border-color: var(--primary);
-}
+.mini-card.clickable:hover { border-color: var(--border-strong); background: var(--surface-hover); }
 .mini-card.clickable:active { transform: translateY(0); }
 
 .mini-val {
-  font-size: 22px; font-weight: 800; color: var(--text);
+  font-size: 22px; font-weight: 700; color: var(--text);
   letter-spacing: -0.6px; line-height: 1.1;
   font-variant-numeric: tabular-nums;   /* figures line up column to column */
 }
-.mini-val.ok { color: var(--success); } .mini-val.warn { color: var(--warning); }
-.mini-val.danger { color: var(--danger); } .mini-val.neg { color: var(--danger); }
-.mini-lbl {
-  font-size: 10.5px; font-weight: 700; color: var(--text-light);
-  text-transform: uppercase; letter-spacing: .06em;
-}
+.mini-val.ok { color: var(--success-text); } .mini-val.warn { color: var(--warning-text); }
+.mini-val.danger { color: var(--danger-text); } .mini-val.neg { color: var(--danger-text); }
+.mini-lbl { font-size: 12.5px; font-weight: 500; color: var(--text-muted); }
 
 /* Chart trend toggle */
 .chart-head-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -500,8 +519,7 @@
 @media (max-width: 640px) {
   .stat-strip, .mini-grid { grid-template-columns: repeat(2, 1fr); }
   .sc-val { font-size: 15px; } .mini-val { font-size: 17px; }
-  .insights-strip { gap: 6px; }
-  .insight-pill { font-size: 12px; padding: 7px 11px; }
+
 }
 
 /* ── Receivables aging bar (Due Customers card) ──────────────────────
@@ -527,10 +545,8 @@
 }
 
 .aging-lbl {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
@@ -545,8 +561,8 @@
 
 /* Past 40% stale, the figure itself turns — at that point the receivable is
    the story, not a footnote. */
-.aging-overdue.aging-bad { color: #dc2626; }
-.aging-overdue.aging-bad small { color: #dc2626; }
+.aging-overdue.aging-bad { color: var(--danger-text); }
+.aging-overdue.aging-bad small { color: var(--danger-text); }
 
 .aging-bar {
   display: flex;
