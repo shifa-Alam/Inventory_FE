@@ -1,0 +1,41 @@
+/* "New version available" — sits bottom-left so it never collides with the
+   toast stack (bottom-right); on phones it centres above the bottom nav. */
+.update-banner {
+  position: fixed; left: 24px; bottom: 24px; z-index: 9997;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 10px 10px 16px; max-width: 420px;
+  background: var(--sidebar-bg, #1e1b4b); color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px;
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.14);
+  font-size: 13.5px; font-weight: 500;
+  animation: ub-in .3s cubic-bezier(0.2, 0, 0, 1);
+}
+.ub-msg { flex: 1; line-height: 1.3; }
+.ub-btn {
+  flex-shrink: 0; padding: 7px 14px; border: 0; border-radius: 9px; cursor: pointer;
+  background: #fff; color: #1e1b4b; font-size: 13px; font-weight: 700;
+}
+.ub-btn:hover { background: #e0e7ff; }
+.ub-x {
+  flex-shrink: 0; width: 28px; height: 28px; border: 0; border-radius: 50%; cursor: pointer;
+  background: transparent; color: rgba(255, 255, 255, 0.7); font-size: 18px; line-height: 1;
+}
+.ub-x:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+@keyframes ub-in {
+  from { transform: translateY(16px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .update-banner {
+    left: 12px; right: 12px; max-width: none;
+    bottom: calc(68px + env(safe-area-inset-bottom) + 12px);
+  }
+  .ub-btn { padding: 10px 16px; }
+  .ub-x { width: 36px; height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .update-banner { animation: none; }
+}

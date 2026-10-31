@@ -777,6 +777,13 @@
     "refund_cash_sub": "টাকা ফেরত দেওয়া হয় — বকেয়া অপরিবর্তিত",
     "return_no_label": "ফেরত নম্বর",
     "return_no_ph": "যেমন RET-001",
+    "filter_product": "পণ্য",
+    "filter_product_ph": "পণ্যের নাম লিখুন, যেমন KitKat",
+    "filter_customer": "ক্রেতা",
+    "filter_customer_ph": "ক্রেতার নাম লিখুন",
+    "filter_invoice": "ইনভয়েস নম্বর",
+    "invoices_found": "{{count}}টি ইনভয়েস পাওয়া গেছে",
+    "narrow_hint": "সর্বশেষ {{shown}}টি দেখানো হচ্ছে (মোট {{total}}) — ফিল্টার দিয়ে সংখ্যা কমান",
     "invoice_not_found": "ইনভয়েস পাওয়া যায়নি",
     "load_invoice_failed": "ইনভয়েস লোড করা যায়নি",
     "select_invoice_first": "প্রথমে একটি ইনভয়েস নির্বাচন করুন।",
@@ -1501,5 +1508,10 @@
     "profit": "মুনাফা",
     "empty_title": "এই সময়ে কোনো লেনদেন নেই",
     "empty_sub": "সংখ্যা দেখতে অন্য সময়সীমা বেছে নিন।"
+  },
+  "pwa": {
+    "update_available": "নতুন ভার্সন পাওয়া গেছে।",
+    "update_now": "এখনই আপডেট করুন",
+    "dismiss": "পরে"
   }
 }

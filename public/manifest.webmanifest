@@ -1,23 +1,38 @@
 {
+  "id": "/",
   "name": "Snova POS",
   "short_name": "Snova POS",
   "description": "Inventory, sales, purchases and analytics for shops and distributors. Built by SNOVA TECH.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#1e1b4b",
   "theme_color": "#1e1b4b",
+  "lang": "en",
+  "categories": ["business", "finance", "productivity"],
   "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
     {
-      "src": "logo-mark.png",
-      "sizes": "96x96",
-      "type": "image/png"
+      "name": "New Sale",
+      "short_name": "New Sale",
+      "url": "/billing",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "src": "snova_POS_3.png",
-      "sizes": "500x500",
-      "type": "image/png"
+      "name": "Sales History",
+      "short_name": "Sales",
+      "url": "/sales",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Products",
+      "short_name": "Products",
+      "url": "/products",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

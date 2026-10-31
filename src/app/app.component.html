@@ -1,1 +1,9 @@
 <router-outlet></router-outlet>
+
+@if (pwa.updateReady()) {
+  <div class="update-banner" role="status">
+    <span class="ub-msg">{{ 'pwa.update_available' | translate }}</span>
+    <button type="button" class="ub-btn" (click)="pwa.apply()">{{ 'pwa.update_now' | translate }}</button>
+    <button type="button" class="ub-x" (click)="pwa.dismiss()" [attr.aria-label]="'pwa.dismiss' | translate">×</button>
+  </div>
+}

@@ -777,6 +777,13 @@
     "refund_cash_sub": "Money handed back — due unchanged",
     "return_no_label": "Return No",
     "return_no_ph": "e.g. RET-001",
+    "filter_product": "Product",
+    "filter_product_ph": "Search by product, e.g. KitKat",
+    "filter_customer": "Customer",
+    "filter_customer_ph": "Search customer by name",
+    "filter_invoice": "Invoice No",
+    "invoices_found": "{{count}} invoice(s) found",
+    "narrow_hint": "Showing the latest {{shown}} of {{total}} — add filters to narrow down",
     "invoice_not_found": "Invoice not found",
     "load_invoice_failed": "Failed to load invoice",
     "select_invoice_first": "Please select an invoice first.",
@@ -1501,5 +1508,10 @@
     "profit": "Profit",
     "empty_title": "No activity in this period",
     "empty_sub": "Pick another date range to see figures."
+  },
+  "pwa": {
+    "update_available": "A new version is available.",
+    "update_now": "Update now",
+    "dismiss": "Later"
   }
 }

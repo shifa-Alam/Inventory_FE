@@ -1,4 +1,5 @@
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, isDevMode, provideZoneChangeDetection } from '@angular/core';
+import { provideServiceWorker } from '@angular/service-worker';
 import { provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
 
 import { routes } from './app.routes';
@@ -21,6 +22,14 @@ export const appConfig: ApplicationConfig = {
     // (it deliberately ignores 401, which the auth layer is already handling).
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
     ...provideTranslateHttpLoader({ prefix: '/assets/i18n/', suffix: '.json' }),
-    provideTranslateService({ lang: 'en', loader: provideTranslateLoader(TranslateHttpLoader) })
+    provideTranslateService({ lang: 'en', loader: provideTranslateLoader(TranslateHttpLoader) }),
+    // Makes the app installable and lets the shell load offline. Only the app
+    // files are cached (see ngsw-config.json) — /api is never cached, so
+    // sales/stock data is always live. Off under `ng serve` so dev never
+    // serves stale code.
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000'
+    })
   ]
 };
