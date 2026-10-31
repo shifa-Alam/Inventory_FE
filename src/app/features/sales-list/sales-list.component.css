@@ -90,7 +90,7 @@
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
 }
 .pis-item { display: flex; flex-direction: column; gap: 0; }
-.pis-lbl { font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-light); }
+.pis-lbl { font-size: 11.5px; font-weight: 600; color: var(--text-light); }
 .pis-val { font-size: 12.5px; font-weight: 600; color: var(--text); }
 .pis-val.due  { color: var(--danger-text); font-weight: 700; }
 .pis-val.ok   { color: var(--success-text); font-weight: 700; }
@@ -124,8 +124,7 @@
 
 .inner-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .inner-table th {
-  padding: 4px 8px; font-size: 10px; font-weight: 600; text-transform: uppercase;
-  letter-spacing: 0.3px; color: var(--text-light); border-bottom: 1px solid var(--border);
+  padding: 4px 8px; font-size: 11.5px; font-weight: 600; color: var(--text-light); border-bottom: 1px solid var(--border);
   text-align: left; background: var(--bg-alt);
 }
 .inner-table th.right, .inner-table td.right { text-align: right; }
@@ -148,7 +147,7 @@
   border: 1px solid var(--danger-mid); border-radius: var(--radius-sm);
   min-width: 110px; flex-shrink: 0;
 }
-.ret-total-lbl { font-size: 9.5px; font-weight: 600; text-transform: uppercase; color: var(--text-light); }
+.ret-total-lbl { font-size: 11.5px; font-weight: 600; color: var(--text-light); }
 .ret-total-val { font-size: 14px; font-weight: 700; color: var(--danger-text); }
 
 /* Mobile */

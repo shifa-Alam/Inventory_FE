@@ -657,6 +657,33 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: po
 }
 .btn-ghost:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); }
 
+/* Row actions (small buttons inside a table cell or a mobile list card) share
+   one neutral look. Filled orange "Edit" and red "Delete" on every row turned
+   each list into a wall of colour that drowned the data; the destructive
+   action keeps its meaning through red text and a red hover instead. Only
+   small buttons are affected — full-size submit buttons keep their fill. */
+td .btn-sm:is(.btn-warning, .btn-secondary, .btn-outline, .btn-danger),
+td .btn-xs:is(.btn-warning, .btn-secondary, .btn-outline, .btn-danger),
+.mc-actions .btn-sm:is(.btn-warning, .btn-secondary, .btn-outline, .btn-danger) {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border-strong);
+  box-shadow: none;
+  filter: none;
+}
+td .btn-sm:is(.btn-warning, .btn-secondary, .btn-outline):hover,
+td .btn-xs:is(.btn-warning, .btn-secondary, .btn-outline):hover,
+.mc-actions .btn-sm:is(.btn-warning, .btn-secondary, .btn-outline):hover {
+  background: var(--surface-hover);
+  filter: none;
+}
+td .btn-sm.btn-danger, td .btn-xs.btn-danger, .mc-actions .btn-sm.btn-danger { color: var(--danger-text); }
+td .btn-sm.btn-danger:hover, td .btn-xs.btn-danger:hover, .mc-actions .btn-sm.btn-danger:hover {
+  background: var(--danger-light);
+  border-color: var(--danger-mid);
+  filter: none;
+}
+
 .btn-sm  { padding: 6px 12px; font-size: 13px; }
 /* Row-action size, for buttons living inside a compact table cell. btn-sm
    renders ~32px tall, which set the height of every row it sat in regardless of
@@ -966,9 +993,8 @@ td input[type="number"] {
 .mc-field { display: flex; flex-direction: column; gap: 2px; }
 
 .mc-lbl {
-  font-size: 11px; font-weight: 600;
+  font-size: 12px; font-weight: 500;
   color: var(--text-light);
-  text-transform: uppercase; letter-spacing: 0.4px;
 }
 
 .mc-val {
@@ -989,8 +1015,9 @@ td input[type="number"] {
   border-top: 1px solid var(--border-light);
 }
 
-.mobile-card.mc-warn   { border-left: 3px solid var(--warning); }
-.mobile-card.mc-active { border-left: 3px solid var(--primary); }
+/* No coloured left rail: the card's status pill already says "due". */
+.mobile-card.mc-warn,
+.mobile-card.mc-active { border-left: 1px solid var(--border); }
 /* Selected/expanded card (e.g. an inline pay panel is open on it) */
 .mobile-card.mc-selected { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary) inset, var(--shadow-sm); }
 

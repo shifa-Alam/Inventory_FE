@@ -33,7 +33,7 @@
 .sc-picked-sku { font-size: 12px; }
 .sc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
 .sc-field { display: flex; flex-direction: column; gap: 5px; }
-.sc-field label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); }
+.sc-field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
 .sc-field input {
   padding: 10px 12px; font-size: 15px; font-weight: 600;
   border: 1.5px solid var(--border); border-radius: 8px;
@@ -50,7 +50,7 @@
 }
 .sc-variance.neg { color: var(--danger); background: #fef2f2; }
 .sc-variance.pos { color: #15803d; background: #f0fdf4; }
-.sc-var-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; opacity: 0.85; }
+.sc-var-tag { font-size: 11.5px; font-weight: 600; opacity: 0.85; }
 .req { color: var(--danger); }
 
 /* history */

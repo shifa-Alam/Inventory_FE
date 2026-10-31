@@ -74,7 +74,7 @@
       <div class="hero" [class.loss]="isLoss">
         <div class="hero-main">
           <span class="hero-lbl">{{ 'profit_loss.net_profit' | translate }}</span>
-          <span class="hero-val">৳{{ data.net_profit | number:'1.0-2' }}</span>
+          <span class="hero-val">{{ data.net_profit < 0 ? '−' : '' }}৳{{ (data.net_profit < 0 ? -data.net_profit : data.net_profit) | number:'1.0-2' }}</span>
           <div class="hero-meta">
             <span class="chip margin">{{ data.net_profit_margin }}% {{ 'profit_loss.margin' | translate }}</span>
             <span class="chip delta" *ngIf="delta('net_profit') !== null"

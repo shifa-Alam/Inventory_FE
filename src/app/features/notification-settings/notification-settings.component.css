@@ -6,7 +6,7 @@
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
-.credit-label { display: block; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+.credit-label { display: block; font-size: 12px; color: var(--text-muted); }
 .credit-value { font-size: 30px; font-weight: 800; color: var(--primary); line-height: 1.1; }
 .credit-hint { font-size: 12px; color: var(--text-light); }
 

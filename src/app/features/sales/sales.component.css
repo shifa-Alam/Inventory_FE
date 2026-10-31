@@ -395,7 +395,7 @@
 }
 .mic-row { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 10px; align-items: end; }
 .mic-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.mic-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); }
+.mic-lbl { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
 .mic-input {
   width: 100%; height: 40px; padding: 0 10px; font-size: 15px; font-weight: 600;
   border: 1.5px solid var(--border); border-radius: 10px; outline: none;

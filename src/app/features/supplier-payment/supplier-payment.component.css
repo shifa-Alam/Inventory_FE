@@ -5,7 +5,7 @@
   background: var(--surface); border: 1px solid var(--border);
   border-radius: 12px; padding: 14px 16px;
 }
-.chip-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); }
+.chip-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
 .chip-value { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.4px; }
 .chip-value.danger { color: var(--danger); }
 
@@ -40,7 +40,7 @@
   border: 1px solid var(--primary-mid); border-radius: 8px;
 }
 .pi-row { display: flex; flex-direction: column; gap: 2px; }
-.pi-lbl { font-size: 10px; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; }
+.pi-lbl { font-size: 11.5px; font-weight: 600; color: var(--text-light); }
 .pi-val { font-size: 14px; font-weight: 500; color: var(--text); }
 .pi-val.fw { font-weight: 700; }
 .pi-val.due { color: var(--danger-text); font-weight: 700; }

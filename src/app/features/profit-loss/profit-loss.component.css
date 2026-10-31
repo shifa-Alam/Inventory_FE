@@ -46,14 +46,14 @@
    The single number the owner came for. Tinted by outcome so profit vs loss
    registers before the digits are read. */
 .hero {
-  background: linear-gradient(135deg, var(--success-light), var(--surface) 70%);
-  border: 1px solid var(--success-mid); border-radius: var(--radius-xl, 18px);
+  background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-xl, 18px);
   padding: 22px 24px; margin-bottom: 16px;
   display: flex; justify-content: space-between; align-items: center; gap: 28px; flex-wrap: wrap;
 }
-.hero.loss { background: linear-gradient(135deg, var(--danger-light), var(--surface) 70%); border-color: var(--danger-mid); }
+.hero.loss { background: var(--surface); border-color: var(--border); }
 
-.hero-lbl { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); }
+.hero-lbl { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); }
 .hero-val {
   display: block; margin-top: 4px;
   font-size: 40px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.05;
@@ -89,7 +89,7 @@
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg, 14px);
   padding: 14px 16px; display: flex; flex-direction: column; gap: 3px;
 }
-.k-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-light); }
+.k-lbl { font-size: 11.5px; font-weight: 600; color: var(--text-light); }
 .k-val { font-size: 21px; font-weight: 800; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
 .k-sub, .k-delta { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
 .k-delta.up { color: var(--success-text); } .k-delta.down { color: var(--danger-text); }

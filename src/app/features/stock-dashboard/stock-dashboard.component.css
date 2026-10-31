@@ -66,8 +66,9 @@
   flex-shrink: 0;
 }
 
-.si-blue   { background: var(--primary-light); color: var(--primary); }
-.si-green  { background: var(--success-light); color: var(--success-text); }
+/* Neutral tiles for plain totals; colour only where the figure is a state. */
+.si-blue   { background: var(--bg-alt); color: var(--text-muted); }
+.si-green  { background: var(--bg-alt); color: var(--text-muted); }
 .si-orange { background: var(--warning-light); color: var(--warning-text); }
 .si-red    { background: var(--danger-light);  color: var(--danger-text); }
 
@@ -83,9 +84,8 @@
 .stat-val.danger { color: var(--danger-text); }
 
 .stat-lbl {
-  font-size: 11px; font-weight: 600;
+  font-size: 12px; font-weight: 600;
   color: var(--text-muted); margin-top: 3px;
-  text-transform: uppercase; letter-spacing: 0.4px;
 }
 
 /* ── Filter Bar ────────────────────────────────────────────────── */
@@ -202,8 +202,8 @@
   font-size: 12px; font-weight: 700;
   padding: 2px 8px;
   border-radius: 20px;
-  background: var(--primary-light);
-  color: var(--primary-dark);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 .qty-pill.qty-low { background: var(--warning-light); color: var(--warning-text); }
 .qty-pill.qty-out { background: var(--danger-light);  color: var(--danger-text); }
@@ -215,12 +215,12 @@
   border-radius: 20px;
   letter-spacing: 0.2px;
 }
-.dot-ok  { background: var(--success-light); color: var(--success-text); }
+.dot-ok  { color: var(--text-muted); }
 .dot-low { background: var(--warning-light); color: var(--warning-text); }
 .dot-out { background: var(--danger-light);  color: var(--danger-text); }
 
-.row-low td { background: rgba(251,191,36,0.05); }
-.row-out td { background: rgba(239,68,68,0.05); }
+.row-low td { background: color-mix(in srgb, var(--warning-light) 60%, transparent); }
+.row-out td { background: color-mix(in srgb, var(--danger-light) 60%, transparent); }
 
 /* ── Mobile Cards ──────────────────────────────────────────────── */
 .mobile-loading {
@@ -295,9 +295,8 @@
 .mc-field { display: flex; flex-direction: column; gap: 2px; }
 
 .mc-lbl {
-  font-size: 10px; font-weight: 600;
+  font-size: 11.5px; font-weight: 600;
   color: var(--text-light);
-  text-transform: uppercase; letter-spacing: 0.4px;
 }
 
 .mc-val {

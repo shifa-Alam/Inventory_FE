@@ -3,7 +3,7 @@
 .st-filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 8px; }
 .st-fg { display: flex; flex-direction: column; gap: 2px; min-width: 110px; }
 .st-fg-grow { flex: 1; }
-.st-lbl { font-size: 10px; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.4px; }
+.st-lbl { font-size: 11.5px; font-weight: 600; color: var(--text-light); }
 .st-inp { height: 30px; padding: 0 8px; font-size: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); width: 100%; box-sizing: border-box; }
 .st-inp:focus { outline: none; border-color: var(--primary); }
 .st-quick-row { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; flex-wrap: wrap; gap: 6px; }

@@ -18,11 +18,9 @@
 .filter-group.customer-group { min-width: 170px; flex: 1; }
 
 .filter-label {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--text-light);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
 }
 
 .filter-actions {
@@ -38,7 +36,7 @@
   gap: 6px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
   padding: 0 8px; background: var(--surface);
 }
-.customer-input-wrap:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.10); }
+.customer-input-wrap:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
 .search-icon { flex-shrink: 0; stroke: var(--text-muted); }
 .customer-input-wrap input {
   flex: 1; border: none; outline: none; background: transparent;
@@ -70,9 +68,9 @@
   position: absolute;
   top: calc(100% + 6px);
   left: 0; right: 0;
-  background: #1e1b4b;
-  border: 1px solid rgba(99,102,241,0.3);
-  border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px; box-shadow: var(--shadow-lg);
   z-index: 100; max-height: 220px; overflow-y: auto;
 }
 
@@ -90,12 +88,12 @@
 .cd-item {
   display: flex; justify-content: space-between; align-items: center;
   padding: 8px 12px; cursor: pointer; font-size: 12.5px; gap: 6px;
-  border-bottom: 1px solid rgba(255,255,255,0.06); transition: background 0.1s;
+  border-bottom: 1px solid var(--border-light); transition: background 0.1s;
 }
 .cd-item:last-child { border-bottom: none; }
-.cd-item:hover { background: rgba(99,102,241,0.25); }
-.cd-name  { font-weight: 500; color: #e2e8f0; }
-.cd-phone { font-size: 11px; color: #94a3b8; }
+.cd-item:hover { background: var(--primary-light); }
+.cd-name  { font-weight: 500; color: var(--text); }
+.cd-phone { font-size: 11px; color: var(--text-muted); }
 
 /* Active filter chip */
 .chr-right { display: flex; gap: 6px; align-items: center; }
@@ -141,10 +139,8 @@
 .sg-block:last-child { margin-right: 0; }
 
 .sg-label {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
   color: var(--text-light);
   white-space: nowrap;
 }

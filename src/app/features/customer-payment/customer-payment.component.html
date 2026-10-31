@@ -71,7 +71,7 @@
               <td class="right muted">{{ (s.discount_amount || 0) > 0 ? ('৳' + (s.discount_amount | number:'1.0-2')) : '—' }}</td>
               <td class="right"><span class="due-chip">৳{{ s.due_amount | number:'1.0-2' }}</span></td>
               <td>
-                <button class="btn btn-sm" [ngClass]="selectedSale?.id === s.id ? 'btn-ghost' : 'btn-success'" (click)="selectInvoice(s)">
+                <button class="btn btn-sm btn-ghost" [class.btn-collect]="selectedSale?.id !== s.id" (click)="selectInvoice(s)">
                   {{ selectedSale?.id === s.id ? ('common.cancel' | translate) : ('customer_payment.collect_btn' | translate) }}
                 </button>
               </td>
