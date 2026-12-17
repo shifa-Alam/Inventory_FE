@@ -1,6 +1,7 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { AutofocusDirective } from '../../shared/directives/autofocus.directive';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -10,7 +11,7 @@ import { ToastService } from '../../shared/services/toast.service';
 @Component({
   selector: 'app-suppliers',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, PaginatorComponent, AutofocusDirective],
+  imports: [CommonModule, FormsModule, TranslatePipe, PaginatorComponent, AutofocusDirective, RouterLink],
   templateUrl: './suppliers.component.html',
   styleUrls: ['./suppliers.component.css']
 })

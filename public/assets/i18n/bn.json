@@ -322,7 +322,7 @@
     "col_actions": "কার্যক্রম",
     "status_due": "বাকি আছে",
     "status_clear": "পরিষ্কার",
-    "filter_name": "নাম দিয়ে খুঁজুন…",
+    "filter_name": "নাম, ফোন বা বাজার দিয়ে খুঁজুন",
     "filter_all": "সকল ক্রেতা",
     "filter_has_due": "বাকি আছে",
     "filter_no_due": "বাকি নেই",
@@ -330,7 +330,11 @@
     "delete": "মুছুন",
     "empty": "কোনো ক্রেতা পাওয়া যায়নি।",
     "sms_btn": "এসএমএস",
-    "sms_tooltip": "বকেয়া মনে করিয়ে এসএমএস পাঠান"
+    "sms_tooltip": "বকেয়া মনে করিয়ে এসএমএস পাঠান",
+    "price_tier_label": "দাম",
+    "tier_retail": "খুচরা",
+    "tier_wholesale": "পাইকারি",
+    "statement_btn": "হিসাব বিবরণী"
   },
   "products": {
     "title": "পণ্য",
@@ -504,7 +508,10 @@
     "product_already_added": "পণ্যটি ইতিমধ্যে যোগ করা হয়েছে!",
     "select_customer_first": "বিক্রয় সম্পন্ন করার আগে একজন কাস্টমার নির্বাচন করুন।",
     "add_at_least_one": "অন্তত একটি পণ্য যোগ করুন।",
-    "submit_failed": "বিক্রয় জমা দেওয়া যায়নি"
+    "submit_failed": "বিক্রয় জমা দেওয়া যায়নি",
+    "wholesale_badge": "পাইকারি",
+    "repriced": "{{name}}-এর জন্য দাম বদলানো হয়েছে",
+    "customer_search_ph": "নাম, ফোন বা বাজার"
   },
   "sales_list": {
     "title": "বিক্রয় ইতিহাস",
@@ -623,7 +630,8 @@
     "empty": "এখনো কোনো সরবরাহকারী যোগ করা হয়নি।",
     "toast_updated": "সরবরাহকারী আপডেট হয়েছে",
     "toast_added": "সরবরাহকারী যোগ করা হয়েছে",
-    "save_failed": "সরবরাহকারী সংরক্ষণ করা যায়নি"
+    "save_failed": "সরবরাহকারী সংরক্ষণ করা যায়নি",
+    "statement_btn": "হিসাব বিবরণী"
   },
   "invoice": {
     "page_title": "বিক্রয় চালান",
@@ -1517,5 +1525,43 @@
     "update_available": "নতুন ভার্সন পাওয়া গেছে।",
     "update_now": "এখনই আপডেট করুন",
     "dismiss": "পরে"
+  },
+  "statement": {
+    "title_customer": "ক্রেতার হিসাব বিবরণী",
+    "title_supplier": "সরবরাহকারীর হিসাব বিবরণী",
+    "from": "শুরু",
+    "to": "শেষ",
+    "apply": "দেখুন",
+    "print": "প্রিন্ট",
+    "back": "ফিরে যান",
+    "opening": "প্রারম্ভিক জের",
+    "closing": "সমাপনী জের",
+    "col_date": "তারিখ",
+    "col_ref": "রেফারেন্স",
+    "col_desc": "বিবরণ",
+    "col_charge_customer": "বিক্রি",
+    "col_payment_customer": "জমা",
+    "col_charge_supplier": "ক্রয়",
+    "col_payment_supplier": "পরিশোধ",
+    "col_balance": "জের",
+    "total": "মোট",
+    "empty": "এই সময়ে কোনো লেনদেন নেই",
+    "balance_customer": "ক্রেতার কাছে পাওনা",
+    "balance_supplier": "সরবরাহকারীকে দেনা",
+    "credit_note_customer": "ঋণাত্মক জের মানে ক্রেতার জমা (store credit) আছে।",
+    "credit_note_supplier": "ঋণাত্মক জের মানে সরবরাহকারীর কাছে আমাদের পাওনা।",
+    "open_invoice_due": "খোলা ইনভয়েসে বাকি",
+    "printed_on": "প্রিন্টের তারিখ",
+    "all_dates": "সব তারিখ",
+    "type_OPENING": "পূর্বের বাকি",
+    "type_SALE": "বিক্রি",
+    "type_SALE_PAYMENT": "বিক্রির সময় জমা",
+    "type_DUE_PAYMENT": "বাকি আদায়",
+    "type_DUE_DISCOUNT": "বাকিতে ছাড়",
+    "type_RETURN": "ফেরত (জমায়)",
+    "type_REFUND": "ফেরত, নগদ ফেরত",
+    "type_PURCHASE": "ক্রয়",
+    "type_SUPPLIER_PAYMENT": "পরিশোধ",
+    "type_PURCHASE_RETURN": "মাল ফেরত"
   }
 }

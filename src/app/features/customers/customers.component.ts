@@ -1,6 +1,7 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { AutofocusDirective } from '../../shared/directives/autofocus.directive';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -12,7 +13,7 @@ import { AuthService } from '../../core/services/auth.service';
 @Component({
   selector: 'app-customers',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, PaginatorComponent, AutofocusDirective],
+  imports: [CommonModule, FormsModule, TranslatePipe, PaginatorComponent, AutofocusDirective, RouterLink],
   templateUrl: './customers.component.html',
   styleUrls: ['./customers.component.css']
 })
@@ -33,7 +34,7 @@ export class CustomersComponent implements OnInit {
   /** Esc closes the open form modal — standard desktop expectation. */
   @HostListener('document:keydown.escape')
   onEscape() { if (this.showForm) this.cancelForm(); }
-  newCustomer = { id: 0, name: '', phone: '', address: '', credit_limit: 0, current_due: 0 };
+  newCustomer = this.blankCustomer();
 
   constructor(private api: ApiService, private toast: ToastService,
               private confirmSvc: ConfirmService, public auth: AuthService) {}
@@ -42,7 +43,8 @@ export class CustomersComponent implements OnInit {
 
   load() {
     const params: string[] = [`page=${this.page}`, `page_size=${this.pageSize}`];
-    if (this.filterName.trim()) params.push(`name=${encodeURIComponent(this.filterName.trim())}`);
+    // One box searches name, phone and address (market), server-side.
+    if (this.filterName.trim()) params.push(`search=${encodeURIComponent(this.filterName.trim())}`);
     if (this.filterHasDue !== '') params.push(`has_due=${this.filterHasDue}`);
 
     this.loading = true;
@@ -76,12 +78,19 @@ export class CustomersComponent implements OnInit {
     });
   }
 
-  edit(c: any) { this.newCustomer = { ...c }; this.showForm = true; }
+  edit(c: any) {
+    const { id, name, phone, address, credit_limit, opening_due, price_tier } = c;
+    this.newCustomer = { id, name, phone: phone || '', address: address || '', credit_limit,
+                         opening_due: opening_due || 0, price_tier: price_tier || 'RETAIL' };
+    this.showForm = true;
+  }
 
   updateCustomer() {
-    const { name, phone, address, credit_limit, current_due } = this.newCustomer;
+    // opening_due must be sent: the API treats a missing value as 0 and would
+    // wipe the customer's opening balance (and shift their current due).
+    const { name, phone, address, credit_limit, opening_due, price_tier } = this.newCustomer;
     this.toast.startSaving();
-    this.api.put(`/customers/${this.newCustomer.id}`, { name, phone, address, credit_limit, current_due }).subscribe({
+    this.api.put(`/customers/${this.newCustomer.id}`, { name, phone, address, credit_limit, opening_due, price_tier }).subscribe({
       next: () => { this.toast.stopSaving(); this.toast.success('Customer Updated'); this.load(); this.cancelForm(); },
       error: () => { this.toast.stopSaving(); this.toast.error('Failed to update customer'); }
     });
@@ -114,8 +123,11 @@ export class CustomersComponent implements OnInit {
     return this.customers.reduce((sum, c) => sum + (c.current_due || 0), 0);
   }
 
-  private resetFields() {
-    this.newCustomer = { id: 0, name: '', phone: '', address: '', credit_limit: 0, current_due: 0 };
+  private resetFields() { this.newCustomer = this.blankCustomer(); }
+
+  private blankCustomer() {
+    return { id: 0, name: '', phone: '', address: '', credit_limit: 0, opening_due: 0,
+             price_tier: 'RETAIL' as 'RETAIL' | 'WHOLESALE' };
   }
 
   private reset() { this.cancelForm(); }

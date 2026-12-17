@@ -39,6 +39,7 @@
             <span class="cust-dd-val" [class.placeholder]="!selectedCustomer">
               {{ selectedCustomer ? selectedCustomer.name : ('sales.customer_placeholder' | translate) }}
             </span>
+            <span class="tier-pill" *ngIf="isWholesale()">{{ 'sales.wholesale_badge' | translate }}</span>
             <svg class="dd-caret" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"
               viewBox="0 0 24 24">
               <polyline points="6 9 12 15 18 9" />
@@ -53,7 +54,7 @@
               (ngModelChange)="onDdSearch($event)" (keydown)="onDdKeyDown($event)"
               role="combobox" aria-controls="custDdList" aria-expanded="true" aria-autocomplete="list"
               [attr.aria-activedescendant]="ddIndex >= 0 ? 'dd-opt-' + ddIndex : null"
-              [placeholder]="'sales.search_name_ph' | translate" autocomplete="off" />
+              [placeholder]="'sales.customer_search_ph' | translate" autocomplete="off" />
             <!-- Pinned quick-pick: one tap books the sale against a shared
                  "Walk-in Customer" record instead of searching/creating one
                  per cash sale. mousedown.preventDefault for the same reason
@@ -78,6 +79,7 @@
                 [class.active]="i === ddIndex" (click)="pickCustomer(c)">
                 <span class="cdi-name">{{ c.name }}</span>
                 <span class="cdi-phone">{{ c.phone }}</span>
+                <span class="cdi-phone cdi-addr" *ngIf="c.address">{{ c.address }}</span>
               </div>
               <div class="cust-dd-empty" *ngIf="ddResults.length === 0">{{ 'sales.no_customers' | translate }}</div>
             </div>
@@ -201,7 +203,7 @@
                 <td class="cell-input"><input #qtyInput class="input-qty" type="number" [(ngModel)]="item.quantity"
                     min="1" [max]="maxUnitQty(item)" (change)="clampQuantity(item)"
                     (keydown)="onQtyKeyDown($event)" /></td>
-                <td class="cell-input"><input class="input-rate" type="number" [(ngModel)]="item.rate" min="0" /></td>
+                <td class="cell-input"><input class="input-rate" type="number" [(ngModel)]="item.rate" (ngModelChange)="item.rateEdited = true" min="0" /></td>
                 <td class="col-right cell-total">{{ item.quantity * item.rate | number }}</td>
                 <td class="col-center"><button class="row-remove" (click)="removeRow(i)" [title]="'sales.remove' | translate">✕</button></td>
               </tr>
@@ -265,7 +267,7 @@
               </div>
               <div class="mic-field">
                 <span class="mic-lbl">{{ 'sales.col_rate' | translate }}</span>
-                <input type="number" [(ngModel)]="item.rate" min="0" class="mic-input" />
+                <input type="number" [(ngModel)]="item.rate" (ngModelChange)="item.rateEdited = true" min="0" class="mic-input" />
               </div>
               <div class="mic-field mic-total-field">
                 <span class="mic-lbl">{{ 'sales.col_total' | translate }}</span>

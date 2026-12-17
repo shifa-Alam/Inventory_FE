@@ -34,6 +34,8 @@ export const routes: Routes = [
             { path: 'invoice-print', loadComponent: () => import('./features/invoice-print/invoice-print.component').then(m => m.InvoicePrintComponent) },
             { path: 'invoice/:id', loadComponent: () => import('./features/invoice-print/invoice-print.component').then(m => m.InvoicePrintComponent) },
             { path: 'suppliers', loadComponent: () => import('./features/suppliers/suppliers.component').then(m => m.SuppliersComponent) },
+            { path: 'customers/:id/statement', data: { kind: 'customer' }, loadComponent: () => import('./features/statement/statement.component').then(m => m.StatementComponent) },
+            { path: 'suppliers/:id/statement', data: { kind: 'supplier' }, loadComponent: () => import('./features/statement/statement.component').then(m => m.StatementComponent) },
             { path: 'stock', loadComponent: () => import('./features/stock-dashboard/stock-dashboard.component').then(m => m.StockDashboardComponent) },
             { path: 'sale-return', loadComponent: () => import('./features/sale-return/sale-return.component').then(m => m.SaleReturnComponent) },
             { path: 'product-waste', loadComponent: () => import('./features/product-waste/product-waste.component').then(m => m.ProductWasteComponent) },

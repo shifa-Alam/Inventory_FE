@@ -91,7 +91,7 @@
                 {{ s.opening_due > 0 ? ('suppliers.status_due' | translate) : ('suppliers.status_clear' | translate) }}
               </span>
             </td>
-            <td><button class="btn btn-warning btn-sm" (click)="edit(s)">{{ 'customers.edit' | translate }}</button></td>
+            <td><div class="row-actions" style="display:flex;gap:6px"><a class="btn btn-outline btn-sm" [routerLink]="['/suppliers', s.id, 'statement']">{{ 'suppliers.statement_btn' | translate }}</a><button class="btn btn-warning btn-sm" (click)="edit(s)">{{ 'customers.edit' | translate }}</button></div></td>
           </tr>
           <ng-container *ngIf="loading">
             <tr class="skel-tr" *ngFor="let i of [1,2,3,4,5]">
@@ -154,6 +154,7 @@
         </div>
       </div>
       <div class="mc-actions">
+        <a class="btn btn-outline btn-sm" [routerLink]="['/suppliers', s.id, 'statement']">{{ 'suppliers.statement_btn' | translate }}</a>
         <button class="btn btn-warning btn-sm" (click)="edit(s)">{{ 'customers.edit' | translate }}</button>
       </div>
     </div>

@@ -322,7 +322,7 @@
     "col_actions": "Actions",
     "status_due": "Has Due",
     "status_clear": "Clear",
-    "filter_name": "Search by name…",
+    "filter_name": "Search name, phone or market",
     "filter_all": "All Customers",
     "filter_has_due": "Has Due",
     "filter_no_due": "No Due",
@@ -330,7 +330,11 @@
     "delete": "Delete",
     "empty": "No customers found.",
     "sms_btn": "SMS",
-    "sms_tooltip": "Send SMS due reminder"
+    "sms_tooltip": "Send SMS due reminder",
+    "price_tier_label": "Price",
+    "tier_retail": "Retail",
+    "tier_wholesale": "Wholesale",
+    "statement_btn": "Statement"
   },
   "products": {
     "title": "Products",
@@ -504,7 +508,10 @@
     "product_already_added": "Product already added!",
     "select_customer_first": "Please select a customer before completing the sale.",
     "add_at_least_one": "Please add at least one product.",
-    "submit_failed": "Failed to submit sale"
+    "submit_failed": "Failed to submit sale",
+    "wholesale_badge": "Wholesale",
+    "repriced": "Prices updated for {{name}}",
+    "customer_search_ph": "Name, phone or market"
   },
   "sales_list": {
     "title": "Sales History",
@@ -623,7 +630,8 @@
     "empty": "No suppliers added yet. Use the form above to add one.",
     "toast_updated": "Supplier Updated",
     "toast_added": "Supplier Added",
-    "save_failed": "Failed to save supplier"
+    "save_failed": "Failed to save supplier",
+    "statement_btn": "Statement"
   },
   "invoice": {
     "page_title": "Sales Invoice",
@@ -1517,5 +1525,43 @@
     "update_available": "A new version is available.",
     "update_now": "Update now",
     "dismiss": "Later"
+  },
+  "statement": {
+    "title_customer": "Customer statement",
+    "title_supplier": "Supplier statement",
+    "from": "From",
+    "to": "To",
+    "apply": "Show",
+    "print": "Print",
+    "back": "Back",
+    "opening": "Opening balance",
+    "closing": "Closing balance",
+    "col_date": "Date",
+    "col_ref": "Reference",
+    "col_desc": "Details",
+    "col_charge_customer": "Sale",
+    "col_payment_customer": "Received",
+    "col_charge_supplier": "Purchase",
+    "col_payment_supplier": "Paid",
+    "col_balance": "Balance",
+    "total": "Total",
+    "empty": "No transactions in this period",
+    "balance_customer": "Customer owes",
+    "balance_supplier": "We owe",
+    "credit_note_customer": "A negative balance is store credit the customer holds.",
+    "credit_note_supplier": "A negative balance means the supplier owes us.",
+    "open_invoice_due": "Unpaid on open invoices",
+    "printed_on": "Printed on",
+    "all_dates": "All dates",
+    "type_OPENING": "Opening due",
+    "type_SALE": "Sale",
+    "type_SALE_PAYMENT": "Paid with sale",
+    "type_DUE_PAYMENT": "Due payment",
+    "type_DUE_DISCOUNT": "Discount on due",
+    "type_RETURN": "Return (credit)",
+    "type_REFUND": "Return, cash refunded",
+    "type_PURCHASE": "Purchase",
+    "type_SUPPLIER_PAYMENT": "Payment",
+    "type_PURCHASE_RETURN": "Goods returned"
   }
 }

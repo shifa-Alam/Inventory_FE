@@ -1,0 +1,43 @@
+.st-actions { display: flex; gap: 8px; }
+.st-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 10px; }
+.st-filter label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
+
+.st-doc { padding: 18px 20px; }
+.st-head {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+  padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.st-brand { display: flex; align-items: center; gap: 10px; }
+.st-logo { width: 40px; height: 40px; object-fit: contain; }
+.st-shop { font-size: 16px; font-weight: 700; }
+.st-title-block { text-align: right; }
+.st-title { font-size: 15px; font-weight: 700; }
+.st-muted { font-size: 12px; color: var(--text-muted); }
+.st-party { margin-bottom: 12px; }
+.st-party-name { font-weight: 600; }
+
+.st-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.st-table th, .st-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.st-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st-table .nowrap { white-space: nowrap; }
+.st-table .neg { color: var(--success, #15803d); }
+.st-opening td, .st-table tfoot td { font-weight: 600; background: var(--bg); }
+.st-closing td { font-size: 14px; font-weight: 700; }
+.st-note { margin: 10px 0 0; font-size: 12px; color: var(--text-muted); }
+.empty-row { text-align: center; color: var(--text-muted); padding: 18px; }
+
+@media (max-width: 640px) {
+  .st-head { flex-direction: column; align-items: flex-start; }
+  .st-title-block { text-align: left; }
+}
+
+@media print {
+  @page { size: A4; margin: 10mm; }
+  .statement-page { padding: 0 !important; }
+  .st-doc { box-shadow: none !important; border: none !important; padding: 0 !important; }
+  .st-doc, .st-doc * { color: #000 !important; background: transparent !important; }
+  .st-table { font-size: 11px; }
+  .st-table th, .st-table td { border-bottom: 1px solid #999; padding: 4px 6px; }
+  .st-table thead { display: table-header-group; }
+  .st-table tr { page-break-inside: avoid; }
+}

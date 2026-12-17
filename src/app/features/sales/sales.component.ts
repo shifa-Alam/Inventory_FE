@@ -121,6 +121,43 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  // ── Price tier ────────────────────────────────────────────
+  // A WHOLESALE customer is billed at the product's wholesale price (where the
+  // product has one); everyone else at the normal sale price. Each line keeps
+  // both so switching customer can reprice it — unless the operator has typed
+  // their own rate on that line, which is never overwritten.
+  isWholesale(): boolean { return this.selectedCustomer?.price_tier === 'WHOLESALE'; }
+
+  private tierRate(line: any): number {
+    return this.isWholesale() && +line.wholesale_rate > 0 ? +line.wholesale_rate : +line.retail_rate;
+  }
+
+  private newLine(product: any): any {
+    const line: any = {
+      product_id: product.id,
+      product_name: product.name,
+      stock: product.current_stock,
+      mrp: product.mrp ?? 0,
+      quantity: 1,
+      retail_rate: +product.sale_price || 0,
+      wholesale_rate: +product.wholesale_price || 0,
+      rateEdited: false,
+    };
+    line.rate = this.tierRate(line);
+    return line;
+  }
+
+  /** Re-apply tier prices after the customer changes; returns lines changed. */
+  private repriceLines(): number {
+    let changed = 0;
+    for (const line of this.items) {
+      if (line.rateEdited) continue;
+      const rate = this.tierRate(line);
+      if (rate !== +line.rate) { line.rate = rate; changed++; }
+    }
+    return changed;
+  }
+
   /** Units this product can be sold in: base (factor 1) + configured. */
   private buildUnitOptions(product: any): any[] {
     if (!product?.base_unit_id) return [];
@@ -270,7 +307,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   // ── Dropdown ──────────────────────────────────────────────
   loadDdCustomers(q: string) {
     const url = q.trim()
-      ? `/customers/?name=${encodeURIComponent(q.trim())}&page=1&page_size=10`
+      ? `/customers/?search=${encodeURIComponent(q.trim())}&page=1&page_size=10`
       : `/customers/?page=1&page_size=10`;
     this.api.get(url).subscribe({
       next: (res: any) => {
@@ -425,6 +462,9 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   pickCustomer(c: any | null) {
     this.selectedCustomer = c;
     this.customer_id = c ? c.id : 0;
+    if (this.repriceLines() > 0 && c) {
+      this.toast.info(this.translate.instant('sales.repriced', { name: c.name }));
+    }
     this.ddOpen = false;
     this.ddQuery = '';
     this.ddIndex = -1;
@@ -570,14 +610,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
       existing.quantity++;
       this.showToast(`${product.name} × ${existing.quantity}`, 'success');
     } else {
-      const line: any = {
-        product_id: product.id,
-        product_name: product.name,
-        stock: product.current_stock,
-        mrp: product.mrp ?? 0,
-        quantity: 1,
-        rate: product.sale_price
-      };
+      const line: any = this.newLine(product);
       this.applyLineUnits(line, product);
       this.items.unshift(line);
       this.showToast(this.translate.instant('sales.added_named', { name: product.name }), 'success');
@@ -614,14 +647,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
       this.selectedIndex = -1;
       return;
     }
-    const line: any = {
-      product_id: product.id,
-      product_name: product.name,
-      stock: product.current_stock,
-      mrp: product.mrp ?? 0,
-      quantity: 1,
-      rate: product.sale_price
-    };
+    const line: any = this.newLine(product);
     this.applyLineUnits(line, product);
     this.items.unshift(line);
     this.filteredProducts = [];

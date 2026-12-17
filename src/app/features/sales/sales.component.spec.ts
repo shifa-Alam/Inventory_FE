@@ -243,4 +243,49 @@ describe('SalesComponent', () => {
       expect(document.activeElement).toBe(rows[0]);
     });
   });
+
+  // ── Price tier: wholesale customers get the wholesale price ──
+  describe('price tier', () => {
+    const product = (over: any = {}) => ({
+      id: 10, name: 'Mirzapore 400g', current_stock: 50, mrp: 250,
+      sale_price: 220, wholesale_price: 198, ...over,
+    });
+    const retail = { id: 1, name: 'Walk-in', price_tier: 'RETAIL' };
+    const wholesale = { id: 2, name: 'Rahim Store', price_tier: 'WHOLESALE' };
+
+    it('uses the sale price for a retail customer', () => {
+      component.pickCustomer(retail);
+      component.selectProduct(product());
+      expect(component.items[0].rate).toBe(220);
+    });
+
+    it('uses the wholesale price for a wholesale customer', () => {
+      component.pickCustomer(wholesale);
+      component.selectProduct(product());
+      expect(component.items[0].rate).toBe(198);
+    });
+
+    it('falls back to the sale price when a product has no wholesale price', () => {
+      component.pickCustomer(wholesale);
+      component.selectProduct(product({ wholesale_price: 0 }));
+      expect(component.items[0].rate).toBe(220);
+    });
+
+    it('reprices untouched lines when the customer changes', () => {
+      component.selectProduct(product());
+      expect(component.items[0].rate).toBe(220);
+      component.pickCustomer(wholesale);
+      expect(component.items[0].rate).toBe(198);
+      component.pickCustomer(retail);
+      expect(component.items[0].rate).toBe(220);
+    });
+
+    it('never overwrites a rate the operator typed', () => {
+      component.selectProduct(product());
+      component.items[0].rate = 205;
+      component.items[0].rateEdited = true;
+      component.pickCustomer(wholesale);
+      expect(component.items[0].rate).toBe(205);
+    });
+  });
 });
