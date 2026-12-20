@@ -511,7 +511,8 @@
     "submit_failed": "বিক্রয় জমা দেওয়া যায়নি",
     "wholesale_badge": "পাইকারি",
     "repriced": "{{name}}-এর জন্য দাম বদলানো হয়েছে",
-    "customer_search_ph": "নাম, ফোন বা বাজার"
+    "customer_search_ph": "নাম, ফোন বা বাজার",
+    "below_cost_note": "কেনা দামের চেয়ে কম (৳{{cost}})"
   },
   "sales_list": {
     "title": "বিক্রয় ইতিহাস",

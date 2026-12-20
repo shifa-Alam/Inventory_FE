@@ -511,7 +511,8 @@
     "submit_failed": "Failed to submit sale",
     "wholesale_badge": "Wholesale",
     "repriced": "Prices updated for {{name}}",
-    "customer_search_ph": "Name, phone or market"
+    "customer_search_ph": "Name, phone or market",
+    "below_cost_note": "Below cost (৳{{cost}})"
   },
   "sales_list": {
     "title": "Sales History",

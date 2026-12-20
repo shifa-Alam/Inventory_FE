@@ -203,7 +203,9 @@
                 <td class="cell-input"><input #qtyInput class="input-qty" type="number" [(ngModel)]="item.quantity"
                     min="1" [max]="maxUnitQty(item)" (change)="clampQuantity(item)"
                     (keydown)="onQtyKeyDown($event)" /></td>
-                <td class="cell-input"><input class="input-rate" type="number" [(ngModel)]="item.rate" (ngModelChange)="item.rateEdited = true" min="0" /></td>
+                <td class="cell-input"><input class="input-rate" type="number" [(ngModel)]="item.rate" (ngModelChange)="item.rateEdited = true" min="0"
+                    [class.below-cost]="belowCost(item)" />
+                  <div class="below-cost-note" *ngIf="belowCost(item)">{{ 'sales.below_cost_note' | translate: { cost: (lineCost(item) | number:'1.0-2') } }}</div></td>
                 <td class="col-right cell-total">{{ item.quantity * item.rate | number }}</td>
                 <td class="col-center"><button class="row-remove" (click)="removeRow(i)" [title]="'sales.remove' | translate">✕</button></td>
               </tr>
@@ -267,12 +269,14 @@
               </div>
               <div class="mic-field">
                 <span class="mic-lbl">{{ 'sales.col_rate' | translate }}</span>
-                <input type="number" [(ngModel)]="item.rate" (ngModelChange)="item.rateEdited = true" min="0" class="mic-input" />
+                <input type="number" [(ngModel)]="item.rate" (ngModelChange)="item.rateEdited = true" min="0" class="mic-input"
+                  [class.below-cost]="belowCost(item)" />
               </div>
               <div class="mic-field mic-total-field">
                 <span class="mic-lbl">{{ 'sales.col_total' | translate }}</span>
                 <span class="mic-rate">৳{{ item.quantity * item.rate | number }}</span>
               </div>
+              <div class="below-cost-note" *ngIf="belowCost(item)">⚠ {{ 'sales.below_cost_note' | translate: { cost: (lineCost(item) | number:'1.0-2') } }}</div>
             </div>
           </div>
         </div>

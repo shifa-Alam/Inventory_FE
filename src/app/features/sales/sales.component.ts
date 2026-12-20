@@ -141,10 +141,25 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
       quantity: 1,
       retail_rate: +product.sale_price || 0,
       wholesale_rate: +product.wholesale_price || 0,
+      // Average cost per base unit; null when this role may not see cost
+      // (then the below-cost warning simply doesn't show).
+      cost: product.average_cost == null ? null : +product.average_cost,
       rateEdited: false,
     };
     line.rate = this.tierRate(line);
     return line;
+  }
+
+  /** Cost of one unit of this line (average cost × unit factor), or 0. */
+  lineCost(line: any): number {
+    return (+line.cost || 0) * (+line.factor || 1);
+  }
+
+  /** True when the line's rate is below the product's average cost. Only a
+   *  warning: the sale still goes through (e.g. clearance stock). */
+  belowCost(line: any): boolean {
+    const cost = this.lineCost(line);
+    return cost > 0 && +line.rate < cost - 0.005;
   }
 
   /** Re-apply tier prices after the customer changes; returns lines changed. */

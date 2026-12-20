@@ -245,6 +245,39 @@ describe('SalesComponent', () => {
   });
 
   // ── Price tier: wholesale customers get the wholesale price ──
+  describe('below cost', () => {
+    const product = (over: any = {}) => ({
+      id: 11, name: 'Mirzapore 200g', current_stock: 40, mrp: 0,
+      sale_price: 112, wholesale_price: 0, average_cost: 100, ...over,
+    });
+
+    it('flags a rate below average cost', () => {
+      component.selectProduct(product());
+      component.items[0].rate = 99;
+      expect(component.belowCost(component.items[0])).toBeTrue();
+    });
+
+    it('scales cost by the unit factor', () => {
+      component.selectProduct(product());
+      component.items[0].factor = 12;           // e.g. a dozen
+      component.items[0].rate = 1100;
+      expect(component.lineCost(component.items[0])).toBe(1200);
+      expect(component.belowCost(component.items[0])).toBeTrue();
+    });
+
+    it('allows a rate equal to cost', () => {
+      component.selectProduct(product());
+      component.items[0].rate = 100;
+      expect(component.belowCost(component.items[0])).toBeFalse();
+    });
+
+    it('does not check when cost is hidden or zero', () => {
+      component.selectProduct(product({ average_cost: null }));
+      component.items[0].rate = 1;
+      expect(component.belowCost(component.items[0])).toBeFalse();
+    });
+  });
+
   describe('price tier', () => {
     const product = (over: any = {}) => ({
       id: 10, name: 'Mirzapore 400g', current_stock: 50, mrp: 250,
