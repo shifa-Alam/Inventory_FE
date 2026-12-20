@@ -1,0 +1,37 @@
+.bl-search { position: relative; margin-bottom: 12px; }
+.bl-search input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border, #e2e8f0); background: var(--surface, #fff); color: inherit; font-size: 14px; }
+.bl-results { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; background: var(--surface, #fff); border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px; box-shadow: 0 12px 28px -10px rgba(0,0,0,.25); max-height: 300px; overflow: auto; }
+.bl-results button { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0; background: none; cursor: pointer; color: inherit; }
+.bl-results button:hover { background: var(--surface-2, #f1f5f9); }
+.bl-table { width: 100%; margin-bottom: 10px; }
+.bl-table th, .bl-table td { padding: 7px 10px; }
+.bl-table .num { text-align: right; }
+.bl-sub { font-size: 11.5px; font-weight: 400; }
+.bl-copies { width: 72px; text-align: right; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border, #e2e8f0); background: var(--surface, #fff); color: inherit; }
+.bl-missing { color: #b45309; font-size: 12.5px; }
+.bl-missing-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; background: rgba(217, 119, 6, .08); color: #b45309; font-size: 13px; margin-bottom: 10px; }
+.bl-options { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; }
+.bl-chip { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border, #e2e8f0); background: var(--surface, #fff); color: inherit; cursor: pointer; }
+.bl-chip.on { border-color: var(--primary, #2563eb); color: var(--primary, #2563eb); font-weight: 700; }
+
+/* Sticker sheet (screen preview and print) */
+.bl-sheet { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 6px; background: #fff; padding: 10px; border-radius: 10px; }
+.bl-label { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
+  background: #fff; color: #000; border: 1px dashed #cbd5e1; text-align: center; page-break-inside: avoid; break-inside: avoid; }
+.roll .bl-label { width: 38mm; height: 25mm; padding: 1mm; }
+.a4 .bl-label { width: 63.5mm; height: 33.9mm; padding: 2mm; }
+.bl-shop { font-size: 7pt; font-weight: 700; line-height: 1.1; }
+.bl-name { font-size: 7.5pt; line-height: 1.1; max-height: 2.3em; overflow: hidden; }
+.bl-code { max-width: 100%; height: auto; }
+.bl-price { font-size: 9pt; font-weight: 800; line-height: 1.1; }
+.a4 .bl-name { font-size: 9pt; }
+.a4 .bl-price { font-size: 11pt; }
+
+@media print {
+  :host ::ng-deep .no-print, .no-print { display: none !important; }
+  .bl-sheet { margin: 0; padding: 0; gap: 0; border-radius: 0; }
+  .bl-label { border: none; }
+  .roll .bl-label { page-break-after: always; break-after: page; }
+  .a4 .bl-label { border: 0; }
+}

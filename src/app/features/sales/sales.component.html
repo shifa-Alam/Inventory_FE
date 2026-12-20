@@ -83,6 +83,21 @@
               </div>
               <div class="cust-dd-empty" *ngIf="ddResults.length === 0">{{ 'sales.no_customers' | translate }}</div>
             </div>
+            <!-- Add a customer without leaving the bill -->
+            <button type="button" class="cust-dd-new" *ngIf="!newCustOpen" (click)="openNewCustomer()">
+              ＋ {{ 'sales.new_customer' | translate }}<span *ngIf="ddQuery.trim()">: "{{ ddQuery.trim() }}"</span>
+            </button>
+            <div class="cust-dd-newform" *ngIf="newCustOpen">
+              <input type="text" [(ngModel)]="newCust.name" [placeholder]="'sales.nc_name' | translate" #ncName />
+              <input type="tel" [(ngModel)]="newCust.phone" [placeholder]="'sales.nc_phone' | translate" />
+              <input type="text" [(ngModel)]="newCust.address" [placeholder]="'sales.nc_address' | translate" />
+              <div class="nc-actions">
+                <button type="button" class="btn btn-primary btn-sm" [disabled]="!newCust.name.trim() || ncSaving" (click)="saveNewCustomer()">
+                  {{ 'sales.nc_save' | translate }}
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="newCustOpen = false">{{ 'common.cancel' | translate }}</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -182,6 +197,8 @@
                 <span class="dp-price">৳{{ p.sale_price | number }}</span>
               </span>
             </div>
+            <button type="button" class="dp-pin" [class.on]="isPinned(p.id)" (mousedown)="$event.preventDefault()"
+              (click)="togglePin(p, $event)" [title]="(isPinned(p.id) ? 'sales.quick_unpin' : 'sales.quick_pin') | translate">{{ isPinned(p.id) ? '★' : '☆' }}</button>
             <span class="dp-add" aria-hidden="true">
               <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <line x1="12" y1="5" x2="12" y2="19" />
@@ -189,6 +206,21 @@
               </svg>
             </span>
           </div>
+        </div>
+      </div>
+
+      <!-- QUICK BUTTONS: pinned (★) + this month's best sellers -->
+      <div class="quick-bar" *ngIf="quickProducts.length">
+        <div class="qb-head">
+          <button type="button" class="qb-toggle" (click)="toggleQuick()">{{ quickOpen ? '▾' : '▸' }} {{ 'sales.quick_title' | translate }}</button>
+          <span class="qb-hint" *ngIf="quickOpen">{{ 'sales.quick_hint' | translate }}</span>
+        </div>
+        <div class="qb-grid" *ngIf="quickOpen">
+          <button type="button" class="qb-btn" *ngFor="let p of quickProducts" (click)="quickAdd(p)"
+            [disabled]="p.current_stock <= 0" [class.pinned]="p.pinned">
+            <span class="qb-name">{{ p.pinned ? '★ ' : '' }}{{ p.name }}</span>
+            <span class="qb-price">৳{{ p.sale_price | number }}<small> · {{ p.current_stock }}</small></span>
+          </button>
         </div>
       </div>
 

@@ -6,6 +6,9 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { RouterLink } from '@angular/router';
 import { waLink, telLink } from '../../shared/utils/whatsapp';
 import { TenantSettingsService } from '../../core/services/tenant-settings.service';
+import { ConfirmService } from '../../shared/services/confirm.service';
+import { ToastService } from '../../shared/services/toast.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-aging',
@@ -28,7 +31,32 @@ export class AgingComponent implements OnInit {
   private shopName = '';
 
   constructor(private api: ApiService, private translate: TranslateService,
-              private tenantSettings: TenantSettingsService) {}
+              private tenantSettings: TenantSettingsService,
+              private confirmSvc: ConfirmService, private toast: ToastService,
+              public auth: AuthService) {}
+
+  smsSending = false;
+
+  /** Customers on the current list who can get an SMS (have a phone). */
+  get smsTargets(): any[] { return this.shownRows.filter(r => !!r.phone); }
+
+  /** SMS reminder to everyone on the list, after one confirm. Uses SMS credits. */
+  async smsAll() {
+    const ids = this.smsTargets.map(r => r.customer_id);
+    if (!ids.length || this.smsSending) return;
+    const ok = await this.confirmSvc.open(this.translate.instant('aging.sms_all_confirm', { n: ids.length }),
+      { confirmLabel: this.translate.instant('aging.sms_all_send'), danger: false });
+    if (!ok) return;
+    this.smsSending = true;
+    this.api.post('/notifications/due-reminder/batch', { customer_ids: ids }).subscribe({
+      next: (r: any) => {
+        this.smsSending = false;
+        this.toast.success(this.translate.instant('aging.sms_all_done', {
+          sent: r.sent, skipped: (r.skipped || []).length, credits: r.credits_left ?? '—' }));
+      },
+      error: () => { this.smsSending = false; },
+    });
+  }
 
   ngOnInit(): void {
     this.tenantSettings.getSettings().subscribe({ next: s => this.shopName = s.shop_name || '', error: () => {} });

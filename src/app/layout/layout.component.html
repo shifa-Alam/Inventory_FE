@@ -114,9 +114,26 @@
           <span class="nav-label">{{ 'nav.products' | translate }}</span>
         </a>
 
+        <!-- Cashier: one flat list, no folders — Customers and the cash drawer
+             are the only other things a cashier opens. -->
+        <ng-container *ngIf="!canManage && !isSystemAdmin">
+          <a routerLink="/customers" routerLinkActive="active" class="nav-pinned" [title]="'nav.customers' | translate" (click)="closeSidebar()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
+            </svg>
+            <span class="nav-label">{{ 'nav.customers' | translate }}</span>
+          </a>
+          <a routerLink="/shift" routerLinkActive="active" class="nav-pinned" [title]="'nav.shift' | translate" (click)="closeSidebar()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span class="nav-label">{{ 'nav.shift' | translate }}</span>
+          </a>
+        </ng-container>
+
         <!-- ── SELL ── the counter's work: what came back, who bought it.
              Sales History is pinned above, not repeated here. -->
-        <div class="nav-section">
+        <div class="nav-section" *ngIf="canManage">
           <button type="button" class="nav-sec-btn"
                   [class.open]="isSectionShown('sell')"
                   [class.here]="isSectionActive('sell') && !isSectionOpen('sell')"
@@ -264,7 +281,7 @@
              Customer Payment and Shift stay open to cashiers; the rest are
              manager-only, matching the guard exactly so nothing shown here
              can be blocked on click. -->
-        <div class="nav-section">
+        <div class="nav-section" *ngIf="canManage">
           <button type="button" class="nav-sec-btn"
                   [class.open]="isSectionShown('money')"
                   [class.here]="isSectionActive('money') && !isSectionOpen('money')"
@@ -275,6 +292,12 @@
             <svg class="chev" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
           <div class="nav-sub" [class.flyout]="sidebarCollapsed" *ngIf="isSectionShown('money')">
+            <a *ngIf="canManage" routerLink="/day-close" routerLinkActive="active" class="nav-child" (click)="closeSidebar()">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="4" y="3" width="16" height="18" rx="2" /><line x1="8" y1="8" x2="16" y2="8" /><line x1="8" y1="12" x2="16" y2="12" /><line x1="8" y1="16" x2="12" y2="16" />
+              </svg>
+              {{ 'nav.day_close' | translate }}
+            </a>
             <a *ngIf="canManage" routerLink="/supplier-payment" routerLinkActive="active" class="nav-child" (click)="closeSidebar()">
               <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <rect x="1" y="4" width="22" height="16" rx="2" />
@@ -382,6 +405,13 @@
                 <polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
               </svg>
               {{ 'nav.import_products' | translate }}
+            </a>
+            <a *ngIf="canManage" routerLink="/barcode-labels" routerLinkActive="active" class="nav-child" (click)="closeSidebar()">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <line x1="4" y1="5" x2="4" y2="19" /><line x1="8" y1="5" x2="8" y2="19" /><line x1="11" y1="5" x2="11" y2="19" />
+                <line x1="15" y1="5" x2="15" y2="19" /><line x1="18" y1="5" x2="18" y2="19" /><line x1="21" y1="5" x2="21" y2="19" />
+              </svg>
+              {{ 'nav.barcode_labels' | translate }}
             </a>
             <a *ngIf="canManage" routerLink="/notifications" routerLinkActive="active" class="nav-child" (click)="closeSidebar()">
               <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

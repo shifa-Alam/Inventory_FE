@@ -26,6 +26,9 @@
       📞 {{ 'aging.call_today' | translate }} ({{ callCount }})
     </button>
     <span class="muted call-hint">{{ 'aging.call_hint' | translate }}</span>
+    <button type="button" class="btn btn-ghost btn-sm sms-all" *ngIf="smsTargets.length" (click)="smsAll()" [disabled]="smsSending">
+      📩 {{ (smsSending ? 'aging.sms_all_sending' : 'aging.sms_all') | translate: { n: smsTargets.length } }}
+    </button>
   </div>
 
   <!-- Bucket summary chips -->

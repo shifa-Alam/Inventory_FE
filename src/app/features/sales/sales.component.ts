@@ -82,6 +82,11 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   // Mobile checkout bottom sheet (UI state only)
   sheetOpen = false;
 
+  // Quick buttons: pinned products + recent best sellers
+  quickProducts: any[] = [];
+  quickPins: number[] = [];
+  quickOpen = true;
+
   // Held bills + autosave (see BillDraftService)
   heldBills: HeldBill[] = [];
   heldOpen = false;
@@ -109,6 +114,9 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.loadDdCustomers('');
     this.loadUnits();
     this.heldBills = this.drafts.listHeld();
+    this.quickPins = this.drafts.loadPins();
+    try { this.quickOpen = localStorage.getItem('pos.quick.open') !== '0'; } catch { /* ignore */ }
+    this.loadQuick();
     const saved = this.drafts.loadCurrent();
     if (saved) {
       this.applyState(saved);
@@ -473,6 +481,36 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onDdSearch(q: string) { this.loadDdCustomers(q); }
 
+  // ── New customer from inside the picker ───────────────────
+  newCustOpen = false;
+  ncSaving = false;
+  newCust = { name: '', phone: '', address: '' };
+
+  /** What was typed in the picker goes into the right box: digits → phone, else name. */
+  openNewCustomer() {
+    const q = (this.ddQuery || '').trim();
+    const isPhone = /^[+\d][\d\s-]{2,}$/.test(q);
+    this.newCust = { name: isPhone ? '' : q, phone: isPhone ? q : '', address: '' };
+    this.newCustOpen = true;
+  }
+
+  saveNewCustomer() {
+    if (!this.newCust.name.trim() || this.ncSaving) return;
+    this.ncSaving = true;
+    const payload = { name: this.newCust.name.trim(), phone: this.newCust.phone.trim() || null,
+                      address: this.newCust.address.trim(), credit_limit: 0, opening_due: 0 };
+    this.api.post('/customers/', payload).subscribe({
+      next: (res: any) => {
+        this.ncSaving = false;
+        this.newCustOpen = false;
+        this.toast.success(this.translate.instant('sales.customer_added', { name: payload.name }));
+        this.pickCustomer(res);
+        this.loadDdCustomers('');
+      },
+      error: () => { this.ncSaving = false; },   // the error toast says why (e.g. phone already used)
+    });
+  }
+
   /**
    * One-tap "Walk-in Customer" pick for quick cash sales.
    *
@@ -793,6 +831,42 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   openSheet()  { this.sheetOpen = true; }
 
+  // ── Quick buttons ─────────────────────────────────────────
+  loadQuick() {
+    this.api.get('/products/quick', { ids: this.quickPins.join(','), limit: 12 }).subscribe({
+      next: (res: any) => this.quickProducts = res || [],
+      error: () => this.quickProducts = [],
+    });
+  }
+
+  /** Tap a quick button: add it, or one more if it is already on the bill. */
+  quickAdd(p: any) {
+    const line = this.items.find(i => i.product_id === p.id);
+    if (line) {
+      line.quantity = (+line.quantity || 0) + 1;
+      this.clampQuantity(line);
+      this.showToast(`${p.name} × ${line.quantity}`, 'success');
+      return;
+    }
+    this.selectProduct(p);
+  }
+
+  isPinned(id: number): boolean { return this.quickPins.includes(id); }
+
+  togglePin(p: any, event?: Event) {
+    event?.stopPropagation();
+    event?.preventDefault();
+    this.quickPins = this.isPinned(p.id) ? this.quickPins.filter(x => x !== p.id) : [...this.quickPins, p.id];
+    this.drafts.savePins(this.quickPins);
+    this.toast.info(this.translate.instant(this.isPinned(p.id) ? 'sales.quick_pinned' : 'sales.quick_unpinned', { name: p.name }));
+    this.loadQuick();
+  }
+
+  toggleQuick() {
+    this.quickOpen = !this.quickOpen;
+    try { localStorage.setItem('pos.quick.open', this.quickOpen ? '1' : '0'); } catch { /* ignore */ }
+  }
+
   /** One tap: cash, paid in full, save. */
   quickCashSale() {
     if (this.saving || !this.items.length) return;
@@ -843,6 +917,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
         this.saving = false;
         this.toast.stopSaving();
         this.resetBill();
+        this.loadQuick();
         this.drafts.clearCurrent();
         this.lastSaved = '';
         // "Auto-print after sale" — the toggle was previously ignored and every

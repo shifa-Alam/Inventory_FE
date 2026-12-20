@@ -74,13 +74,13 @@ export class LayoutComponent {
     // many folders to search through for one that only opens on click
     // anyway, and both are "how is the business doing" reading, just at
     // different cadences (payments daily, reports weekly).
-    money:     ['/supplier-payment', '/expenses', '/payment-ledger', '/shift',
+    money:     ['/day-close', '/supplier-payment', '/expenses', '/payment-ledger', '/shift',
                 '/profit-loss', '/aging', '/operator-summary'],
     // Catalog folded into Setup: Products (the item people actually look
     // up) is pinned above, so what is left here — Categories, Units, Import
     // — is occasional configuration, the same cadence as the rest of Setup.
     setup:     ['/settings', '/notifications', '/users', '/tenants',
-                '/categories', '/units', '/products/import'],
+                '/categories', '/units', '/products/import', '/barcode-labels'],
   };
 
   /** Routes flattened longest-first, so the most specific one wins. Without

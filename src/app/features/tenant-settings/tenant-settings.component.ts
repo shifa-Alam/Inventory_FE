@@ -1,3 +1,4 @@
+import { ApiService } from '../../core/services/api.service';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -48,7 +49,33 @@ export class TenantSettingsComponent implements OnInit {
     private toast: ToastService,
     private translate: TranslateService,
     private language: LanguageService,
+    private api: ApiService,
   ) {}
+
+  // ── Data backup (owner) ──
+  backingUp = false;
+  lastBackup: Date | null = (() => {
+    try { const v = localStorage.getItem('settings.lastBackup'); return v ? new Date(v) : null; } catch { return null; }
+  })();
+
+  downloadBackup(): void {
+    this.backingUp = true;
+    this.api.getBlob('/backup/download').subscribe({
+      next: (blob: Blob) => {
+        this.backingUp = false;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `pos-backup-${new Date().toISOString().slice(0, 10)}.xlsx`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this.lastBackup = new Date();
+        try { localStorage.setItem('settings.lastBackup', this.lastBackup.toISOString()); } catch { /* ignore */ }
+        this.toast.success(this.translate.instant('settings.backup_done'));
+      },
+      error: () => { this.backingUp = false; },
+    });
+  }
 
   ngOnInit(): void {
     this.isAdmin = this.auth.isAdmin();

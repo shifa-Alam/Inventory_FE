@@ -11,7 +11,7 @@ const SYSTEM_ADMIN_ALLOWED = ['/users', '/tenants'];
 // Everything else (dashboard, sales, products, customers, payments, shift…)
 // stays reachable for cashiers.
 const MANAGER_ONLY = [
-  '/purchase', '/purchases', '/purchase-return', '/reorder', '/expiry',
+  '/purchase', '/purchases', '/purchase-return', '/reorder', '/expiry', '/day-close', '/barcode-labels',
   '/supplier-payment', '/payment-ledger', '/operator-summary',
   '/suppliers', '/sale-return', '/aging', '/profit-loss', '/stock', '/stock-ledger',
   '/stock-count', '/product-waste', '/expenses', '/categories', '/units', '/users',

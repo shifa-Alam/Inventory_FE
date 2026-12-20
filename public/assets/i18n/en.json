@@ -123,7 +123,9 @@
     "expand_sidebar": "Expand sidebar",
     "reorder": "What to order",
     "expiry": "Expiry",
-    "collect_due": "Collect due"
+    "collect_due": "Collect due",
+    "day_close": "Day close",
+    "barcode_labels": "Barcode stickers"
   },
   "login": {
     "title": "Manage your business with confidence.",
@@ -286,7 +288,16 @@
     "todo": "To do",
     "todo_reorder": "{{n}} product(s) running low",
     "todo_expiry": "{{n}} batch(es) expired / expiring this week",
-    "todo_due": "৳{{amount}} overdue to collect"
+    "todo_due": "৳{{amount}} overdue to collect",
+    "setup_title": "Get your shop ready",
+    "setup_hide": "Hide",
+    "setup_go": "Do it",
+    "setup_shop": "Add your shop's name, phone and address (printed on bills)",
+    "setup_products": "Add your products (or import them from Excel)",
+    "setup_stock": "Enter goods you bought, so stock is right",
+    "setup_customers": "Add your regular customers",
+    "setup_sale": "Make your first sale",
+    "setup_staff": "Optional: add a login for your cashier"
   },
   "categories": {
     "title": "Categories",
@@ -557,7 +568,18 @@
     "dp_count": "{{n}} match(es) — pick as many as you need",
     "dp_close": "Close list",
     "quick_cash": "Cash, paid in full — Save (৳{{amount}})",
-    "quick_or": "or fill in the details below"
+    "quick_or": "or fill in the details below",
+    "quick_title": "Quick add",
+    "quick_hint": "Best sellers this month. Tap ☆ in search results to pin your own.",
+    "quick_pin": "Pin to quick add",
+    "quick_unpin": "Remove from quick add",
+    "quick_pinned": "{{name}} pinned to quick add.",
+    "quick_unpinned": "{{name}} removed from quick add.",
+    "new_customer": "New customer",
+    "nc_name": "Name *",
+    "nc_phone": "Phone (optional)",
+    "nc_address": "Address / bazar (optional)",
+    "nc_save": "Save and choose"
   },
   "sales_list": {
     "title": "Sales History",
@@ -1189,7 +1211,12 @@
     "call": "Call",
     "whatsapp": "WhatsApp reminder",
     "collect": "Collect",
-    "wa_reminder": "Dear {{name}}, your outstanding balance with {{shop}} is ৳{{due}}. Please pay at your earliest convenience. Thank you."
+    "wa_reminder": "Dear {{name}}, your outstanding balance with {{shop}} is ৳{{due}}. Please pay at your earliest convenience. Thank you.",
+    "sms_all": "SMS reminder to all ({{n}})",
+    "sms_all_sending": "Sending…",
+    "sms_all_send": "Send SMS",
+    "sms_all_confirm": "Send a due-reminder SMS to {{n}} customer(s) on this list? Each SMS uses one SMS credit. Customers already reminded today are skipped.",
+    "sms_all_done": "Sent {{sent}}, skipped {{skipped}}. SMS credits left: {{credits}}."
   },
   "subscription": {
     "popup_title": "Subscription Reminder",
@@ -1572,7 +1599,13 @@
     "align_left": "Left",
     "align_center": "Center",
     "align_right": "Right",
-    "print_preview": "Print Preview"
+    "print_preview": "Print Preview",
+    "backup_title": "Backup",
+    "backup_text": "Download all of your shop's data (products, customers, sales, purchases, payments, expenses) as one Excel file. Keep it somewhere safe — a pen drive or Google Drive — about once a week.",
+    "backup_button": "Download backup",
+    "backup_working": "Preparing…",
+    "backup_last": "Last downloaded on this computer",
+    "backup_done": "Backup downloaded. Keep the file somewhere safe."
   },
   "profit_loss": {
     "title": "Profit & Loss",
@@ -1720,5 +1753,61 @@
     "return": "Return to supplier",
     "write_off": "Write off",
     "note": "Only purchases with an expiry date entered appear here. Shelf quantity is an estimate that assumes older stock is sold first."
+  },
+  "day_close": {
+    "title": "Day close",
+    "subtitle": "The whole shop's day on one page — check the drawer and print",
+    "sales": "Sales",
+    "bills": "bills",
+    "cash_in": "Cash in",
+    "cash_out": "Cash out (incl. expenses)",
+    "cash_left": "Cash that should be left",
+    "sales_total": "Total sales",
+    "discount": "discount given",
+    "due_given": "sold on credit (due)",
+    "collected_sales": "Collected at sale",
+    "collected_dues": "Old dues collected",
+    "supplier_refund": "Refund from suppliers",
+    "supplier_paid": "Paid to suppliers",
+    "refunds": "Refunded to customers",
+    "expenses": "Expenses",
+    "purchases": "Goods bought",
+    "by_method": "Money by method",
+    "method": "Method",
+    "in": "In",
+    "out": "Out",
+    "no_money": "No money in or out on this day.",
+    "drawers": "Cash drawers",
+    "cashier": "Cashier",
+    "float": "Opening cash",
+    "expected": "Should be",
+    "counted": "Counted",
+    "diff": "Short / over",
+    "still_open": "still open",
+    "no_shifts": "No drawer was opened on this day.",
+    "note": "'Cash that should be left' = cash in − cash out − expenses (expenses are assumed to be paid in cash). Opening cash is not included.",
+    "sign_cashier": "Cashier",
+    "sign_owner": "Owner"
+  },
+  "labels": {
+    "title": "Barcode stickers",
+    "subtitle": "Pick products, choose how many stickers, and print",
+    "print": "Print {{n}} sticker(s)",
+    "search_ph": "Search product by name or barcode…",
+    "no_code": "no barcode",
+    "col_product": "Product",
+    "col_code": "Barcode",
+    "col_copies": "Stickers",
+    "in_stock": "in stock",
+    "empty": "Search above and add the products you want stickers for.",
+    "missing": "{{n}} product(s) have no barcode. The app can make one for them (it is saved on the product, so scanning works).",
+    "generate": "Make barcodes",
+    "generated": "Barcode made for {{n}} product(s).",
+    "size": "Sticker size",
+    "size_roll": "Roll 38×25 mm",
+    "size_a4": "A4 sheet (3×8)",
+    "show_shop": "Shop name",
+    "show_price": "Price",
+    "copies_stock": "One per item in stock"
   }
 }

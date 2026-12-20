@@ -40,6 +40,8 @@ export const routes: Routes = [
             { path: 'sale-return', loadComponent: () => import('./features/sale-return/sale-return.component').then(m => m.SaleReturnComponent) },
             { path: 'product-waste', loadComponent: () => import('./features/product-waste/product-waste.component').then(m => m.ProductWasteComponent) },
             { path: 'stock-count', loadComponent: () => import('./features/stock-count/stock-count.component').then(m => m.StockCountComponent) },
+            { path: 'barcode-labels', loadComponent: () => import('./features/barcode-labels/barcode-labels.component').then(m => m.BarcodeLabelsComponent) },
+            { path: 'day-close', loadComponent: () => import('./features/day-close/day-close.component').then(m => m.DayCloseComponent) },
             { path: 'expiry', loadComponent: () => import('./features/expiry/expiry.component').then(m => m.ExpiryComponent) },
             { path: 'reorder', loadComponent: () => import('./features/reorder/reorder.component').then(m => m.ReorderComponent) },
             { path: 'purchase-return', loadComponent: () => import('./features/purchase-return/purchase-return.component').then(m => m.PurchaseReturnComponent) },

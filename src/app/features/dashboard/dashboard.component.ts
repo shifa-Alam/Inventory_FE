@@ -3,6 +3,9 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
+import { TenantSettingsService } from '../../core/services/tenant-settings.service';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { localDateStr } from '../../shared/utils/date.utils';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -33,12 +36,52 @@ export class DashboardComponent implements OnInit {
   showTips = false;
   private static readonly TIPS_KEY = 'dashboard.tipsDismissed';
 
-  constructor(private api: ApiService, public router: Router, public auth: AuthService) {}
+  /** New-shop setup checklist (owner only, hidden once done or dismissed). */
+  setupSteps: { key: string; link: string; done: boolean }[] = [];
+  showSetup = false;
+  private static readonly SETUP_KEY = 'dashboard.setupDismissed';
+
+  constructor(private api: ApiService, public router: Router, public auth: AuthService,
+              private tenantSettings: TenantSettingsService) {}
+
+  get setupDone(): number { return this.setupSteps.filter(s => s.done).length; }
+
+  private loadSetup(): void {
+    try { if (localStorage.getItem(DashboardComponent.SETUP_KEY) === '1') return; } catch { /* ignore */ }
+    const total = (r: any) => r?.total ?? (Array.isArray(r) ? r.length : (r?.data?.length ?? 0));
+    const safe = (o: any) => o.pipe(catchError(() => of(null)));
+    forkJoin({
+      settings: safe(this.tenantSettings.getSettings()),
+      products: safe(this.api.get('/products/', { page_size: 1 })),
+      stocked: safe(this.api.get('/purchases/', { page_size: 1 })),
+      customers: safe(this.api.get('/customers/', { page_size: 5 })),
+      sales: safe(this.api.get('/sales/', { page_size: 1 })),
+      users: safe(this.api.get('/auth/users/', { page_size: 2 })),
+    }).subscribe((r: any) => {
+      const s = r.settings || {};
+      const custs = (r.customers?.data ?? []) as any[];
+      this.setupSteps = [
+        { key: 'shop', link: '/settings', done: !!(s.shop_name && (s.phone || s.address)) },
+        { key: 'products', link: '/products', done: total(r.products) > 0 },
+        { key: 'stock', link: '/purchase', done: total(r.stocked) > 0 },
+        { key: 'customers', link: '/customers', done: custs.some(c => !/walk-?in/i.test(c.name || '')) },
+        { key: 'sale', link: '/billing', done: total(r.sales) > 0 },
+        { key: 'staff', link: '/users', done: total(r.users) > 1 },
+      ];
+      this.showSetup = this.setupDone < this.setupSteps.length;
+    });
+  }
+
+  dismissSetup(): void {
+    this.showSetup = false;
+    try { localStorage.setItem(DashboardComponent.SETUP_KEY, '1'); } catch { /* ignore */ }
+  }
 
   ngOnInit() {
     this.restoreDetailsOpen();
     this.load();
     try { this.showTips = localStorage.getItem(DashboardComponent.TIPS_KEY) !== '1'; } catch { this.showTips = false; }
+    if (this.auth.isAdmin()) this.loadSetup();
     if (this.auth.canManage()) {
       this.api.get('/reports/expiry', { days: 7 }).subscribe({
         next: (r: any) => this.expiringCount = (r?.rows || []).length,

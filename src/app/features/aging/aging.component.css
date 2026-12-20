@@ -61,3 +61,5 @@
 .ra-collect { font-weight: 600; color: #fff; background: var(--primary, #1d4ed8); border-color: var(--primary, #1d4ed8); }
 .ac-actions { display: flex; align-items: center; gap: 4px; margin-top: 10px; flex-wrap: wrap; }
 .ac-last { flex: 1; font-size: 12px; }
+
+.sms-all { margin-left: auto; }

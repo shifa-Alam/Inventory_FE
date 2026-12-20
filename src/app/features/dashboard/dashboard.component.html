@@ -21,6 +21,22 @@
 
   <ng-container *ngIf="!loading">
 
+    <!-- ── New shop: setup checklist (ticks itself as the data appears) ── -->
+    <div class="card setup-card" *ngIf="showSetup && setupSteps.length">
+      <div class="tips-head">
+        <b>🚀 {{ 'dashboard.setup_title' | translate }} — {{ setupDone }}/{{ setupSteps.length }}</b>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="dismissSetup()">{{ 'dashboard.setup_hide' | translate }}</button>
+      </div>
+      <div class="setup-bar"><div [style.width.%]="setupDone * 100 / setupSteps.length"></div></div>
+      <ol class="setup-list">
+        <li *ngFor="let s of setupSteps" [class.done]="s.done">
+          <span class="setup-tick">{{ s.done ? '✔' : '○' }}</span>
+          <span class="setup-text">{{ ('dashboard.setup_' + s.key) | translate }}</span>
+          <button *ngIf="!s.done" type="button" class="btn btn-primary btn-sm" (click)="go(s.link)">{{ 'dashboard.setup_go' | translate }}</button>
+        </li>
+      </ol>
+    </div>
+
     <!-- ── First-run tips (dismiss once, gone for good) ─────────── -->
     <div class="card tips-card" *ngIf="showTips">
       <div class="tips-head">

@@ -1,0 +1,59 @@
+<div class="page">
+  <div class="page-header no-print">
+    <div>
+      <h2>{{ 'labels.title' | translate }}</h2>
+      <p class="sub">{{ 'labels.subtitle' | translate }}</p>
+    </div>
+    <button class="btn btn-primary" type="button" (click)="print()" [disabled]="!stickers.length">
+      🖨 {{ 'labels.print' | translate: { n: stickers.length } }}
+    </button>
+  </div>
+
+  <div class="card card-body no-print">
+    <div class="bl-search">
+      <input type="text" [(ngModel)]="q" (ngModelChange)="onSearch($event)" [placeholder]="'labels.search_ph' | translate" autocomplete="off" />
+      <div class="bl-results" *ngIf="results.length">
+        <button type="button" *ngFor="let p of results" (click)="add(p)">
+          <b>{{ p.name }}</b> <span class="muted">{{ p.barcode || ('labels.no_code' | translate) }} · ৳{{ p.sale_price | number }}</span>
+        </button>
+      </div>
+    </div>
+
+    <table class="bl-table" *ngIf="lines.length">
+      <thead><tr><th>{{ 'labels.col_product' | translate }}</th><th>{{ 'labels.col_code' | translate }}</th><th class="num">{{ 'labels.col_copies' | translate }}</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let l of lines; let i = index">
+          <td class="bold">{{ l.name }}<div class="muted bl-sub">৳{{ l.price | number }} · {{ 'labels.in_stock' | translate }} {{ l.stock }}</div></td>
+          <td><span *ngIf="l.barcode">{{ l.barcode }}</span><span *ngIf="!l.barcode" class="bl-missing">{{ 'labels.no_code' | translate }}</span></td>
+          <td class="num"><input type="number" min="0" max="500" [(ngModel)]="l.copies" class="bl-copies" /></td>
+          <td><button type="button" class="btn btn-ghost btn-sm" (click)="remove(i)">✕</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted" *ngIf="!lines.length">{{ 'labels.empty' | translate }}</p>
+
+    <div class="bl-missing-box" *ngIf="missing.length">
+      ⚠ {{ 'labels.missing' | translate: { n: missing.length } }}
+      <button type="button" class="btn btn-primary btn-sm" (click)="generateMissing()" [disabled]="generating">{{ 'labels.generate' | translate }}</button>
+    </div>
+
+    <div class="bl-options" *ngIf="lines.length">
+      <span>{{ 'labels.size' | translate }}:</span>
+      <button type="button" class="bl-chip" [class.on]="size === 'roll'" (click)="setSize('roll')">{{ 'labels.size_roll' | translate }}</button>
+      <button type="button" class="bl-chip" [class.on]="size === 'a4'" (click)="setSize('a4')">{{ 'labels.size_a4' | translate }}</button>
+      <label><input type="checkbox" [(ngModel)]="showShop" /> {{ 'labels.show_shop' | translate }}</label>
+      <label><input type="checkbox" [(ngModel)]="showPrice" /> {{ 'labels.show_price' | translate }}</label>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="copiesAsStock()">{{ 'labels.copies_stock' | translate }}</button>
+    </div>
+  </div>
+
+  <!-- Preview = what gets printed -->
+  <div class="bl-sheet" [class.roll]="size === 'roll'" [class.a4]="size === 'a4'" *ngIf="stickers.length">
+    <div class="bl-label" *ngFor="let s of stickers">
+      <div class="bl-shop" *ngIf="showShop && shopName">{{ shopName }}</div>
+      <div class="bl-name">{{ s.name }}</div>
+      <svg #bc class="bl-code"></svg>
+      <div class="bl-price" *ngIf="showPrice">৳{{ s.price | number }}</div>
+    </div>
+  </div>
+</div>

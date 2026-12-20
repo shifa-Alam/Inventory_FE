@@ -41,6 +41,23 @@ export class BillDraftService {
     return `pos.bill.${u.tenant_id ?? 0}.${u.username}.${kind}`;
   }
 
+  // ── Quick-button pins (shared by everyone at this shop on this browser) ──
+  private pinKey(): string | null {
+    const u = this.auth.getCurrentUser();
+    return u ? `pos.quick.${u.tenant_id ?? 0}` : null;
+  }
+
+  loadPins(): number[] {
+    const k = this.pinKey();
+    try { return k ? (JSON.parse(localStorage.getItem(k) || '[]') as number[]) : []; } catch { return []; }
+  }
+
+  savePins(ids: number[]): void {
+    const k = this.pinKey();
+    if (!k) return;
+    try { localStorage.setItem(k, JSON.stringify(ids.slice(0, 40))); } catch { /* ignore */ }
+  }
+
   private read<T>(kind: 'current' | 'held', fallback: T): T {
     const k = this.key(kind);
     if (!k) return fallback;

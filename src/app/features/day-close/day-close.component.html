@@ -1,0 +1,90 @@
+<div class="page statement-page">
+  <div class="page-header no-print">
+    <div>
+      <h2>{{ 'day_close.title' | translate }}</h2>
+      <p class="sub">{{ 'day_close.subtitle' | translate }}</p>
+    </div>
+    <div class="st-actions">
+      <input type="date" [(ngModel)]="day" (ngModelChange)="load()" class="dc-date" />
+      <button class="btn btn-primary" (click)="print()" [disabled]="!data">🖨 {{ 'statement.print' | translate }}</button>
+    </div>
+  </div>
+
+  <div class="card card-body muted" *ngIf="loading && !data">…</div>
+
+  <div class="card st-doc" *ngIf="data">
+    <div class="st-head">
+      <div class="st-brand">
+        <img *ngIf="settings.logo_url" class="st-logo" [src]="settings.logo_url" alt="" />
+        <div>
+          <div class="st-shop">{{ settings.shop_name }}</div>
+          <div class="st-muted" *ngIf="settings.address">{{ settings.address }}</div>
+        </div>
+      </div>
+      <div class="st-title-block">
+        <div class="st-title">{{ 'day_close.title' | translate }}</div>
+        <div class="st-muted">{{ data.date | date:'EEEE, dd MMM yyyy' }}</div>
+        <div class="st-muted">{{ 'statement.printed_on' | translate }}: {{ printedAt | date:'dd/MM/yyyy h:mm a' }}</div>
+      </div>
+    </div>
+
+    <!-- Big numbers -->
+    <div class="dc-kpis">
+      <div class="dc-kpi"><span>{{ 'day_close.sales' | translate }}</span><b>৳{{ data.sales.total | number:'1.0-2' }}</b><small>{{ data.sales.count }} {{ 'day_close.bills' | translate }}</small></div>
+      <div class="dc-kpi"><span>{{ 'day_close.cash_in' | translate }}</span><b>৳{{ data.cash_in | number:'1.0-2' }}</b></div>
+      <div class="dc-kpi"><span>{{ 'day_close.cash_out' | translate }}</span><b>৳{{ data.cash_out + data.expenses | number:'1.0-2' }}</b></div>
+      <div class="dc-kpi main"><span>{{ 'day_close.cash_left' | translate }}</span><b>৳{{ data.cash_after_expenses | number:'1.0-2' }}</b></div>
+    </div>
+
+    <table class="st-table">
+      <tbody>
+        <tr><td>{{ 'day_close.sales_total' | translate }} ({{ data.sales.count }})</td><td class="num">৳{{ data.sales.total | number:'1.2-2' }}</td></tr>
+        <tr *ngIf="data.sales.discount"><td class="dc-sub">— {{ 'day_close.discount' | translate }}</td><td class="num">৳{{ data.sales.discount | number:'1.2-2' }}</td></tr>
+        <tr><td class="dc-sub">— {{ 'day_close.due_given' | translate }}</td><td class="num">৳{{ data.sales.due_given | number:'1.2-2' }}</td></tr>
+        <tr><td>{{ 'day_close.collected_sales' | translate }}</td><td class="num">৳{{ data.collected_sales | number:'1.2-2' }}</td></tr>
+        <tr><td>{{ 'day_close.collected_dues' | translate }}</td><td class="num">৳{{ data.collected_dues | number:'1.2-2' }}</td></tr>
+        <tr *ngIf="data.supplier_refund"><td>{{ 'day_close.supplier_refund' | translate }}</td><td class="num">৳{{ data.supplier_refund | number:'1.2-2' }}</td></tr>
+        <tr><td>{{ 'day_close.supplier_paid' | translate }}</td><td class="num">− ৳{{ data.supplier_paid | number:'1.2-2' }}</td></tr>
+        <tr *ngIf="data.returns_refunded"><td>{{ 'day_close.refunds' | translate }}</td><td class="num">− ৳{{ data.returns_refunded | number:'1.2-2' }}</td></tr>
+        <tr><td>{{ 'day_close.expenses' | translate }}</td><td class="num">− ৳{{ data.expenses | number:'1.2-2' }}</td></tr>
+        <tr><td>{{ 'day_close.purchases' | translate }} ({{ data.purchases.count }})</td><td class="num">৳{{ data.purchases.total | number:'1.2-2' }}</td></tr>
+      </tbody>
+    </table>
+
+    <h4 class="dc-h">{{ 'day_close.by_method' | translate }}</h4>
+    <table class="st-table">
+      <thead><tr><th>{{ 'day_close.method' | translate }}</th><th class="num">{{ 'day_close.in' | translate }}</th><th class="num">{{ 'day_close.out' | translate }}</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let m of methods()">
+          <td>{{ m }}</td>
+          <td class="num">৳{{ (data.money_in_by_method[m] || 0) | number:'1.2-2' }}</td>
+          <td class="num">৳{{ (data.money_out_by_method[m] || 0) | number:'1.2-2' }}</td>
+        </tr>
+        <tr *ngIf="!methods().length"><td colspan="3" class="empty-row">{{ 'day_close.no_money' | translate }}</td></tr>
+      </tbody>
+    </table>
+
+    <h4 class="dc-h">{{ 'day_close.drawers' | translate }}</h4>
+    <table class="st-table">
+      <thead><tr><th>{{ 'day_close.cashier' | translate }}</th><th class="num">{{ 'day_close.float' | translate }}</th><th class="num">{{ 'day_close.expected' | translate }}</th><th class="num">{{ 'day_close.counted' | translate }}</th><th class="num">{{ 'day_close.diff' | translate }}</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let s of data.shifts">
+          <td>{{ s.operator }} <span class="st-muted" *ngIf="s.status === 'OPEN'">({{ 'day_close.still_open' | translate }})</span></td>
+          <td class="num">৳{{ s.opening_float | number:'1.2-2' }}</td>
+          <td class="num">{{ s.expected_cash != null ? ('৳' + (s.expected_cash | number:'1.2-2')) : '—' }}</td>
+          <td class="num">{{ s.counted_cash != null ? ('৳' + (s.counted_cash | number:'1.2-2')) : '—' }}</td>
+          <td class="num" [class.dc-short]="(s.over_short || 0) < 0" [class.dc-over]="(s.over_short || 0) > 0">
+            {{ s.over_short != null ? ((s.over_short > 0 ? '+' : '') + (s.over_short | number:'1.2-2')) : '—' }}
+          </td>
+        </tr>
+        <tr *ngIf="!data.shifts.length"><td colspan="5" class="empty-row">{{ 'day_close.no_shifts' | translate }}</td></tr>
+      </tbody>
+    </table>
+
+    <p class="st-note">{{ 'day_close.note' | translate }}</p>
+    <div class="dc-sign">
+      <span>{{ 'day_close.sign_cashier' | translate }}</span>
+      <span>{{ 'day_close.sign_owner' | translate }}</span>
+    </div>
+  </div>
+</div>

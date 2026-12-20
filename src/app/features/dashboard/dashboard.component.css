@@ -613,3 +613,13 @@
 .todo-item:hover { border-color: var(--primary, #4f8ef7); }
 .todo-item.warn { border-color: rgba(217, 119, 6, .4); color: #b45309; }
 .todo-item.danger { border-color: rgba(220, 38, 38, .4); color: #b91c1c; }
+
+/* Setup checklist */
+.setup-card { padding: 14px 18px; margin-bottom: 14px; border-left: 4px solid #16a34a; }
+.setup-bar { height: 6px; border-radius: 999px; background: var(--surface-2, #f1f5f9); margin: 10px 0 8px; overflow: hidden; }
+.setup-bar div { height: 100%; background: #16a34a; transition: width .3s; }
+.setup-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.setup-list li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
+.setup-list li.done .setup-text { color: var(--text-secondary, #64748b); text-decoration: line-through; }
+.setup-tick { width: 18px; text-align: center; color: #16a34a; font-weight: 700; }
+.setup-text { flex: 1; }

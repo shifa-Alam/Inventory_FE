@@ -295,4 +295,14 @@
       </button>
     </div>
   </fieldset>
+
+  <!-- Owner: download all of the shop's data as one Excel file -->
+  <div class="card card-body backup-card" *ngIf="isAdmin">
+    <p class="card-title">💾 {{ 'settings.backup_title' | translate }}</p>
+    <p class="muted backup-text">{{ 'settings.backup_text' | translate }}</p>
+    <button class="btn btn-primary" type="button" (click)="downloadBackup()" [disabled]="backingUp">
+      {{ (backingUp ? 'settings.backup_working' : 'settings.backup_button') | translate }}
+    </button>
+    <p class="muted backup-last" *ngIf="lastBackup">{{ 'settings.backup_last' | translate }}: {{ lastBackup | date:'dd MMM yyyy, h:mm a' }}</p>
+  </div>
 </div>
