@@ -1,0 +1,84 @@
+<div class="page statement-page">
+
+  <div class="page-header no-print">
+    <div>
+      <h2>{{ 'pr_slip.title' | translate }}</h2>
+      <p class="sub" *ngIf="data">{{ data.return_no }}</p>
+    </div>
+    <div class="st-actions">
+      <button class="btn btn-ghost" (click)="back()">{{ 'statement.back' | translate }}</button>
+      <button class="btn btn-primary" (click)="print()" [disabled]="!data">🖨 {{ 'statement.print' | translate }}</button>
+    </div>
+  </div>
+
+  <div class="card card-body" *ngIf="loading">{{ 'pr_slip.loading' | translate }}</div>
+  <div class="card card-body" *ngIf="failed">{{ 'pr_slip.not_found' | translate }}</div>
+
+  <div class="card st-doc" *ngIf="data">
+    <div class="st-head">
+      <div class="st-brand">
+        <img *ngIf="settings.logo_url" class="st-logo" [src]="settings.logo_url" alt="" />
+        <div>
+          <div class="st-shop">{{ settings.shop_name }}</div>
+          <div class="st-muted" *ngIf="settings.address">{{ settings.address }}</div>
+          <div class="st-muted" *ngIf="settings.phone">{{ settings.phone }}</div>
+        </div>
+      </div>
+      <div class="st-title-block">
+        <div class="st-title">{{ 'pr_slip.title' | translate }}</div>
+        <div class="st-muted">{{ 'pr_slip.no' | translate }}: <b>{{ data.return_no }}</b></div>
+        <div class="st-muted">{{ 'pr_slip.date' | translate }}: {{ data.created_at | date:'dd/MM/yyyy h:mm a' }}</div>
+        <div class="st-muted" *ngIf="data.invoice_no">{{ 'pr_slip.against' | translate }}: {{ data.invoice_no }}</div>
+      </div>
+    </div>
+
+    <div class="st-party">
+      <div class="st-muted">{{ 'pr_slip.to_supplier' | translate }}</div>
+      <div class="st-party-name">{{ data.supplier_name || '—' }}</div>
+      <div class="st-muted" *ngIf="data.supplier_phone">{{ data.supplier_phone }}</div>
+      <div class="st-muted" *ngIf="data.supplier_address">{{ data.supplier_address }}</div>
+    </div>
+
+    <table class="st-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>{{ 'pr_slip.product' | translate }}</th>
+          <th *ngIf="multi">{{ 'pr_slip.invoice' | translate }}</th>
+          <th class="num">{{ 'pr_slip.qty' | translate }}</th>
+          <th class="num">{{ 'pr_slip.rate' | translate }}</th>
+          <th class="num">{{ 'pr_slip.amount' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let it of data.items; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ it.product_name }}</td>
+          <td *ngIf="multi" class="st-muted">{{ it.invoice_no }}</td>
+          <td class="num">{{ it.quantity | number:'1.0-3' }}</td>
+          <td class="num">{{ it.rate | number:'1.2-2' }}</td>
+          <td class="num">{{ it.amount | number:'1.2-2' }}</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr class="st-total">
+          <td [attr.colspan]="multi ? 3 : 2">{{ 'pr_slip.total' | translate }}</td>
+          <td class="num">{{ totalQty | number:'1.0-3' }}</td>
+          <td></td>
+          <td class="num">৳{{ data.total_amount | number:'1.2-2' }}</td>
+        </tr>
+        <tr *ngIf="data.refund_amount > 0">
+          <td [attr.colspan]="multi ? 5 : 4">{{ 'pr_slip.refund_received' | translate }} ({{ data.refund_method }})</td>
+          <td class="num">৳{{ data.refund_amount | number:'1.2-2' }}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="prs-reason" *ngIf="data.reason">{{ 'pr_slip.reason' | translate }}: {{ data.reason }}</div>
+
+    <div class="prs-sign">
+      <div><div class="prs-line"></div>{{ 'pr_slip.sign_supplier' | translate }}</div>
+      <div><div class="prs-line"></div>{{ 'pr_slip.sign_shop' | translate }}<span *ngIf="data.created_by"> ({{ data.created_by }})</span></div>
+    </div>
+  </div>
+</div>

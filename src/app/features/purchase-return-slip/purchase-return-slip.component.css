@@ -1,0 +1,4 @@
+.prs-reason { margin-top: 12px; font-size: 13px; }
+.prs-sign { display: flex; justify-content: space-between; gap: 40px; margin-top: 64px; font-size: 13px; }
+.prs-sign > div { flex: 1; text-align: center; }
+.prs-line { border-top: 1px solid currentColor; margin-bottom: 6px; opacity: 0.6; }

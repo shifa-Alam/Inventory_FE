@@ -41,6 +41,8 @@ export const routes: Routes = [
             { path: 'product-waste', loadComponent: () => import('./features/product-waste/product-waste.component').then(m => m.ProductWasteComponent) },
             { path: 'stock-count', loadComponent: () => import('./features/stock-count/stock-count.component').then(m => m.StockCountComponent) },
             { path: 'purchase-return', loadComponent: () => import('./features/purchase-return/purchase-return.component').then(m => m.PurchaseReturnComponent) },
+            { path: 'purchase-return/print', loadComponent: () => import('./features/purchase-return-slip/purchase-return-slip.component').then(m => m.PurchaseReturnSlipComponent) },
+            { path: 'purchase-return/:id/print', loadComponent: () => import('./features/purchase-return-slip/purchase-return-slip.component').then(m => m.PurchaseReturnSlipComponent) },
             { path: 'stock-ledger', loadComponent: () => import('./features/stock-ledger/stock-ledger.component').then(m => m.StockLedgerComponent) },
             { path: 'users', loadComponent: () => import('./features/users/users.component').then(m => m.UsersComponent) },
             { path: 'customer-payment', loadComponent: () => import('./features/customer-payment/customer-payment.component').then(m => m.CustomerPaymentComponent) },

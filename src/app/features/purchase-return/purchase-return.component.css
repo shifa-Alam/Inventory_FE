@@ -46,3 +46,34 @@
 }
 
 @media (max-width: 640px) { .pr-foot { flex-direction: column; align-items: stretch; } }
+
+/* Filters */
+.pr-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.pr-filters .pr-search { flex: 1 1 180px; min-width: 150px; }
+.pr-date { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary, #64748b); }
+.pr-date input { padding: 6px 8px; border: 1px solid var(--border, #e2e8f0); border-radius: 8px; background: var(--surface, #fff); color: inherit; }
+
+/* Quick actions + refund */
+.pr-quick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 4px; }
+.pr-hint { font-size: 12px; }
+.pr-refund { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; padding: 10px 12px;
+  border-radius: 10px; background: rgba(22, 163, 74, 0.07); border: 1px solid rgba(22, 163, 74, 0.25); }
+.pr-refund-text { flex: 1 1 100%; font-size: 13px; }
+.pr-refund label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.pr-method { padding: 6px 8px; border: 1px solid var(--border, #e2e8f0); border-radius: 8px; background: var(--surface, #fff); color: inherit; }
+.danger { color: var(--danger, #dc2626); }
+
+/* Mode toggle */
+.pr-mode { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 12px;
+  background: var(--surface-2, #f1f5f9); border: 1px solid var(--border, #e2e8f0); flex-wrap: wrap; }
+.pr-mode button { border: none; background: transparent; padding: 8px 14px; border-radius: 9px; font-weight: 600;
+  font-size: 13px; color: var(--text-secondary, #64748b); cursor: pointer; }
+.pr-mode button.active { background: var(--surface, #fff); color: var(--primary, #1d4ed8); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+/* Supplier-wise return */
+.sw-card { margin-bottom: 12px; }
+.sw-help { font-size: 13px; color: var(--text-secondary, #64748b); margin: 0 0 10px; }
+.sw-top { padding: 0; }
+.sw-sub { font-size: 11px; font-weight: 400; }
+.sw-empty { padding: 12px 0; }
+.sw-refund { background: rgba(37, 99, 235, 0.05); border-color: rgba(37, 99, 235, 0.2); }

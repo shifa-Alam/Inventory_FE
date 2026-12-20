@@ -6,6 +6,81 @@
     </div>
   </div>
 
+  <div class="pr-mode">
+    <button type="button" [class.active]="mode === 'invoice'" (click)="setMode('invoice')">🧾 {{ 'purchase_return.mode_invoice' | translate }}</button>
+    <button type="button" [class.active]="mode === 'supplier'" (click)="setMode('supplier')">🏭 {{ 'purchase_return.mode_supplier' | translate }}</button>
+  </div>
+
+  <!-- ══════════ Supplier-wise return (no invoice) ══════════ -->
+  <div class="card card-body sw-card" *ngIf="mode === 'supplier'">
+    <p class="sw-help">{{ 'purchase_return.sw_help' | translate }}</p>
+    <div class="pr-filters sw-top">
+      <select class="pr-search" [(ngModel)]="swSupplier" (ngModelChange)="loadSupplierReturnable()">
+        <option value="">{{ 'purchase_return.sw_pick_supplier' | translate }}</option>
+        <option *ngFor="let s of suppliers" [ngValue]="s.id">{{ s.name }}</option>
+      </select>
+      <input class="pr-search" type="text" [(ngModel)]="swFilter" *ngIf="swRows.length"
+             [placeholder]="'purchase_return.filter_product_ph' | translate" />
+    </div>
+
+    <div class="muted" *ngIf="swLoading">…</div>
+    <div class="muted sw-empty" *ngIf="swSupplier && !swLoading && swRows.length === 0">{{ 'purchase_return.sw_nothing' | translate }}</div>
+
+    <ng-container *ngIf="swRows.length">
+      <div class="pr-items-scroll">
+        <table class="pr-items">
+          <thead>
+            <tr>
+              <th>{{ 'purchase_return.col_product' | translate }}</th>
+              <th class="right">{{ 'purchase_return.col_bought_left' | translate }}</th>
+              <th class="right">{{ 'purchase_return.col_in_stock' | translate }}</th>
+              <th class="right">{{ 'purchase_return.col_cost' | translate }}</th>
+              <th class="right">{{ 'purchase_return.col_return_qty' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of swVisible">
+              <td class="bold">{{ r.product_name }}<div class="muted sw-sub">{{ 'purchase_return.sw_invoices' | translate: { n: r.invoices, date: (r.oldest_purchase | date:'dd MMM yyyy') } }}</div></td>
+              <td class="right">{{ r.returnable }}</td>
+              <td class="right" [class.danger]="r.current_stock < r.returnable">{{ r.current_stock }}</td>
+              <td class="right">৳{{ r.unit_cost | number:'1.0-2' }}</td>
+              <td class="right">
+                <input type="number" inputmode="decimal" class="pr-qty" [(ngModel)]="r.return_qty"
+                       min="0" [max]="r.max_qty" [disabled]="r.max_qty <= 0"
+                       [class.input-error]="r.return_qty > r.max_qty" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pr-quick">
+        <button class="btn btn-ghost btn-sm" type="button" (click)="swReturnAll()">↩ {{ 'purchase_return.return_all' | translate }}</button>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="swReset()">{{ 'purchase_return.reset_qty' | translate }}</button>
+        <span class="muted pr-hint">{{ 'purchase_return.sw_oldest_hint' | translate }}</span>
+      </div>
+
+      <div class="pr-refund sw-refund">
+        <div class="pr-refund-text">{{ 'purchase_return.sw_refund_info' | translate }}</div>
+        <label>{{ 'purchase_return.refund_label' | translate }}
+          <input type="number" class="pr-qty" [(ngModel)]="swRefund" min="0" />
+        </label>
+        <select [(ngModel)]="swRefundMethod" class="pr-method">
+          <option *ngFor="let m of refundMethods" [value]="m">{{ m }}</option>
+        </select>
+      </div>
+
+      <div class="pr-foot">
+        <input class="pr-reason" type="text" [(ngModel)]="swReason" [placeholder]="'purchase_return.sw_reason_ph' | translate" />
+        <div class="pr-total">{{ 'purchase_return.return_total_label' | translate }}: <b>৳{{ swTotal | number:'1.0-2' }}</b></div>
+        <button class="btn btn-primary" [disabled]="!swValid || swSaving" (click)="saveSupplierReturn()">
+          <span *ngIf="swSaving" class="spinner"></span>
+          {{ swSaving ? ('common.saving' | translate) : ('purchase_return.record_return' | translate) }}
+        </button>
+      </div>
+    </ng-container>
+  </div>
+
   <!-- Reusable return editor (shared by desktop row + mobile card) -->
   <ng-template #returnPanel let-p>
     <div class="pr-panel">
@@ -17,6 +92,7 @@
               <th class="right">{{ 'purchase_return.col_purchased' | translate }}</th>
               <th class="right">{{ 'purchase_return.col_returned' | translate }}</th>
               <th class="right">{{ 'purchase_return.col_returnable' | translate }}</th>
+              <th class="right">{{ 'purchase_return.col_in_stock' | translate }}</th>
               <th class="right">{{ 'purchase_return.col_cost' | translate }}</th>
               <th class="right">{{ 'purchase_return.col_return_qty' | translate }}</th>
             </tr>
@@ -27,15 +103,34 @@
               <td class="right">{{ it.quantity }}</td>
               <td class="right muted">{{ it.returned_qty }}</td>
               <td class="right">{{ it.returnable }}</td>
+              <td class="right" [class.danger]="(it.current_stock ?? it.returnable) < it.returnable">{{ it.current_stock ?? '—' }}</td>
               <td class="right">৳{{ it.unit_cost ?? it.rate | number:'1.0-2' }}</td>
               <td class="right">
                 <input type="number" inputmode="decimal" class="pr-qty" [(ngModel)]="it.return_qty"
-                       min="0" [max]="it.returnable"
-                       [class.input-error]="it.return_qty > it.returnable" />
+                       min="0" [max]="maxReturn(it)" [disabled]="maxReturn(it) <= 0"
+                       [class.input-error]="it.return_qty > maxReturn(it)" />
               </td>
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="pr-quick">
+        <button class="btn btn-ghost btn-sm" type="button" (click)="returnAll()">↩ {{ 'purchase_return.return_all' | translate }}</button>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="resetQty()">{{ 'purchase_return.reset_qty' | translate }}</button>
+        <span class="muted pr-hint">{{ 'purchase_return.stock_hint' | translate }}</span>
+      </div>
+
+      <div class="pr-refund" *ngIf="refundable > 0">
+        <div class="pr-refund-text">{{ 'purchase_return.refund_info' | translate: { due: (p.due_amount | number:'1.0-2'), credit: (refundable | number:'1.0-2') } }}</div>
+        <label>{{ 'purchase_return.refund_label' | translate }}
+          <input type="number" class="pr-qty" [(ngModel)]="refundAmount" min="0" [max]="refundable"
+                 [class.input-error]="refundAmount > refundable" />
+        </label>
+        <select [(ngModel)]="refundMethod" class="pr-method">
+          <option *ngFor="let m of refundMethods" [value]="m">{{ m }}</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="refundAmount = refundable">{{ 'purchase_return.refund_full' | translate }}</button>
       </div>
 
       <div class="pr-foot">
@@ -50,12 +145,26 @@
     </div>
   </ng-template>
 
+  <!-- ══════════ Filters (desktop + mobile) ══════════ -->
+  <div class="card card-body pr-filters" *ngIf="mode === 'invoice'">
+    <input class="pr-search" type="text" [(ngModel)]="searchInvoice" (ngModelChange)="onSearch()"
+           [placeholder]="'purchase_return.filter_invoice_ph' | translate" />
+    <input class="pr-search" type="text" [(ngModel)]="filterProduct" (ngModelChange)="onSearch()"
+           [placeholder]="'purchase_return.filter_product_ph' | translate" />
+    <select class="pr-search" [(ngModel)]="filterSupplier" (ngModelChange)="applyFilters()">
+      <option value="">{{ 'purchase_return.all_suppliers' | translate }}</option>
+      <option *ngFor="let s of suppliers" [ngValue]="s.id">{{ s.name }}</option>
+    </select>
+    <label class="pr-date">{{ 'purchase_return.from' | translate }} <input type="date" [(ngModel)]="dateFrom" (ngModelChange)="applyFilters()" /></label>
+    <label class="pr-date">{{ 'purchase_return.to' | translate }} <input type="date" [(ngModel)]="dateTo" (ngModelChange)="applyFilters()" /></label>
+    <button class="btn btn-ghost btn-sm" *ngIf="hasFilters" (click)="clearFilters()">{{ 'purchase_return.clear_filters' | translate }}</button>
+  </div>
+
   <!-- ══════════ Purchases to return from ══════════ -->
-  <div class="card desktop-table">
+  <div class="card desktop-table" *ngIf="mode === 'invoice'">
     <div class="card-header-row">
       <span class="card-title" style="margin-bottom:0">{{ 'purchase_return.select_purchase' | translate }}</span>
-      <input class="pr-search" type="text" [(ngModel)]="searchInvoice" (ngModelChange)="onSearch()"
-             [placeholder]="'purchase_return.filter_invoice_ph' | translate" />
+      <span class="count-badge">{{ purchaseTotal }} {{ 'common.records' | translate }}</span>
     </div>
     <div class="table-wrapper">
       <table>
@@ -110,10 +219,10 @@
   </div>
 
   <!-- Select purchase — mobile cards -->
-  <div class="mobile-list">
+  <div class="mobile-list" *ngIf="mode === 'invoice'">
     <div class="mobile-meta">
       <span class="mobile-title">{{ 'purchase_return.select_purchase' | translate }}</span>
-      <input class="pr-search" type="text" [(ngModel)]="searchInvoice" (ngModelChange)="onSearch()" [placeholder]="'purchase_return.filter_invoice_ph' | translate" />
+      <span class="count-badge">{{ purchaseTotal }} {{ 'common.records' | translate }}</span>
     </div>
     <ng-container *ngIf="loadingPurchases">
       <div class="mobile-card skel-card" *ngFor="let i of [1,2,3,4]">
@@ -160,6 +269,7 @@
             <th>{{ 'purchase_return.col_supplier' | translate }}</th>
             <th class="right">{{ 'common.amount' | translate }}</th>
             <th>{{ 'purchase_return.col_reason' | translate }}</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
@@ -180,9 +290,10 @@
             <td>{{ r.supplier_name || '—' }}</td>
             <td class="right fw7">৳{{ r.total_amount | number:'1.0-2' }}</td>
             <td class="muted">{{ r.reason || '—' }}</td>
+            <td class="right"><a class="btn btn-ghost btn-sm" [routerLink]="['/purchase-return', r.id, 'print']">🖨 {{ 'purchase_return.print_slip' | translate }}</a></td>
           </tr>
           <tr *ngIf="!loadingHistory && history.length === 0">
-            <td colspan="6" class="empty-row">{{ 'purchase_return.no_history' | translate }}</td>
+            <td colspan="7" class="empty-row">{{ 'purchase_return.no_history' | translate }}</td>
           </tr>
         </tbody>
       </table>
@@ -216,6 +327,9 @@
       <div class="mc-grid mc-grid-2">
         <div class="mc-field"><span class="mc-lbl">{{ 'purchase_return.col_ref' | translate }}</span><span class="mc-val"><span class="ref-badge">{{ r.return_no }}</span></span></div>
         <div class="mc-field"><span class="mc-lbl">{{ 'purchase_return.col_reason' | translate }}</span><span class="mc-val muted">{{ r.reason || '—' }}</span></div>
+      </div>
+      <div class="mc-actions">
+        <a class="btn btn-ghost btn-sm" [routerLink]="['/purchase-return', r.id, 'print']">🖨 {{ 'purchase_return.print_slip' | translate }}</a>
       </div>
     </div>
     <app-paginator [page]="histPage" [pages]="histPages" [total]="histTotal" [pageSize]="histPageSize" (pageChange)="onHistPage($event)"></app-paginator>
