@@ -43,6 +43,13 @@
         <label>{{ 'customers.address_label' | translate }}</label>
         <input [placeholder]="'customers.address_placeholder' | translate" [(ngModel)]="newCustomer.address" />
       </div>
+      <div class="form-group more-row">
+        <button type="button" class="more-toggle" (click)="showMore = !showMore">
+          {{ showMore ? '▴' : '▾' }} {{ (showMore ? 'products.less_info' : 'products.more_info') | translate }}
+          <span class="muted" *ngIf="!showMore">— {{ 'customers.more_info_hint' | translate }}</span>
+        </button>
+      </div>
+      <ng-container *ngIf="showMore">
       <div class="form-group">
         <label>{{ 'customers.credit_limit_label' | translate }}</label>
         <input type="number" placeholder="0" [(ngModel)]="newCustomer.credit_limit" />
@@ -58,6 +65,7 @@
           <option value="WHOLESALE">{{ 'customers.tier_wholesale' | translate }}</option>
         </select>
       </div>
+      </ng-container>
     </div>
     <div class="form-footer">
       <button class="btn btn-primary" (click)="save()">
@@ -135,7 +143,7 @@
             </tr>
           </ng-container>
           <tr *ngIf="!loading && customers.length === 0">
-            <td colspan="8" class="empty-row"><div class="empty-icon">👤</div>{{ 'customers.empty' | translate }}</td>
+            <td colspan="8" class="empty-row"><div class="empty-icon">👤</div>{{ 'customers.empty' | translate }}<div class="empty-cta"><button type="button" class="btn btn-primary btn-sm" (click)="openAdd()">{{ 'customers.empty_cta' | translate }}</button></div></td>
           </tr>
         </tbody>
       </table>
@@ -160,7 +168,7 @@
         </div>
       </div>
     </ng-container>
-    <div class="mobile-empty" *ngIf="!loading && customers.length === 0"><div class="empty-icon">👤</div><p>{{ 'customers.empty' | translate }}</p></div>
+    <div class="mobile-empty" *ngIf="!loading && customers.length === 0"><div class="empty-icon">👤</div><p>{{ 'customers.empty' | translate }}</p><div class="empty-cta"><button type="button" class="btn btn-primary btn-sm" (click)="openAdd()">{{ 'customers.empty_cta' | translate }}</button></div></div>
     <div class="mobile-card" *ngFor="let c of customers; let i = index" [class.mc-warn]="c.current_due > 0">
       <div class="mc-top">
         <div class="mc-name-wrap">

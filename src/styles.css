@@ -1505,3 +1505,6 @@ select:focus-visible,
   opacity: .45 !important;
   filter: grayscale(.4);
 }
+
+/* Empty list: the next step as a button */
+.empty-cta { margin-top: 10px; }

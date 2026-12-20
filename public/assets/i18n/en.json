@@ -122,7 +122,8 @@
     "collapse_sidebar": "Collapse sidebar",
     "expand_sidebar": "Expand sidebar",
     "reorder": "What to order",
-    "expiry": "Expiry"
+    "expiry": "Expiry",
+    "collect_due": "Collect due"
   },
   "login": {
     "title": "Manage your business with confidence.",
@@ -343,13 +344,15 @@
     "filter_no_due": "No Due",
     "edit": "Edit",
     "delete": "Delete",
-    "empty": "No customers found.",
+    "empty": "No customers here. If a search is on, clear it — or add a customer.",
     "sms_btn": "SMS",
     "sms_tooltip": "Send SMS due reminder",
     "price_tier_label": "Price",
     "tier_retail": "Retail",
     "tier_wholesale": "Wholesale",
-    "statement_btn": "Statement"
+    "statement_btn": "Statement",
+    "more_info_hint": "credit limit, old due, wholesale price",
+    "empty_cta": "Add customer"
   },
   "products": {
     "title": "Products",
@@ -367,11 +370,11 @@
     "sku_placeholder": "SKU / Barcode",
     "select_category": "Select Category",
     "purchase_price_placeholder": "Purchase Price",
-    "average_cost_placeholder": "Average Cost",
+    "average_cost_placeholder": "Buying price",
     "minimum_stock_placeholder": "Minimum Stock (low-stock alert)",
-    "sale_price_placeholder": "Sale Price (B2B)",
+    "sale_price_placeholder": "Selling price",
     "mrp_placeholder": "MRP (Retail Price)",
-    "stock_placeholder": "Opening Stock",
+    "stock_placeholder": "How many in stock now",
     "save": "Save Product",
     "update": "Update Product",
     "cancel": "Cancel",
@@ -396,7 +399,7 @@
     "deactivate": "Deactivate",
     "edit": "Edit",
     "delete": "Delete",
-    "empty": "No products found.",
+    "empty": "No products here. If a search or filter is on, clear it — or add your first product (or import from Excel under Settings).",
     "category_label": "Category",
     "barcode_label": "Barcode",
     "barcode_placeholder": "Scan or type barcode",
@@ -452,7 +455,10 @@
     "err_variant_type_required": "Add at least one variant type with options",
     "err_all_combos_exist": "All combinations already exist",
     "variants_created": "{{n}} variant(s) created",
-    "err_save_variants": "Failed to save variants"
+    "err_save_variants": "Failed to save variants",
+    "more_info": "More info",
+    "less_info": "Less info",
+    "more_info_hint": "barcode, wholesale price, MRP, minimum stock, units"
   },
   "purchase": {
     "title": "New Purchase",
@@ -549,7 +555,9 @@
     "sc_move": "Move in lists",
     "autosave_note": "The bill on screen is saved on this computer as you work, so a refresh won't lose it.",
     "dp_count": "{{n}} match(es) — pick as many as you need",
-    "dp_close": "Close list"
+    "dp_close": "Close list",
+    "quick_cash": "Cash, paid in full — Save (৳{{amount}})",
+    "quick_or": "or fill in the details below"
   },
   "sales_list": {
     "title": "Sales History",
@@ -590,7 +598,7 @@
     "return_btn": "Return",
     "status_paid": "Paid",
     "status_due": "Due",
-    "empty": "No sales records found.",
+    "empty": "No sales for this filter. Change the dates, or make a new sale.",
     "panel_collect": "Collect Payment",
     "panel_return": "Sale Return",
     "pay_total": "Total",
@@ -730,7 +738,7 @@
     "status_purchased": "Purchased",
     "filter_all_suppliers": "All Suppliers",
     "view": "View",
-    "empty": "No purchase records found.",
+    "empty": "No purchases for this filter. Change the dates, or enter goods you bought.",
     "filter_invoice_ph": "e.g. PUR-001"
   },
   "stock": {
@@ -1119,7 +1127,7 @@
     "all_types": "All Types",
     "total_expenses": "Total Expenses",
     "list_title": "Expense History",
-    "empty": "No expenses recorded yet.",
+    "empty": "No expenses recorded yet. Add rent, bills, salaries here to see the real profit.",
     "add_type_title": "Add new type",
     "new_type_placeholder": "New expense type",
     "add_type_btn": "Add",
@@ -1135,7 +1143,8 @@
     "msg_save_failed": "Failed to save expense.",
     "msg_delete_confirm": "Deactivate this expense? It will be removed from lists and summaries.",
     "msg_expense_deleted": "Expense deleted.",
-    "msg_delete_failed": "Failed to delete expense."
+    "msg_delete_failed": "Failed to delete expense.",
+    "empty_cta": "Add expense"
   },
   "shift": {
     "title": "Shift & Cash Drawer",

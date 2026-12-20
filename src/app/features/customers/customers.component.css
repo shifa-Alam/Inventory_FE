@@ -5,3 +5,8 @@
 .close-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 14px; padding: 4px 8px; border-radius: 4px; line-height: 1; }
 .close-btn:hover { background: var(--bg); color: var(--danger); }
 .tier-badge { margin-left: 6px; font-size: 10px; vertical-align: middle; }
+
+.more-row { grid-column: 1 / -1; }
+.more-toggle { background: none; border: 1px dashed var(--border, #cbd5e1); border-radius: 9px; padding: 8px 12px; width: 100%;
+  text-align: left; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--primary, #2563eb); }
+.more-toggle .muted { font-weight: 400; color: var(--text-secondary, #64748b); }

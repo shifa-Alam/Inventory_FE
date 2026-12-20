@@ -19,3 +19,11 @@
 
 .ex-days, .ro-days { white-space: nowrap; flex-shrink: 0; }
 .ex-badge { white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .page-header { flex-wrap: wrap; gap: 8px; }
+  .ex-chip { flex: 1; min-width: 0; }
+  .ex-table th, .ex-table td { padding: 8px; font-size: 13px; }
+  .ex-actions { white-space: normal; }
+  .ex-actions .btn { display: block; margin: 0 0 6px; text-align: center; }
+}

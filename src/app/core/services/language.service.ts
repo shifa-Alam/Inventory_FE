@@ -13,7 +13,7 @@ export class LanguageService {
     const lang =
       localStorage.getItem(this.STORAGE_KEY) ||
       localStorage.getItem(this.TENANT_KEY) ||
-      'en';
+      'bn';   // Bangla first: most shop staff read it faster
     this.translate.use(lang);
     this.applyBodyClass(lang);
   }

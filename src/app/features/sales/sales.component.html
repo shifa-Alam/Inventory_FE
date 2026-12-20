@@ -414,6 +414,13 @@
     <div class="sheet-handle" (click)="closeSheet()"><span></span></div>
     <p class="sheet-title">{{ 'sales.summary_title' | translate }}</p>
 
+    <!-- The usual case in one tap: customer pays the full amount in cash. -->
+    <button type="button" class="quick-cash-btn" (click)="quickCashSale()"
+      [disabled]="items.length === 0 || !customer_id || saving || payable <= 0">
+      💵 {{ 'sales.quick_cash' | translate: { amount: (payable | number) } }}
+    </button>
+    <p class="quick-or">{{ 'sales.quick_or' | translate }}</p>
+
     <div class="sheet-line">
       <span class="sl-label">{{ 'sales.subtotal' | translate }}</span>
       <span class="sl-value">৳{{ getTotal() | number }}</span>
@@ -430,10 +437,11 @@
       <span class="sl-value net-val">৳{{ getTotal() - discount | number }}</span>
     </div>
 
-    <div class="sheet-line">
+    <div class="sheet-line" *ngIf="sheetMore">
       <span class="sl-label">{{ 'sales.delivery_date' | translate }}</span>
       <input class="sl-input sl-input-date" type="date" [(ngModel)]="delivery_date" />
     </div>
+    <button type="button" class="sheet-more" *ngIf="!sheetMore" (click)="sheetMore = true">▾ {{ 'sales.delivery_date' | translate }}</button>
 
     <!-- Payment method pills -->
     <div class="pm-pills sheet-pills">

@@ -85,6 +85,13 @@
           </svg>
           <span class="nav-label">{{ 'nav.new_sale' | translate }}</span>
         </a>
+        <!-- Collecting dues is a daily job for every shop on credit — one click, not a folder away. -->
+        <a routerLink="/customer-payment" routerLinkActive="active" class="nav-pinned" [title]="'nav.collect_due' | translate" (click)="closeSidebar()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="1" y="4" width="22" height="16" rx="2" /><line x1="1" y1="10" x2="23" y2="10" />
+          </svg>
+          <span class="nav-label">{{ 'nav.collect_due' | translate }}</span>
+        </a>
         <!-- Pinned alongside Dashboard/New Sale: the two things looked up
              constantly during a shift, not just at the start of one. Having
              to open SELL to find Sales History, or open the (now-removed)
@@ -268,13 +275,6 @@
             <svg class="chev" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
           <div class="nav-sub" [class.flyout]="sidebarCollapsed" *ngIf="isSectionShown('money')">
-            <a routerLink="/customer-payment" routerLinkActive="active" class="nav-child" (click)="closeSidebar()">
-              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <rect x="1" y="4" width="22" height="16" rx="2" />
-                <line x1="1" y1="10" x2="23" y2="10" />
-              </svg>
-              {{ 'nav.customer_payment' | translate }}
-            </a>
             <a *ngIf="canManage" routerLink="/supplier-payment" routerLinkActive="active" class="nav-child" (click)="closeSidebar()">
               <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <rect x="1" y="4" width="22" height="16" rx="2" />

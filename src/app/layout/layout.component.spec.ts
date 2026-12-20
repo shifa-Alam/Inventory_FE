@@ -42,7 +42,8 @@ describe('LayoutComponent', () => {
       // a separate job, done in a batch, so they sit together under money.
       expect(sectionOf('/customers')).toBe('sell');
       expect(sectionOf('/suppliers')).toBe('buy');
-      expect(sectionOf('/customer-payment')).toBe('money');
+      // Collecting dues is pinned above the sections (a daily job), so no fold owns it.
+      expect(sectionOf('/customer-payment')).toBeNull();
       expect(sectionOf('/supplier-payment')).toBe('money');
     });
 
@@ -50,7 +51,7 @@ describe('LayoutComponent', () => {
       // '/customers' and '/customer-payment' now sit in DIFFERENT sections, so
       // a sloppy startsWith would file the payment screen under selling.
       expect(sectionOf('/customers')).toBe('sell');
-      expect(sectionOf('/customer-payment')).toBe('money');
+      expect(sectionOf('/customer-payment')).toBeNull();
       expect(sectionOf('/suppliers')).toBe('buy');
       expect(sectionOf('/supplier-payment')).toBe('money');
       expect(sectionOf('/stock')).toBe('inventory');

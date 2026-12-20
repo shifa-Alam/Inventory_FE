@@ -68,7 +68,10 @@ export class CustomersComponent implements OnInit {
 
   save() { this.newCustomer.id > 0 ? this.updateCustomer() : this.createCustomer(); }
 
-  openAdd() { this.resetFields(); this.showForm = true; }
+  /** Credit limit, opening due and price tier wait behind "More info". */
+  showMore = false;
+
+  openAdd() { this.resetFields(); this.showMore = false; this.showForm = true; }
   cancelForm() { this.resetFields(); this.showForm = false; }
 
   createCustomer() {
@@ -83,6 +86,7 @@ export class CustomersComponent implements OnInit {
     const { id, name, phone, address, credit_limit, opening_due, price_tier } = c;
     this.newCustomer = { id, name, phone: phone || '', address: address || '', credit_limit,
                          opening_due: opening_due || 0, price_tier: price_tier || 'RETAIL' };
+    this.showMore = !!(+c.credit_limit || +c.opening_due || c.price_tier === 'WHOLESALE');
     this.showForm = true;
   }
 

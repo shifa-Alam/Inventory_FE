@@ -183,11 +183,29 @@ export class ProductsComponent implements OnInit {
     });
   }
 
-  openAdd() { this.resetFields(); this.showForm = true; }
+  /** Optional fields (barcode, wholesale, MRP, minimum, units, variants) are
+   *  folded away until asked for — or already in use on the product. */
+  showMore = false;
+  private static readonly MORE_KEY = 'products.form.showMore';
+
+  /** Remembered per browser: a shop that always types barcodes opens it once. */
+  toggleMore() {
+    this.showMore = !this.showMore;
+    try { localStorage.setItem(ProductsComponent.MORE_KEY, this.showMore ? '1' : '0'); } catch { /* ignore */ }
+  }
+
+  private rememberedMore(): boolean {
+    try { return localStorage.getItem(ProductsComponent.MORE_KEY) === '1'; } catch { return false; }
+  }
+
+  openAdd() { this.resetFields(); this.showMore = this.rememberedMore(); this.showForm = true; }
   cancelForm() { this.resetFields(); this.showForm = false; }
   edit(item: any) {
     // Deep-copy the units list so form edits don't mutate the table row.
     this.newProduct = { ...item, units: (item.units || []).map((u: any) => ({ ...u })) };
+    // Open the extra fields when this product already uses any of them.
+    this.showMore = this.rememberedMore() || !!(item.barcode || +item.wholesale_price || +item.mrp
+      || +item.minimum_stock || item.base_unit_id || (item.units || []).length);
     this.showForm = true;
   }
 

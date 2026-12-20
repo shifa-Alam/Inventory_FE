@@ -126,7 +126,7 @@
             </td>
           </tr>
           <tr *ngIf="!loading && expenses.length === 0">
-            <td colspan="7" class="empty-row"><div class="empty-icon">💸</div>{{ 'expenses.empty' | translate }}</td>
+            <td colspan="7" class="empty-row"><div class="empty-icon">💸</div>{{ 'expenses.empty' | translate }}<div class="empty-cta"><button type="button" class="btn btn-primary btn-sm" (click)="openAdd()">{{ 'expenses.empty_cta' | translate }}</button></div></td>
           </tr>
           <ng-container *ngIf="loading">
             <tr class="skel-tr" *ngFor="let i of [1,2,3,4,5]">
@@ -173,7 +173,7 @@
         </div>
       </div>
     </ng-container>
-    <div class="mobile-empty" *ngIf="!loading && expenses.length === 0"><div class="empty-icon">💸</div><p>{{ 'expenses.empty' | translate }}</p></div>
+    <div class="mobile-empty" *ngIf="!loading && expenses.length === 0"><div class="empty-icon">💸</div><p>{{ 'expenses.empty' | translate }}</p><div class="empty-cta"><button type="button" class="btn btn-primary btn-sm" (click)="openAdd()">{{ 'expenses.empty_cta' | translate }}</button></div></div>
 
     <div class="mobile-card" *ngFor="let e of expenses; let i = index">
       <div class="mc-top">

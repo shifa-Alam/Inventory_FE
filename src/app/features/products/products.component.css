@@ -140,3 +140,7 @@ th.center, td.center { text-align: center; }
   .unit-row input { width: 84px; }
   .unit-row .unit-eq:not(:first-of-type) { display: none; }
 }
+
+.more-toggle { background: none; border: 1px dashed var(--border, #cbd5e1); border-radius: 9px; padding: 8px 12px; width: 100%;
+  text-align: left; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--primary, #2563eb); }
+.more-toggle .muted { font-weight: 400; color: var(--text-secondary, #64748b); }

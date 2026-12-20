@@ -58,6 +58,8 @@ export class SalesListComponent implements OnInit {
   paying = false;
 
 
+  goTo(path: string) { this.router.navigate([path]); }
+
   constructor(
     private api: ApiService,
     private router: Router,

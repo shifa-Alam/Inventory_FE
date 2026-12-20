@@ -271,7 +271,7 @@
             </tr>
           </ng-container>
           <tr *ngIf="!loading && sales.length === 0">
-            <td colspan="8" class="empty-row">{{ 'sales_list.empty' | translate }}</td>
+            <td colspan="8" class="empty-row">{{ 'sales_list.empty' | translate }}<div class="empty-cta"><button type="button" class="btn btn-primary btn-sm" (click)="goTo('/billing')">{{ 'nav.new_sale' | translate }}</button></div></td>
           </tr>
         </tbody>
       </table>
@@ -355,7 +355,7 @@
         </div>
       </div>
     </ng-container>
-    <div class="mobile-empty" *ngIf="!loading && sales.length === 0"><p>{{ 'sales_list.empty' | translate }}</p></div>
+    <div class="mobile-empty" *ngIf="!loading && sales.length === 0"><p>{{ 'sales_list.empty' | translate }}</p><div class="empty-cta"><button type="button" class="btn btn-primary btn-sm" (click)="goTo('/billing')">{{ 'nav.new_sale' | translate }}</button></div></div>
 
     <div class="mobile-card" *ngFor="let s of sales" [class.mc-warn]="s.due_amount > 0" [class.mc-selected]="selectedSale?.id === s.id">
       <div class="mc-top">

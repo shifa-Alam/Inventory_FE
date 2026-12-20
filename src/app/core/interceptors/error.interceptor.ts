@@ -9,6 +9,8 @@ import { throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ToastService } from '../../shared/services/toast.service';
 import { SubscriptionService } from '../services/subscription.service';
+import { TranslateService } from '@ngx-translate/core';
+import { friendlyError } from '../../shared/utils/friendly-error';
 
 /**
  * Global HTTP error handling — the single source of error toasts.
@@ -73,6 +75,7 @@ function extractMessage(err: HttpErrorResponse): string {
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const toast = inject(ToastService);
   const subs = inject(SubscriptionService);
+  const translate = inject(TranslateService);
 
   return next(req).pipe(
     catchError((err: HttpErrorResponse) => {
@@ -89,7 +92,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         ) {
           subs.markReadOnly();
         }
-        toast.error(extractMessage(err));
+        toast.error(friendlyError(extractMessage(err), translate.currentLang()));
       }
 
       // Re-throw so component error callbacks still run their side-effects.

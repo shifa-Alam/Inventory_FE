@@ -81,7 +81,7 @@
             </tr>
           </ng-container>
           <tr *ngIf="!loading && purchases.length === 0">
-            <td colspan="6" class="empty-row">{{ 'purchase_history.empty' | translate }}</td>
+            <td colspan="6" class="empty-row">{{ 'purchase_history.empty' | translate }}<div class="empty-cta"><button type="button" class="btn btn-primary btn-sm" (click)="goTo('/purchase')">{{ 'nav.new_purchase' | translate }}</button></div></td>
           </tr>
         </tbody>
       </table>
@@ -134,7 +134,7 @@
         </div>
       </div>
     </ng-container>
-    <div class="mobile-empty" *ngIf="!loading && purchases.length === 0"><p>{{ 'purchase_history.empty' | translate }}</p></div>
+    <div class="mobile-empty" *ngIf="!loading && purchases.length === 0"><p>{{ 'purchase_history.empty' | translate }}</p><div class="empty-cta"><button type="button" class="btn btn-primary btn-sm" (click)="goTo('/purchase')">{{ 'nav.new_purchase' | translate }}</button></div></div>
     <div class="mobile-card" *ngFor="let p of purchases">
       <div class="mc-top">
         <div class="mc-name-wrap">

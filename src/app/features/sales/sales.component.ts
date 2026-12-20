@@ -788,7 +788,19 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // ── Mobile checkout sheet (UI only) ───────────────────────
+  /** Mobile sheet: rarely used fields (delivery date) stay folded. */
+  sheetMore = false;
+
   openSheet()  { this.sheetOpen = true; }
+
+  /** One tap: cash, paid in full, save. */
+  quickCashSale() {
+    if (this.saving || !this.items.length) return;
+    this.payment_method = 'CASH';
+    this.paid_amount = this.payable;
+    this.cashReceived = this.payable;
+    this.submit();
+  }
   closeSheet() { this.sheetOpen = false; }
 
   itemCount(): number {

@@ -33,6 +33,8 @@ export class PurchaseHistoryComponent implements OnInit, OnDestroy {
 
   constructor(private api: ApiService, private router: Router) {}
 
+  goTo(path: string) { this.router.navigate([path]); }
+
   ngOnInit() {
     this.api.get('/suppliers/').subscribe({
       next: (res: any) => { this.suppliers = res.data ?? res; },
