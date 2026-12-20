@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth.service';
 import { localDateStr } from '../../shared/utils/date.utils';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -26,11 +27,29 @@ export class DashboardComponent implements OnInit {
   detailsOpen = false;
   private static readonly DETAILS_KEY = 'dashboard.detailsOpen';
 
-  constructor(private api: ApiService, public router: Router) {}
+  /** Expired / expiring-in-7-days batch count for the to-do strip. */
+  expiringCount = 0;
+  /** First-run tips card; hidden for good once dismissed. */
+  showTips = false;
+  private static readonly TIPS_KEY = 'dashboard.tipsDismissed';
+
+  constructor(private api: ApiService, public router: Router, public auth: AuthService) {}
 
   ngOnInit() {
     this.restoreDetailsOpen();
     this.load();
+    try { this.showTips = localStorage.getItem(DashboardComponent.TIPS_KEY) !== '1'; } catch { this.showTips = false; }
+    if (this.auth.canManage()) {
+      this.api.get('/reports/expiry', { days: 7 }).subscribe({
+        next: (r: any) => this.expiringCount = (r?.rows || []).length,
+        error: () => {},
+      });
+    }
+  }
+
+  dismissTips(): void {
+    this.showTips = false;
+    try { localStorage.setItem(DashboardComponent.TIPS_KEY, '1'); } catch { /* ignore */ }
   }
 
   toggleDetails(): void {

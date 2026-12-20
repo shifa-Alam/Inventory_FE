@@ -17,6 +17,17 @@
     </button>
   </div>
 
+  <!-- Customers: who to call today -->
+  <div class="call-bar" *ngIf="tab === 'customer' && !loading && rows.length">
+    <button type="button" class="call-toggle" [class.active]="!callToday" (click)="callToday = false">
+      {{ 'aging.all_due' | translate }} ({{ rows.length }})
+    </button>
+    <button type="button" class="call-toggle warn" [class.active]="callToday" (click)="callToday = true">
+      📞 {{ 'aging.call_today' | translate }} ({{ callCount }})
+    </button>
+    <span class="muted call-hint">{{ 'aging.call_hint' | translate }}</span>
+  </div>
+
   <!-- Bucket summary chips -->
   <div class="summary-row" *ngIf="!loading">
     <div class="summary-chip success">
@@ -61,10 +72,12 @@
             <th class="text-right">61–90</th>
             <th class="text-right">90+</th>
             <th class="text-right">{{ 'common.total' | translate }}</th>
+            <th *ngIf="tab === 'customer'">{{ 'aging.last_paid' | translate }}</th>
+            <th *ngIf="tab === 'customer'"></th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let r of rows; let i = index">
+          <tr *ngFor="let r of shownRows; let i = index">
             <td class="muted">{{ i + 1 }}</td>
             <td class="bold">{{ r.name }}</td>
             <td class="muted">{{ r.phone || '—' }}</td>
@@ -73,6 +86,13 @@
             <td class="text-right cell-warn">{{ r.b61_90 ? '৳' + fmt(r.b61_90) : '—' }}</td>
             <td class="text-right cell-danger">{{ r.b90_plus ? '৳' + fmt(r.b90_plus) : '—' }}</td>
             <td class="text-right bold">৳{{ fmt(r.total) }}</td>
+            <td *ngIf="tab === 'customer'" class="muted" [class.cell-danger]="r.days_since_paid == null || r.days_since_paid >= 30">{{ lastPaidLabel(r) }}</td>
+            <td *ngIf="tab === 'customer'" class="row-actions">
+              <a class="ra-btn" *ngIf="r.phone" [href]="tel(r)" [title]="'aging.call' | translate">📞</a>
+              <a class="ra-btn ra-wa" *ngIf="r.phone" [href]="wa(r)" target="_blank" rel="noopener" [title]="'aging.whatsapp' | translate">💬</a>
+              <a class="ra-btn" [routerLink]="['/customers', r.customer_id, 'statement']" [title]="'customers.statement_btn' | translate">📄</a>
+              <a class="ra-btn ra-collect" [routerLink]="['/customer-payment']" [queryParams]="{ customer_id: r.customer_id, name: r.name }">{{ 'aging.collect' | translate }}</a>
+            </td>
           </tr>
           <ng-container *ngIf="loading">
             <tr class="skel-tr" *ngFor="let i of [1,2,3,4,5]">
@@ -86,8 +106,8 @@
               <td><div class="skel skel-line w40"></div></td>
             </tr>
           </ng-container>
-          <tr *ngIf="!loading && rows.length === 0">
-            <td colspan="8" class="empty-row">{{ 'aging.empty' | translate }}</td>
+          <tr *ngIf="!loading && shownRows.length === 0">
+            <td [attr.colspan]="tab === 'customer' ? 10 : 8" class="empty-row">{{ 'aging.empty' | translate }}</td>
           </tr>
         </tbody>
         <tfoot *ngIf="rows.length > 0">
@@ -98,6 +118,7 @@
             <td class="text-right bold cell-warn">৳{{ fmt(totals.b61_90) }}</td>
             <td class="text-right bold cell-danger">৳{{ fmt(totals.b90_plus) }}</td>
             <td class="text-right bold">৳{{ fmt(totals.total) }}</td>
+            <td *ngIf="tab === 'customer'" colspan="2"></td>
           </tr>
         </tfoot>
       </table>
@@ -116,7 +137,7 @@
     </ng-container>
     <div class="mobile-empty" *ngIf="!loading && rows.length === 0">{{ 'aging.empty' | translate }}</div>
 
-    <div class="aging-card" *ngFor="let r of rows">
+    <div class="aging-card" *ngFor="let r of shownRows">
       <div class="ac-top">
         <div>
           <div class="ac-name">{{ r.name }}</div>
@@ -141,6 +162,12 @@
           <span class="ac-lbl">90+</span>
           <span class="ac-val">{{ r.b90_plus ? '৳' + fmt(r.b90_plus) : '—' }}</span>
         </div>
+      </div>
+      <div class="ac-actions" *ngIf="tab === 'customer'">
+        <span class="muted ac-last">{{ 'aging.last_paid' | translate }}: {{ lastPaidLabel(r) }}</span>
+        <a class="ra-btn" *ngIf="r.phone" [href]="tel(r)">📞</a>
+        <a class="ra-btn ra-wa" *ngIf="r.phone" [href]="wa(r)" target="_blank" rel="noopener">💬</a>
+        <a class="ra-btn ra-collect" [routerLink]="['/customer-payment']" [queryParams]="{ customer_id: r.customer_id, name: r.name }">{{ 'aging.collect' | translate }}</a>
       </div>
     </div>
   </div>

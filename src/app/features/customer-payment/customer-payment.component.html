@@ -43,6 +43,7 @@
         <span class="count-badge">{{ invoiceTotal }} {{ 'customer_payment.with_due' | translate }}</span>
       </div>
       <div class="chr-toolbar">
+        <span class="cf-chip" *ngIf="customerFilter">👤 {{ customerFilter.name || ('#' + customerFilter.id) }} <button type="button" (click)="clearCustomerFilter()">✕</button></span>
         <input [placeholder]="'customer_payment.search_ph' | translate" [(ngModel)]="searchInvoice" (ngModelChange)="onSearch()" />
       </div>
     </div>

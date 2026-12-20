@@ -1,0 +1,21 @@
+<div class="gs-backdrop" *ngIf="open" (click)="close()">
+  <div class="gs-panel" (click)="$event.stopPropagation()" role="dialog" [attr.aria-label]="'search.title' | translate">
+    <div class="gs-input">
+      <span>🔍</span>
+      <input #box [(ngModel)]="q" (ngModelChange)="onInput($event)" [placeholder]="'search.placeholder' | translate" autocomplete="off" />
+      <kbd>Esc</kbd>
+    </div>
+    <div class="gs-body">
+      <div class="gs-empty" *ngIf="q.trim().length < 2">{{ 'search.hint' | translate }}</div>
+      <div class="gs-empty" *ngIf="q.trim().length >= 2 && loading">…</div>
+      <div class="gs-empty" *ngIf="q.trim().length >= 2 && !loading && !hits.length">{{ 'search.none' | translate }}</div>
+      <div *ngFor="let h of hits; let i = index" class="gs-hit" [class.sel]="i === sel" [class.info]="!h.link"
+           (mouseenter)="sel = i" (click)="go(h)">
+        <span class="gs-ico">{{ icon(h.kind) }}</span>
+        <span class="gs-text"><b>{{ h.title }}</b><small>{{ h.sub }}</small></span>
+        <span class="gs-kind">{{ ('search.kind_' + h.kind) | translate }}</span>
+      </div>
+    </div>
+    <div class="gs-foot">↑↓ {{ 'search.move' | translate }} · ↵ {{ 'search.open' | translate }} · Ctrl+K</div>
+  </div>
+</div>

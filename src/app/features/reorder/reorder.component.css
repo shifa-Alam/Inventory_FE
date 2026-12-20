@@ -1,0 +1,19 @@
+.ro-days { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary, #64748b); }
+.ro-days select { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border, #e2e8f0); background: var(--surface, #fff); color: inherit; }
+.ro-empty { font-size: 14px; }
+.ro-group { margin-bottom: 14px; overflow: hidden; }
+.ro-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px;
+  border-bottom: 1px solid var(--border, #e2e8f0); }
+.ro-sup { font-weight: 700; font-size: 15px; }
+.ro-meta { font-size: 12.5px; margin-top: 2px; }
+.ro-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.ro-table { width: 100%; }
+.ro-table th, .ro-table td { padding: 8px 12px; }
+.ro-table .num { text-align: right; white-space: nowrap; }
+.ro-sub { font-size: 11px; font-weight: 400; }
+.ro-qty { width: 80px; text-align: right; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border, #e2e8f0); background: var(--surface, #fff); color: inherit; }
+.ro-off td { opacity: .45; }
+.danger { color: var(--danger, #dc2626); font-weight: 600; }
+
+.ex-days, .ro-days { white-space: nowrap; flex-shrink: 0; }
+.ex-badge { white-space: nowrap; }

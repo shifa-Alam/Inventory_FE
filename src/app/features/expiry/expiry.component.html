@@ -1,0 +1,66 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>{{ 'expiry.title' | translate }}</h2>
+      <p class="sub">{{ 'expiry.subtitle' | translate }}</p>
+    </div>
+    <label class="ex-days">{{ 'expiry.within' | translate }}
+      <select [(ngModel)]="days" (ngModelChange)="load()">
+        <option [ngValue]="7">7</option>
+        <option [ngValue]="15">15</option>
+        <option [ngValue]="30">30</option>
+        <option [ngValue]="60">60</option>
+        <option [ngValue]="90">90</option>
+      </select>
+      {{ 'expiry.days' | translate }}
+    </label>
+  </div>
+
+  <div class="ex-summary" *ngIf="!loading && rows.length">
+    <div class="ex-chip danger"><span>{{ 'expiry.expired' | translate }}</span><b>{{ totals.expired }}</b></div>
+    <div class="ex-chip warn"><span>{{ 'expiry.expiring' | translate }}</span><b>{{ totals.soon }}</b></div>
+    <div class="ex-chip"><span>{{ 'expiry.value' | translate }}</span><b>৳{{ totals.value | number:'1.0-0' }}</b></div>
+  </div>
+
+  <div class="card card-body muted" *ngIf="loading">…</div>
+  <div class="card card-body" *ngIf="!loading && !rows.length">✅ {{ 'expiry.empty' | translate }}</div>
+
+  <div class="card" *ngIf="!loading && rows.length">
+    <div class="table-wrapper">
+      <table class="ex-table">
+        <thead>
+          <tr>
+            <th>{{ 'expiry.col_product' | translate }}</th>
+            <th>{{ 'expiry.col_expiry' | translate }}</th>
+            <th class="num">{{ 'expiry.col_qty' | translate }}</th>
+            <th class="num">{{ 'expiry.col_value' | translate }}</th>
+            <th>{{ 'expiry.col_supplier' | translate }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of rows" [ngClass]="'ex-' + status(r)">
+            <td class="bold">{{ r.product_name }}<div class="muted ex-sub">{{ r.invoice_no }} · {{ r.purchased_at | date:'dd MMM yyyy' }}</div></td>
+            <td>
+              <span class="ex-badge">{{ r.expiry_date | date:'dd MMM yyyy' }}</span>
+              <div class="ex-sub">
+                <ng-container *ngIf="r.days_left < 0">{{ 'expiry.expired_ago' | translate: { n: -r.days_left } }}</ng-container>
+                <ng-container *ngIf="r.days_left === 0">{{ 'expiry.today' | translate }}</ng-container>
+                <ng-container *ngIf="r.days_left > 0">{{ 'expiry.in_days' | translate: { n: r.days_left } }}</ng-container>
+              </div>
+            </td>
+            <td class="num">{{ r.qty_on_shelf }}</td>
+            <td class="num">৳{{ r.value | number:'1.0-0' }}</td>
+            <td>{{ r.supplier_name || '—' }}</td>
+            <td class="ex-actions">
+              <a class="btn btn-primary btn-sm" [routerLink]="['/purchase-return']"
+                 [queryParams]="{ purchase_id: r.purchase_id, product_id: r.product_id, qty: r.qty_on_shelf }">↩ {{ 'expiry.return' | translate }}</a>
+              <a class="btn btn-ghost btn-sm" routerLink="/product-waste">🗑 {{ 'expiry.write_off' | translate }}</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="muted ex-note">{{ 'expiry.note' | translate }}</p>
+</div>

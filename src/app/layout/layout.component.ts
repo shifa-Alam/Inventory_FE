@@ -9,11 +9,12 @@ import { SubscriptionService } from '../core/services/subscription.service';
 import { TenantSettingsService } from '../core/services/tenant-settings.service';
 import { ToastComponent } from '../shared/components/toast/toast.component';
 import { ConfirmModalComponent } from '../shared/components/confirm-modal/confirm-modal.component';
+import { GlobalSearchComponent } from '../shared/components/global-search/global-search.component';
 
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, ToastComponent, ConfirmModalComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, ToastComponent, ConfirmModalComponent, GlobalSearchComponent],
   templateUrl: './layout.component.html',
   styleUrl: './layout.component.css'
 })
@@ -68,7 +69,7 @@ export class LayoutComponent {
     // template), not owned by any collapsible one.
     sell:      ['/sale-return', '/customers'],
     buy:       ['/purchase', '/purchases', '/purchase-return', '/suppliers'],
-    inventory: ['/stock', '/stock-count', '/stock-ledger', '/product-waste'],
+    inventory: ['/stock', '/reorder', '/expiry', '/stock-count', '/stock-ledger', '/product-waste'],
     // Money and Reports merged into one section — seven sections was too
     // many folders to search through for one that only opens on click
     // anyway, and both are "how is the business doing" reading, just at

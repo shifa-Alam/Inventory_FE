@@ -46,3 +46,18 @@
 .ac-bucket.warn.has-value .ac-val   { color: var(--warning-text); }
 .ac-bucket.danger.has-value { background: var(--danger-light); border-color: var(--danger-mid); }
 .ac-bucket.danger.has-value .ac-val { color: var(--danger-text); }
+
+/* Who to call today + row actions */
+.call-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.call-toggle { padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border, #e2e8f0); background: var(--surface, #fff); color: var(--text, #0f172a); }
+.call-toggle.active { background: var(--primary, #1d4ed8); border-color: var(--primary, #1d4ed8); color: #fff; }
+.call-toggle.warn.active { background: #d97706; border-color: #d97706; }
+.call-hint { font-size: 12px; }
+.row-actions { white-space: nowrap; text-align: right; }
+.ra-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 28px; padding: 0 8px; margin-left: 4px;
+  border-radius: 8px; border: 1px solid var(--border, #e2e8f0); text-decoration: none; font-size: 13px; color: inherit; background: var(--surface, #fff); }
+.ra-wa { border-color: rgba(18, 140, 126, .4); }
+.ra-collect { font-weight: 600; color: #fff; background: var(--primary, #1d4ed8); border-color: var(--primary, #1d4ed8); }
+.ac-actions { display: flex; align-items: center; gap: 4px; margin-top: 10px; flex-wrap: wrap; }
+.ac-last { flex: 1; font-size: 12px; }

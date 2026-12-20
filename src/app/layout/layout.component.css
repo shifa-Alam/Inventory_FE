@@ -1031,3 +1031,9 @@
     color: var(--sidebar-active-text);
   }
 }
+
+/* Global search trigger (Ctrl+K) */
+.gs-trigger { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px; cursor: pointer;
+  border: 1px solid var(--border, #e2e8f0); background: var(--surface, #fff); color: var(--text-secondary, #64748b); font-size: 13px; }
+.gs-trigger kbd { font-size: 10.5px; opacity: .75; }
+.gs-trigger:hover { color: var(--text, #0f172a); }

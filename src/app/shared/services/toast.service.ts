@@ -6,6 +6,8 @@ export interface Toast {
   id: number;
   message: string;
   type: ToastType;
+  /** Optional button inside the toast, e.g. "Undo". */
+  action?: { label: string; run: () => void };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -51,6 +53,13 @@ export class ToastService {
   error(msg: string)   { this.add(msg, 'error'); }
   warning(msg: string) { this.add(msg, 'warning'); }
   info(msg: string)    { this.add(msg, 'info'); }
+
+  /** A toast with a button (e.g. Undo). Stays up longer so there is time to press it. */
+  withAction(message: string, label: string, run: () => void, type: ToastType = 'success', ms = 7000) {
+    const id = ++this.next;
+    this.toasts.update(t => [...t, { id, message, type, action: { label, run } }]);
+    setTimeout(() => this.remove(id), ms);
+  }
 
   startSaving() { this.saving.set(true); }
   stopSaving()  { this.saving.set(false); }

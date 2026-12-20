@@ -21,6 +21,35 @@
 
   <ng-container *ngIf="!loading">
 
+    <!-- ── First-run tips (dismiss once, gone for good) ─────────── -->
+    <div class="card tips-card" *ngIf="showTips">
+      <div class="tips-head">
+        <b>💡 {{ 'dashboard.tips_title' | translate }}</b>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="dismissTips()">{{ 'dashboard.tips_got_it' | translate }}</button>
+      </div>
+      <ul>
+        <li>{{ 'dashboard.tip_search' | translate }}</li>
+        <li>{{ 'dashboard.tip_hold' | translate }}</li>
+        <li>{{ 'dashboard.tip_keys' | translate }}</li>
+        <li *ngIf="auth.canManage()">{{ 'dashboard.tip_reorder' | translate }}</li>
+        <li *ngIf="auth.canManage()">{{ 'dashboard.tip_due' | translate }}</li>
+      </ul>
+    </div>
+
+    <!-- ── Today's to-do: only what needs action, each one click away ── -->
+    <div class="todo-strip" *ngIf="auth.canManage() && ((data.low_stock ?? 0) > 0 || expiringCount > 0 || (data.receivables_aging?.overdue ?? 0) > 0)">
+      <span class="todo-lbl">{{ 'dashboard.todo' | translate }}</span>
+      <button class="todo-item warn" type="button" *ngIf="(data.low_stock ?? 0) > 0" (click)="go('/reorder')">
+        🛒 {{ 'dashboard.todo_reorder' | translate: { n: data.low_stock } }}
+      </button>
+      <button class="todo-item danger" type="button" *ngIf="expiringCount > 0" (click)="go('/expiry')">
+        ⏳ {{ 'dashboard.todo_expiry' | translate: { n: expiringCount } }}
+      </button>
+      <button class="todo-item" type="button" *ngIf="(data.receivables_aging?.overdue ?? 0) > 0" (click)="go('/aging')">
+        📞 {{ 'dashboard.todo_due' | translate: { amount: fmt(data.receivables_aging?.overdue ?? 0) } }}
+      </button>
+    </div>
+
     <!-- ── KPIs: the four numbers an owner checks first ────────────── -->
     <div class="kpi-row">
 

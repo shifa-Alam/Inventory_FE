@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, ElementRef, ViewChild, Type, DestroyRef, inject } from '@angular/core';
+import { waLink } from '../../shared/utils/whatsapp';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, Location, NgComponentOutlet } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
@@ -106,6 +107,29 @@ export class InvoicePrintComponent implements OnInit, OnDestroy {
   }
 
   goBack() { this.location.back(); }
+
+  /** Open WhatsApp with this invoice's summary typed in (the user presses send). */
+  shareWhatsApp(): void {
+    const inv = this.invoice;
+    if (!inv) return;
+    const shop = this.settings?.shop_name || '';
+    const n = (v: any) => (+v || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    const lines = [
+      shop ? `*${shop}*` : '',
+      `Invoice: ${inv.invoice_no}`,
+      `Date: ${new Date(inv.created_at).toLocaleDateString('en-GB')}`,
+      inv.customer_name ? `Customer: ${inv.customer_name}` : '',
+      '',
+      ...(inv.items || []).map((i: any) => `• ${i.product_name} × ${n(i.quantity / (i.factor || 1))} = ৳${n(i.amount)}`),
+      '',
+      `Total: ৳${n(inv.total_amount)}`,
+      `Paid: ৳${n(inv.paid_amount)}`,
+      +inv.due_amount > 0 ? `Due: ৳${n(inv.due_amount)}` : '',
+      '',
+      'Thank you!',
+    ].filter((l, k, a) => l !== '' || (a[k - 1] !== '' && k > 0));
+    window.open(waLink(inv.customer_phone, lines.join('\n')), '_blank', 'noopener');
+  }
 
   print(): void {
     window.print();

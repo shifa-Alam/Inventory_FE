@@ -5,7 +5,7 @@ import { ApiService } from '../../core/services/api.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PaginatorComponent } from '../../shared/paginator/paginator.component';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-purchase-return',
@@ -55,13 +55,29 @@ export class PurchaseReturnComponent implements OnInit {
   histPage = 1; histPages = 1; histTotal = 0; histPageSize = 10;
 
   constructor(private api: ApiService, private toast: ToastService, private translate: TranslateService,
-              private router: Router) {}
+              private router: Router, private route: ActivatedRoute) {}
 
   ngOnInit() {
     this.api.get('/suppliers/', { page_size: 200 }).subscribe({
       next: (res: any) => { this.suppliers = res.data ?? res; },
       error: () => {}
     });
+    // Opened from the expiry list: that exact invoice (pre-filled with the
+    // expiring quantity), or supplier-wise mode with the supplier chosen.
+    const qp = this.route.snapshot.queryParamMap;
+    const pid = +(qp.get('purchase_id') || 0);
+    if (pid) {
+      const product = +(qp.get('product_id') || 0), qty = +(qp.get('qty') || 0);
+      this.selectPurchase({ id: pid }, (d: any) => {
+        const line = d.items.find((i: any) => i.product_id === product);
+        if (line && qty > 0) line.return_qty = Math.min(qty, this.maxReturn(line));
+        this.reason = this.translate.instant('purchase_return.reason_expired');
+      });
+    } else if (qp.get('mode') === 'supplier') {
+      this.mode = 'supplier';
+      const sid = +(qp.get('supplier_id') || 0);
+      if (sid) { this.swSupplier = sid; this.loadSupplierReturnable(); }
+    }
     this.loadPurchases();
     this.loadHistory();
   }
@@ -105,7 +121,7 @@ export class PurchaseReturnComponent implements OnInit {
 
   onPurchasePage(p: number) { this.purchasePage = p; this.loadPurchases(); }
 
-  selectPurchase(p: any) {
+  selectPurchase(p: any, then?: (detail: any) => void) {
     if (this.selected?.id === p.id) { this.clearSelection(); return; }
     this.api.get(`/purchases/${p.id}`).subscribe({
       next: (detail: any) => {
@@ -118,6 +134,7 @@ export class PurchaseReturnComponent implements OnInit {
         this.reason = '';
         this.refundAmount = 0;
         this.refundMethod = 'CASH';
+        then?.(detail);
       },
       error: () => this.toast.error(this.translate.instant('purchase_return.load_detail_failed'))
     });

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PaginatorComponent } from '../../shared/paginator/paginator.component';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-customer-payment',
@@ -23,6 +24,8 @@ export class CustomerPaymentComponent implements OnInit {
   invoicePageSize = 15;
   searchInvoice = '';
   searchTimer: any;
+  /** Set when opened from the due list (?customer_id=): only that customer's invoices. */
+  customerFilter: { id: number; name: string } | null = null;
 
   /* selected invoice & payment form */
   selectedSale: any = null;
@@ -58,9 +61,14 @@ export class CustomerPaymentComponent implements OnInit {
   histTotal = 0;
   histPageSize = 10;
 
-  constructor(private api: ApiService, private translate: TranslateService) {}
+  constructor(private api: ApiService, private translate: TranslateService,
+              private route: ActivatedRoute, private router: Router) {}
 
   ngOnInit(): void {
+    const cid = +(this.route.snapshot.queryParamMap.get('customer_id') || 0);
+    if (cid) {
+      this.customerFilter = { id: cid, name: this.route.snapshot.queryParamMap.get('name') || '' };
+    }
     this.loadSummary();
     this.loadInvoices();
     this.loadHistory();
@@ -90,6 +98,7 @@ export class CustomerPaymentComponent implements OnInit {
     this.loadingInvoices = true;
     const params: Record<string, any> = { has_due: true, page: this.invoicePage, page_size: this.invoicePageSize };
     if (this.searchInvoice.trim()) params['invoice_no'] = this.searchInvoice.trim();
+    if (this.customerFilter) params['customer_id'] = this.customerFilter.id;
     const qs = new URLSearchParams(params).toString();
     this.api.get(`/sales/?${qs}`).subscribe({
       next: (res: any) => {
@@ -100,6 +109,13 @@ export class CustomerPaymentComponent implements OnInit {
       },
       error: () => { this.loadingInvoices = false; }
     });
+  }
+
+  clearCustomerFilter(): void {
+    this.customerFilter = null;
+    this.router.navigate([], { queryParams: {} });
+    this.invoicePage = 1;
+    this.loadInvoices();
   }
 
   onSearch(): void {

@@ -1,3 +1,5 @@
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, AfterViewInit, DestroyRef, inject, HostListener, ViewChild, ViewChildren, QueryList, ElementRef } from '@angular/core';
 import { ApiService } from '../../core/services/api.service';
 import { ToastService } from '../../shared/services/toast.service';
@@ -6,7 +8,7 @@ import { FormsModule } from '@angular/forms';
 import { Subject, EMPTY } from 'rxjs';
 import { debounceTime, switchMap } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-purchase',
@@ -49,7 +51,7 @@ export class PurchaseComponent implements OnInit, AfterViewInit, OnDestroy {
   private toastTimer: any;
   private scanInProgress = false;
 
-  constructor(private api: ApiService, private toast: ToastService) {}
+  constructor(private api: ApiService, private toast: ToastService, private translate: TranslateService) {}
 
   ngOnInit() {
     this.searchSubject.pipe(
@@ -67,6 +69,29 @@ export class PurchaseComponent implements OnInit, AfterViewInit, OnDestroy {
     });
     this.loadSupplier();
     this.loadUnits();
+    this.applyReorderDraft();
+  }
+
+  /** Opened from the reorder list: pre-fill supplier + lines (base unit,
+   *  last purchase price). Nothing is saved until the user saves. */
+  private applyReorderDraft() {
+    const draft = (history.state || {}).reorder;
+    if (!draft?.items?.length) return;
+    if (draft.supplier_id) this.supplier_id = draft.supplier_id;
+    forkJoin(draft.items.map((d: any) => this.api.get(`/products/${d.product_id}`).pipe(catchError(() => of(null)))))
+      .subscribe((products: any) => {
+        draft.items.forEach((d: any, k: number) => {
+          const p = products[k];
+          if (!p || this.items.some(i => i.product_id === p.id)) return;
+          const line: any = { product_id: p.id, product_name: p.name, quantity: d.quantity, rate: d.rate,
+                              total: d.quantity * d.rate };
+          this.applyLineUnits(line, p);
+          if (p.base_unit_id) { line.unit_id = p.base_unit_id; this.onLineUnitChange(line); }
+          this.items.push(line);
+        });
+        this.toast.success(this.translate.instant('purchase.reorder_prefilled', { n: this.items.length }));
+        history.replaceState({ ...history.state, reorder: null }, '');
+      });
   }
 
   loadUnits() {
@@ -305,7 +330,8 @@ export class PurchaseComponent implements OnInit, AfterViewInit, OnDestroy {
         product_id: +i.product_id,
         quantity: +i.quantity,
         rate: +i.rate,
-        unit_id: i.unit_id || null
+        unit_id: i.unit_id || null,
+        expiry_date: i.expiry_date || null
       })),
       total_amount: this.getTotal()
     };

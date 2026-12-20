@@ -55,7 +55,9 @@
     "operators": "operators",
     "transactions": "transactions",
     "txn": "txn",
-    "error": "Something went wrong"
+    "error": "Something went wrong",
+    "deactivated": "Deactivated.",
+    "undo": "Undo"
   },
   "nav": {
     "overview": "Overview",
@@ -118,7 +120,9 @@
     "catalog": "Catalog",
     "business_settings": "Business Settings",
     "collapse_sidebar": "Collapse sidebar",
-    "expand_sidebar": "Expand sidebar"
+    "expand_sidebar": "Expand sidebar",
+    "reorder": "What to order",
+    "expiry": "Expiry"
   },
   "login": {
     "title": "Manage your business with confidence.",
@@ -270,7 +274,18 @@
       "sms_credits_finished": "SMS credits are finished — due reminders are no longer being sent.",
       "sms_credits_low": "Only {{count}} SMS credit(s) left — top up before due reminders stop.",
       "drawer_variance": "{{count}} shift(s) closed today with a drawer difference totalling ৳{{amount}} — check while it can still be traced."
-    }
+    },
+    "tips_title": "A few things that save time",
+    "tips_got_it": "Got it",
+    "tip_search": "Press Ctrl+K anywhere (or the 🔍 Search button) to find a product's price and stock, a customer or an invoice.",
+    "tip_hold": "On the billing screen, F6 holds a bill so you can serve the next customer; your bill is also saved automatically.",
+    "tip_keys": "On the billing screen press ? to see all keyboard shortcuts.",
+    "tip_reorder": "\"What to order\" (under Inventory) lists low stock by supplier and turns it into a purchase in one click.",
+    "tip_due": "The due list has a \"Call today\" filter with call and WhatsApp buttons for each customer.",
+    "todo": "To do",
+    "todo_reorder": "{{n}} product(s) running low",
+    "todo_expiry": "{{n}} batch(es) expired / expiring this week",
+    "todo_due": "৳{{amount}} overdue to collect"
   },
   "categories": {
     "title": "Categories",
@@ -458,7 +473,10 @@
     "payment_method": "Payment Method",
     "paid_amount": "Paid Amount",
     "pay_full": "Full",
-    "due_amount": "Due"
+    "due_amount": "Due",
+    "col_expiry": "Expiry",
+    "expiry_hint": "Expiry date of this batch (optional) — shows up on the Expiry page",
+    "reorder_prefilled": "{{n}} product(s) added from the reorder list — check and save."
   },
   "sales": {
     "title": "New Sale",
@@ -512,7 +530,26 @@
     "wholesale_badge": "Wholesale",
     "repriced": "Prices updated for {{name}}",
     "customer_search_ph": "Name, phone or market",
-    "below_cost_note": "Below cost (৳{{cost}})"
+    "below_cost_note": "Below cost (৳{{cost}})",
+    "hold": "Hold",
+    "held_bills": "Held bills",
+    "no_customer": "No customer",
+    "items_short": "items",
+    "hold_empty": "Add a product before holding the bill.",
+    "held_ok": "Bill held ({{name}}). Start the next one.",
+    "held_delete_confirm": "Delete the held bill for {{name}}?",
+    "discard": "Discard bill",
+    "discard_confirm": "Clear this bill? The products on it will be removed.",
+    "draft_restored": "Your unsaved bill ({{n}} item(s)) was restored.",
+    "repeat_last": "Repeat last bill ({{date}} · ৳{{total}})",
+    "repeat_done": "{{added}} product(s) added at today's price. {{skipped}} skipped (out of stock).",
+    "credit_over": "This bill passes the customer's credit limit (৳{{limit}}). They can take ৳{{room}} more on credit — collect more now or raise the limit, or the sale will be refused.",
+    "shortcuts": "Keyboard shortcuts",
+    "sc_search": "Search product",
+    "sc_move": "Move in lists",
+    "autosave_note": "The bill on screen is saved on this computer as you work, so a refresh won't lose it.",
+    "dp_count": "{{n}} match(es) — pick as many as you need",
+    "dp_close": "Close list"
   },
   "sales_list": {
     "title": "Sales History",
@@ -678,7 +715,8 @@
     "company_sub": "",
     "company_email": "Email",
     "company_phone": "Phone",
-    "loading": "Loading invoice…"
+    "loading": "Loading invoice…",
+    "whatsapp_hint": "Open WhatsApp with this invoice typed in"
   },
   "purchase_history": {
     "title": "Purchase History",
@@ -1131,7 +1169,18 @@
     "at_risk": "at risk",
     "customer_list": "Dues by Customer",
     "supplier_list": "Dues by Supplier",
-    "empty": "No outstanding dues!"
+    "empty": "No outstanding dues!",
+    "all_due": "All with due",
+    "call_today": "Call today",
+    "call_hint": "Money over 60 days old, or no payment for 30+ days.",
+    "last_paid": "Last paid",
+    "never_paid": "Never",
+    "paid_today": "Today",
+    "days_ago": "{{n}} days ago",
+    "call": "Call",
+    "whatsapp": "WhatsApp reminder",
+    "collect": "Collect",
+    "wa_reminder": "Dear {{name}}, your outstanding balance with {{shop}} is ৳{{due}}. Please pay at your earliest convenience. Thank you."
   },
   "subscription": {
     "popup_title": "Subscription Reminder",
@@ -1292,7 +1341,8 @@
     "sw_oldest_hint": "Oldest invoice is used first.",
     "sw_refund_info": "Did the supplier hand back money now? Only the part above the invoices' due can be refunded — leave 0 if not.",
     "sw_reason_ph": "Reason (e.g. expired)",
-    "sw_saved": "Return recorded on {{count}} invoice(s) — ৳{{total}}"
+    "sw_saved": "Return recorded on {{count}} invoice(s) — ৳{{total}}",
+    "reason_expired": "Expired / near expiry"
   },
   "stock_count": {
     "title": "Stock Count",
@@ -1608,5 +1658,58 @@
     "loading": "Loading…",
     "not_found": "Return not found.",
     "invoice": "Invoice"
+  },
+  "search": {
+    "title": "Search everything",
+    "button": "Search",
+    "placeholder": "Product, customer, supplier, invoice no…",
+    "hint": "Type at least 2 letters. Products show price and stock right here.",
+    "none": "Nothing found.",
+    "move": "move",
+    "open": "open",
+    "kind_product": "Product",
+    "kind_customer": "Customer",
+    "kind_supplier": "Supplier",
+    "kind_sale": "Sale",
+    "kind_purchase": "Purchase"
+  },
+  "reorder": {
+    "title": "What to order",
+    "subtitle": "Low-stock products, grouped by the supplier you last bought them from",
+    "days_label": "Sales over the last (days)",
+    "empty": "Nothing is running low.",
+    "no_supplier": "Never purchased",
+    "products": "products",
+    "all": "All",
+    "none": "None",
+    "make_purchase": "Make purchase",
+    "col_product": "Product",
+    "col_stock": "In stock",
+    "col_min": "Minimum",
+    "col_sold": "Sold ({{days}} d)",
+    "col_price": "Last price",
+    "col_order": "Order qty",
+    "last_bought": "Last bought"
+  },
+  "expiry": {
+    "title": "Expiry",
+    "subtitle": "Expired or soon-to-expire goods still on the shelf",
+    "within": "Expiring within",
+    "days": "days",
+    "expired": "Expired",
+    "expiring": "Expiring soon",
+    "value": "Value at cost",
+    "empty": "Nothing expired or expiring in this period.",
+    "col_product": "Product / invoice",
+    "col_expiry": "Expiry",
+    "col_qty": "On shelf (est.)",
+    "col_value": "Value",
+    "col_supplier": "Supplier",
+    "expired_ago": "expired {{n}} day(s) ago",
+    "today": "expires today",
+    "in_days": "in {{n}} day(s)",
+    "return": "Return to supplier",
+    "write_off": "Write off",
+    "note": "Only purchases with an expiry date entered appear here. Shelf quantity is an estimate that assumes older stock is sold first."
   }
 }

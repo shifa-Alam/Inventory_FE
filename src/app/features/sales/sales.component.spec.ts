@@ -245,6 +245,34 @@ describe('SalesComponent', () => {
   });
 
   // ── Price tier: wholesale customers get the wholesale price ──
+  describe('multi-pick search list', () => {
+    const p = (id: number) => ({ id, name: 'P' + id, current_stock: 10, mrp: 0, sale_price: 50, wholesale_price: 0 });
+
+    it('keeps the other matches open after a pick', () => {
+      const a = p(1), b = p(2), c = p(3);
+      component.filteredProducts = [a, b, c];
+      component.selectProduct(b);
+      expect(component.items.length).toBe(1);
+      expect(component.filteredProducts.map(x => x.id)).toEqual([1, 3]);
+      expect(component.selectedIndex).toBe(1);
+    });
+
+    it('closes the list when the last match is picked', () => {
+      const a = p(1);
+      component.filteredProducts = [a];
+      component.selectProduct(a);
+      expect(component.filteredProducts.length).toBe(0);
+    });
+
+    it('Ctrl+Enter closes the list without adding', () => {
+      component.filteredProducts = [p(1), p(2)];
+      component.selectedIndex = 0;
+      component.onKeyDown(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true }));
+      expect(component.filteredProducts.length).toBe(0);
+      expect(component.items.length).toBe(0);
+    });
+  });
+
   describe('below cost', () => {
     const product = (over: any = {}) => ({
       id: 11, name: 'Mirzapore 200g', current_stock: 40, mrp: 0,

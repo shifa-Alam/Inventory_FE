@@ -600,3 +600,16 @@
 }
 
 .al-item b { color: var(--text); font-weight: 700; }
+
+/* First-run tips */
+.tips-card { padding: 14px 18px; margin-bottom: 14px; border-left: 4px solid var(--primary, #4f8ef7); }
+.tips-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.tips-card ul { margin: 8px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.7; }
+/* Today's to-do strip */
+.todo-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.todo-lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary, #64748b); margin-right: 4px; }
+.todo-item { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--border, #e2e8f0); background: var(--surface, #fff); color: var(--text, #0f172a); }
+.todo-item:hover { border-color: var(--primary, #4f8ef7); }
+.todo-item.warn { border-color: rgba(217, 119, 6, .4); color: #b45309; }
+.todo-item.danger { border-color: rgba(220, 38, 38, .4); color: #b91c1c; }

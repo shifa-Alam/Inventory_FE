@@ -201,7 +201,11 @@ export class ProductsComponent implements OnInit {
   async delete(id: number) {
     if (!await this.confirmSvc.open(this.translate.instant('products.confirm_deactivate'))) return;
     this.api.delete(`/products/${id}`).subscribe({
-      next: () => this.load(),
+      next: () => {
+        this.load();
+        this.toast.withAction(this.translate.instant('common.deactivated'), this.translate.instant('common.undo'), () =>
+          this.api.post(`/products/${id}/restore`, {}).subscribe({ next: () => this.load() }));
+      },
       error: () => this.toast.error(this.translate.instant('products.err_delete'))
     });
   }

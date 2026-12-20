@@ -79,6 +79,7 @@
             <th style="width:110px">{{ 'purchase.col_qty' | translate }}</th>
             <th style="width:130px">{{ 'purchase.col_total' | translate }}</th>
             <th style="width:110px">{{ 'purchase.col_rate' | translate }}</th>
+            <th style="width:150px" [title]="'purchase.expiry_hint' | translate">{{ 'purchase.col_expiry' | translate }}</th>
             <th style="width:50px"></th>
           </tr>
         </thead>
@@ -97,12 +98,13 @@
                 (ngModelChange)="onQtyChange(item)" /></td>
             <td><input type="number" [(ngModel)]="item.total" min="0" (ngModelChange)="onTotalChange(item)" /></td>
             <td class="muted">{{ item.rate | number:'1.0-2' }}</td>
+            <td><input type="date" class="line-expiry" [(ngModel)]="item.expiry_date" [title]="'purchase.expiry_hint' | translate" /></td>
             <td>
               <button class="btn btn-danger btn-sm" (click)="removeRow(i)">✕</button>
             </td>
           </tr>
           <tr *ngIf="items.length === 0">
-            <td colspan="6" class="empty-row">{{ 'purchase.empty' | translate }}</td>
+            <td colspan="7" class="empty-row">{{ 'purchase.empty' | translate }}</td>
           </tr>
         </tbody>
       </table>
@@ -139,6 +141,10 @@
         <div class="mic-field">
           <span class="mic-lbl">{{ 'purchase.col_rate' | translate }}</span>
           <span class="mic-rate">{{ item.rate | number:'1.0-2' }}</span>
+        </div>
+        <div class="mic-field">
+          <span class="mic-lbl">{{ 'purchase.col_expiry' | translate }}</span>
+          <input type="date" class="mic-input" [(ngModel)]="item.expiry_date" />
         </div>
       </div>
     </div>

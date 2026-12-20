@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PaginatorComponent } from '../../shared/paginator/paginator.component';
 import { ToastService } from '../../shared/services/toast.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
@@ -37,7 +37,8 @@ export class CustomersComponent implements OnInit {
   newCustomer = this.blankCustomer();
 
   constructor(private api: ApiService, private toast: ToastService,
-              private confirmSvc: ConfirmService, public auth: AuthService) {}
+              private confirmSvc: ConfirmService, public auth: AuthService,
+              private translate: TranslateService) {}
 
   ngOnInit() { this.load(); }
 
@@ -112,7 +113,11 @@ export class CustomersComponent implements OnInit {
   async delete(id: number) {
     if (!await this.confirmSvc.open('Deactivate this customer? Their purchase history is kept.')) return;
     this.api.delete(`/customers/${id}`).subscribe({
-      next: () => this.load(),
+      next: () => {
+        this.load();
+        this.toast.withAction(this.translate.instant('common.deactivated'), this.translate.instant('common.undo'), () =>
+          this.api.post(`/customers/${id}/restore`, {}).subscribe({ next: () => this.load() }));
+      },
       error: () => this.toast.error('Failed to delete customer.')
     });
   }

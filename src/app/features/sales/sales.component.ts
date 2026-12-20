@@ -4,7 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { ToastService } from '../../shared/services/toast.service';
-import { Subject, EMPTY } from 'rxjs';
+import { Subject, EMPTY, forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { ConfirmService } from '../../shared/services/confirm.service';
+import { BillDraftService, BillState, HeldBill } from '../../shared/services/bill-draft.service';
 import { debounceTime, switchMap } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -79,17 +82,39 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   // Mobile checkout bottom sheet (UI state only)
   sheetOpen = false;
 
+  // Held bills + autosave (see BillDraftService)
+  heldBills: HeldBill[] = [];
+  heldOpen = false;
+  private autosaveTimer: any;
+  private lastSaved = '';
+
+  // Customer's previous bill, offered for a one-click repeat
+  lastSale: any = null;
+  repeating = false;
+
+  // Keyboard-shortcut help overlay (press ?)
+  helpOpen = false;
+
   constructor(
     private api: ApiService,
     private toast: ToastService,
     private router: Router,
     private translate: TranslateService,
-    private tenantSettings: TenantSettingsService
+    private tenantSettings: TenantSettingsService,
+    private drafts: BillDraftService,
+    private confirmSvc: ConfirmService
   ) { }
 
   ngOnInit() {
     this.loadDdCustomers('');
     this.loadUnits();
+    this.heldBills = this.drafts.listHeld();
+    const saved = this.drafts.loadCurrent();
+    if (saved) {
+      this.applyState(saved);
+      this.toast.info(this.translate.instant('sales.draft_restored', { n: saved.items.length }));
+    }
+    this.autosaveTimer = setInterval(() => this.autosave(), 1500);
     this.searchSubject.pipe(
       debounceTime(300),
       switchMap(v => v ? this.api.get(`/products/search?q=${v}`) : EMPTY),
@@ -97,7 +122,8 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
     ).subscribe({
       next: (res: any) => {
         if (this.scanInProgress) return;
-        this.filteredProducts = res;
+        // Products already on the bill are left out of the list.
+        this.filteredProducts = (res || []).filter((p: any) => !this.items.some(i => i.product_id === p.id));
         this.selectedIndex = this.filteredProducts.length === 1 ? 0 : -1;
         this.searching = false;
       },
@@ -209,6 +235,8 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    clearInterval(this.autosaveTimer);
+    this.autosave();
     clearTimeout(this.toastTimer);
   }
 
@@ -217,6 +245,12 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   //   F8 → mark fully paid · F9 → complete sale
   @HostListener('document:keydown', ['$event'])
   onGlobalKey(event: KeyboardEvent) {
+    if (event.key === 'F6') { event.preventDefault(); this.holdBill(); return; }
+    if (event.key === 'Escape' && this.helpOpen) { this.helpOpen = false; return; }
+    const helpTag = (event.target as HTMLElement)?.tagName;
+    if (event.key === '?' && helpTag !== 'INPUT' && helpTag !== 'TEXTAREA' && helpTag !== 'SELECT') {
+      event.preventDefault(); this.helpOpen = !this.helpOpen; return;
+    }
     // A modified key is never ours. It belongs to the browser (Ctrl+P), the OS
     // (Alt+F4 — which would otherwise ALSO fire our F4 handler on its way out),
     // or to a local handler such as Alt+↑/↓ row movement in the qty column.
@@ -477,6 +511,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   pickCustomer(c: any | null) {
     this.selectedCustomer = c;
     this.customer_id = c ? c.id : 0;
+    this.loadLastSale(c);
     if (this.repriceLines() > 0 && c) {
       this.toast.info(this.translate.instant('sales.repriced', { name: c.name }));
     }
@@ -553,6 +588,10 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
           ? this.selectedIndex - 1 : this.filteredProducts.length - 1;
         this.revealSelected();
       }
+    } else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      // Ctrl+Enter: done picking — close the list and go to the quantities.
+      event.preventDefault();
+      this.closeProductList(true);
     } else if (event.key === 'Enter') {
       event.preventDefault();
       if (this.filteredProducts.length && this.selectedIndex >= 0) {
@@ -655,21 +694,35 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
       this.toast.error(this.translate.instant('sales.out_of_stock_dot', { name: product.name }));
       return;
     }
-    if (this.items.find(i => i.product_id === product.id)) {
-      this.toast.warning(this.translate.instant('sales.product_already_added'));
-      this.filteredProducts = [];
-      this.productSearch = '';
-      this.selectedIndex = -1;
-      return;
+    const idx = this.filteredProducts.indexOf(product);
+    if (!this.items.find(i => i.product_id === product.id)) {
+      const line: any = this.newLine(product);
+      this.applyLineUnits(line, product);
+      this.items.unshift(line);
+      this.showToast(this.translate.instant('sales.added_named', { name: product.name }), 'success');
     }
-    const line: any = this.newLine(product);
-    this.applyLineUnits(line, product);
-    this.items.unshift(line);
+    // Keep the other matches open so several can be picked from one search;
+    // the one just added drops out of the list.
+    this.filteredProducts = this.filteredProducts.filter(p => p.id !== product.id);
+    if (this.filteredProducts.length) {
+      this.selectedIndex = Math.min(Math.max(idx, 0), this.filteredProducts.length - 1);
+      this.searchInputRef?.nativeElement.focus();
+    } else {
+      this.closeProductList(true);
+    }
+  }
+
+  /** Close the search results (✕ button or Ctrl+Enter). */
+  closeProductList(focusQty = false) {
     this.filteredProducts = [];
     this.productSearch = '';
     this.selectedIndex = -1;
-    this.focusFirstQty(50);
+    this.searching = false;
+    this.searchSubject.next('');
+    if (focusQty && this.items.length) this.focusFirstQty(50);
+    else this.searchInputRef?.nativeElement.focus();
   }
+
 
   removeRow(i: number) { this.items.splice(i, 1); }
 
@@ -777,16 +830,9 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
       next: (res: any) => {
         this.saving = false;
         this.toast.stopSaving();
-        this.sheetOpen = false;
-        this.paid_amount = 0;
-        this.payment_method = 'CASH';
-        this.cashReceived = null;
-        this.discount = 0;
-        this.delivery_date = localDateStr();
-        this.items = [];
-        this.selectedCustomer = null;
-        this.customer_id = 0;
-        this.clearPhone();
+        this.resetBill();
+        this.drafts.clearCurrent();
+        this.lastSaved = '';
         // "Auto-print after sale" — the toggle was previously ignored and every
         // sale navigated with ?print=1 unconditionally, so it fired regardless
         // of the setting.
@@ -801,6 +847,164 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
         this.toast.error(err?.error?.detail || this.translate.instant('sales.submit_failed'));
       }
     });
+  }
+
+  // ── Autosave / hold ───────────────────────────────────────
+  private captureState(): BillState {
+    return {
+      selectedCustomer: this.selectedCustomer,
+      items: this.items,
+      discount: +this.discount || 0,
+      paid_amount: +this.paid_amount || 0,
+      payment_method: this.payment_method,
+      delivery_date: this.delivery_date,
+    };
+  }
+
+  private applyState(s: BillState) {
+    this.selectedCustomer = s.selectedCustomer || null;
+    this.customer_id = s.selectedCustomer?.id || 0;
+    this.items = s.items || [];
+    this.discount = s.discount || 0;
+    this.paid_amount = s.paid_amount || 0;
+    this.payment_method = s.payment_method || 'CASH';
+    this.delivery_date = s.delivery_date || localDateStr();
+    this.cashReceived = null;
+    this.loadLastSale(this.selectedCustomer);
+  }
+
+  /** Clear the screen for the next bill (does not touch held bills). */
+  resetBill() {
+    this.sheetOpen = false;
+    this.paid_amount = 0;
+    this.payment_method = 'CASH';
+    this.cashReceived = null;
+    this.discount = 0;
+    this.delivery_date = localDateStr();
+    this.items = [];
+    this.selectedCustomer = null;
+    this.customer_id = 0;
+    this.lastSale = null;
+    this.clearPhone();
+  }
+
+  private autosave() {
+    if (this.saving) return;
+    const snap = JSON.stringify(this.captureState());
+    if (snap === this.lastSaved) return;
+    this.lastSaved = snap;
+    this.drafts.saveCurrent(this.captureState());
+  }
+
+  /** Park this bill and start a fresh one (F6). */
+  holdBill() {
+    if (!this.items.length) {
+      this.toast.warning(this.translate.instant('sales.hold_empty'));
+      return;
+    }
+    const held = this.drafts.hold(this.captureState(), this.payable);
+    this.resetBill();
+    this.drafts.clearCurrent();
+    this.lastSaved = '';
+    this.heldBills = this.drafts.listHeld();
+    this.toast.success(this.translate.instant('sales.held_ok', { name: held.label || this.translate.instant('sales.no_customer') }));
+    this.focusSearch();
+  }
+
+  /** Bring a held bill back; the bill on screen (if any) is held in its place. */
+  resumeHeld(h: HeldBill) {
+    const bill = this.drafts.take(h.id);
+    if (!bill) return;
+    if (this.items.length) this.drafts.hold(this.captureState(), this.payable);
+    this.applyState(bill.state);
+    this.heldBills = this.drafts.listHeld();
+    this.heldOpen = false;
+    this.autosave();
+  }
+
+  async deleteHeld(h: HeldBill, event?: Event) {
+    event?.stopPropagation();
+    if (!await this.confirmSvc.open(this.translate.instant('sales.held_delete_confirm', { name: h.label || this.translate.instant('sales.no_customer') }))) return;
+    this.drafts.remove(h.id);
+    this.heldBills = this.drafts.listHeld();
+  }
+
+  /** Discard the bill on screen after a confirm. */
+  async discardBill() {
+    if (!this.items.length && !this.selectedCustomer) return;
+    if (!await this.confirmSvc.open(this.translate.instant('sales.discard_confirm'))) return;
+    this.resetBill();
+    this.drafts.clearCurrent();
+    this.lastSaved = '';
+  }
+
+  // ── Repeat the customer's previous bill ───────────────────
+  private loadLastSale(c: any) {
+    this.lastSale = null;
+    if (!c?.id || c.name === SalesComponent.WALK_IN_NAME) return;
+    this.api.get('/sales/', { customer_id: c.id, page: 1, page_size: 1 }).subscribe({
+      next: (res: any) => {
+        const row = (res.data ?? res ?? [])[0];
+        // Ignore a late answer for a customer no longer selected.
+        if (row && this.selectedCustomer?.id === c.id && row.status !== 'CANCELLED') this.lastSale = row;
+      },
+      error: () => {}
+    });
+  }
+
+  /** Add the previous bill's products at TODAY's price for this customer. */
+  repeatLastSale() {
+    if (!this.lastSale || this.repeating) return;
+    this.repeating = true;
+    this.api.get(`/sales/${this.lastSale.id}`).subscribe({
+      next: (sale: any) => {
+        const lines = (sale.items || []).filter((i: any) => !this.items.some(x => x.product_id === i.product_id));
+        if (!lines.length) { this.repeating = false; return; }
+        forkJoin(lines.map((i: any) => this.api.get(`/products/${i.product_id}`).pipe(catchError(() => of(null)))))
+          .subscribe((products: any) => {
+            let added = 0, skipped = 0;
+            lines.forEach((old: any, k: number) => {
+              const p = products[k];
+              if (!p || p.is_active === false || (+p.current_stock || 0) <= 0) { skipped++; return; }
+              const line: any = this.newLine(p);
+              this.applyLineUnits(line, p);
+              if (old.unit_id && (line.unitOptions || []).some((o: any) => o.id === old.unit_id)) {
+                line.unit_id = old.unit_id;
+                line.factor = this.lineFactor(line);
+                line.unit_label = this.unitsMap[old.unit_id] || '';
+              }
+              const qty = Math.max(1, Math.round((+old.quantity || 0) / (+line.factor || 1)));
+              line.quantity = Math.min(qty, this.maxUnitQty(line));
+              if (line.quantity < 1) { skipped++; return; }
+              this.items.push(line);
+              added++;
+            });
+            this.repeating = false;
+            this.toast.success(this.translate.instant('sales.repeat_done', { added, skipped }));
+          });
+      },
+      error: () => { this.repeating = false; }
+    });
+  }
+
+  // ── Credit limit ──────────────────────────────────────────
+  /** Due this bill would leave on the customer's account. */
+  get billDue(): number {
+    return Math.max(0, this.payable - (+this.paid_amount || 0));
+  }
+
+  /** True when this bill would push the customer past their credit limit
+   *  (the server refuses such a sale — collect more or raise the limit). */
+  get overCreditLimit(): boolean {
+    const c = this.selectedCustomer;
+    const limit = +(c?.credit_limit || 0);
+    if (!c || limit <= 0 || this.billDue <= 0) return false;
+    return (+(c.current_due || 0)) + this.billDue > limit + 0.005;
+  }
+
+  get creditRoom(): number {
+    const c = this.selectedCustomer;
+    return Math.max(0, +(c?.credit_limit || 0) - +(c?.current_due || 0));
   }
 
   private goToInvoice(id: number, autoPrint: boolean): void {

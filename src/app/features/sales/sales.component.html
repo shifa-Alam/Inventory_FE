@@ -124,6 +124,31 @@
     <!-- LEFT: search + items -->
     <div class="left-col">
 
+      <!-- BILL TOOLBAR — hold / held bills / repeat last / discard -->
+      <div class="bill-bar">
+        <button type="button" class="bb-btn" (click)="holdBill()" [disabled]="!items.length" title="F6">
+          ⏸ {{ 'sales.hold' | translate }} <kbd class="hide-mobile">F6</kbd>
+        </button>
+        <div class="bb-held-wrap" *ngIf="heldBills.length">
+          <button type="button" class="bb-btn bb-held" (click)="heldOpen = !heldOpen">
+            🗂 {{ 'sales.held_bills' | translate }} <span class="bb-count">{{ heldBills.length }}</span>
+          </button>
+          <div class="bb-held-panel" *ngIf="heldOpen">
+            <button type="button" class="bb-held-row" *ngFor="let h of heldBills" (click)="resumeHeld(h)">
+              <span class="bb-held-name">{{ h.label || ('sales.no_customer' | translate) }}</span>
+              <span class="bb-held-meta">{{ h.itemCount }} {{ 'sales.items_short' | translate }} · ৳{{ h.total | number }} · {{ h.savedAt | date:'h:mm a' }}</span>
+              <span class="bb-held-del" role="button" (click)="deleteHeld(h, $event)" [title]="'common.delete' | translate">✕</span>
+            </button>
+          </div>
+        </div>
+        <button type="button" class="bb-btn bb-repeat" *ngIf="lastSale" (click)="repeatLastSale()" [disabled]="repeating">
+          ↻ {{ 'sales.repeat_last' | translate: { date: (lastSale.created_at | date:'dd MMM'), total: (lastSale.total_amount | number) } }}
+        </button>
+        <span class="bb-spacer"></span>
+        <button type="button" class="bb-btn bb-ghost" *ngIf="items.length" (click)="discardBill()">🗑 {{ 'sales.discard' | translate }}</button>
+        <button type="button" class="bb-btn bb-ghost hide-mobile" (click)="helpOpen = true" [title]="'sales.shortcuts' | translate">⌨ ?</button>
+      </div>
+
       <!-- SEARCH — identical structure to New Purchase -->
       <div class="card card-body search-wrap">
         <div class="search-input-row">
@@ -139,6 +164,12 @@
         </div>
         <div class="search-progress" *ngIf="searching"></div>
         <div class="dropdown" *ngIf="filteredProducts.length > 0 || searching">
+          <div class="dp-head" *ngIf="filteredProducts.length > 0">
+            <span>{{ 'sales.dp_count' | translate: { n: filteredProducts.length } }}</span>
+            <button type="button" class="dp-close" (mousedown)="$event.preventDefault()" (click)="closeProductList(true)">
+              ✕ {{ 'sales.dp_close' | translate }} <kbd class="hide-mobile">Ctrl+Enter</kbd>
+            </button>
+          </div>
           <div class="dp-loading" *ngIf="searching && filteredProducts.length === 0">
             <span class="dp-loading-dot"></span><span class="dp-loading-dot"></span><span class="dp-loading-dot"></span>
           </div>
@@ -345,6 +376,10 @@
         </div>
       </div>
 
+      <div class="credit-warn" *ngIf="overCreditLimit">
+        ⚠ {{ 'sales.credit_over' | translate: { limit: (selectedCustomer.credit_limit | number), room: (creditRoom | number) } }}
+      </div>
+
       <!-- ACTION BAR — same pattern as New Purchase -->
       <div class="action-bar">
         <div class="total-info">
@@ -364,6 +399,8 @@
         <span class="sc-hint"><kbd>F8</kbd> {{ 'sales.sc_full_paid' | translate }}</span>
         <span class="sc-hint"><kbd>F9</kbd> {{ 'sales.sc_complete_sale' | translate }}</span>
         <span class="sc-hint"><kbd>↵</kbd> {{ 'sales.sc_add_product' | translate }}</span>
+        <span class="sc-hint"><kbd>F6</kbd> {{ 'sales.hold' | translate }}</span>
+        <span class="sc-hint"><kbd>?</kbd> {{ 'sales.shortcuts' | translate }}</span>
       </div>
 
     </div>
@@ -431,6 +468,10 @@
       <span class="sl-due">৳{{ payable - paid_amount | number }}</span>
     </div>
 
+    <div class="credit-warn" *ngIf="overCreditLimit">
+      ⚠ {{ 'sales.credit_over' | translate: { limit: (selectedCustomer.credit_limit | number), room: (creditRoom | number) } }}
+    </div>
+
     <button class="charge-btn" (click)="submit()" [disabled]="items.length === 0 || !customer_id || saving">
       {{ saving ? ('common.saving' | translate) : (('sales.complete' | translate) + ' · ৳' + (payable | number)) }}
     </button>
@@ -447,4 +488,25 @@
     </span>
   </button>
 
+</div>
+<!-- Keyboard shortcuts (press ?) -->
+<div class="help-overlay" *ngIf="helpOpen" (click)="helpOpen = false">
+  <div class="help-card" (click)="$event.stopPropagation()">
+    <div class="help-head">
+      <b>⌨ {{ 'sales.shortcuts' | translate }}</b>
+      <button type="button" class="bb-btn bb-ghost" (click)="helpOpen = false">✕</button>
+    </div>
+    <table class="help-table">
+      <tr><td><kbd>F2</kbd></td><td>{{ 'sales.sc_search' | translate }}</td></tr>
+      <tr><td><kbd>F4</kbd></td><td>{{ 'sales.customer_label' | translate }}</td></tr>
+      <tr><td><kbd>↵</kbd></td><td>{{ 'sales.sc_add_product' | translate }}</td></tr>
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>{{ 'sales.sc_move' | translate }}</td></tr>
+      <tr><td><kbd>F6</kbd></td><td>{{ 'sales.hold' | translate }}</td></tr>
+      <tr><td><kbd>F8</kbd></td><td>{{ 'sales.sc_full_paid' | translate }}</td></tr>
+      <tr><td><kbd>F9</kbd></td><td>{{ 'sales.sc_complete_sale' | translate }}</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>{{ 'search.title' | translate }}</td></tr>
+      <tr><td><kbd>?</kbd></td><td>{{ 'sales.shortcuts' | translate }}</td></tr>
+    </table>
+    <p class="help-note">{{ 'sales.autosave_note' | translate }}</p>
+  </div>
 </div>

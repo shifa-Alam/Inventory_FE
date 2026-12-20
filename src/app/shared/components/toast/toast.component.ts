@@ -15,6 +15,9 @@ import { ToastService } from '../../services/toast.service';
         <div class="toast toast-{{ t.type }}" (click)="toast.remove(t.id)">
           <span class="toast-icon-badge"><span class="toast-icon">{{ icons[t.type] }}</span></span>
           <span class="toast-msg">{{ t.message }}</span>
+          @if (t.action) {
+            <button type="button" class="toast-action" (click)="$event.stopPropagation(); t.action.run(); toast.remove(t.id)">{{ t.action.label }}</button>
+          }
         </div>
       }
     </div>
@@ -37,6 +40,11 @@ import { ToastService } from '../../services/toast.service';
         top: auto; bottom: 62px; height: 3px;
       }
     }
+    .toast-action {
+      margin-left: auto; flex-shrink: 0; border: 1px solid rgba(255,255,255,.55); background: rgba(255,255,255,.16);
+      color: #fff; font-weight: 700; font-size: 13px; padding: 4px 12px; border-radius: 8px; cursor: pointer;
+    }
+    .toast-action:hover { background: rgba(255,255,255,.3); }
     .toast-container {
       position: fixed; bottom: 24px; right: 24px;
       display: flex; flex-direction: column; gap: 10px; z-index: 9998;
