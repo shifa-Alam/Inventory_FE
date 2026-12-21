@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&display=swap');
 @import url('https://fonts.maateen.me/solaiman-lipi/font.css');
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
 
 /* App-wide typography: English/Latin renders in Inter, Bangla glyphs fall
    through to SolaimanLipi — on every screen and in both UI languages (the
@@ -19,7 +20,7 @@
 .mat-title-large, .mat-title-medium, .mat-title-small,
 .mat-body-large, .mat-body-medium, .mat-body-small,
 .mat-label-large, .mat-label-medium, .mat-label-small {
-  font-family: 'Inter', 'SolaimanLipi', 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Inter', 'SolaimanLipi', 'Hind Siliguri', 'Segoe UI', system-ui, sans-serif;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -28,13 +29,13 @@
 :root {
   /* Brand — the product accent IS the logo blue (Clean Ledger direction), so
      the UI and the Snova mark read as one identity instead of indigo-vs-blue. */
-  --primary:            #0252b3;
-  --primary-dark:       #014394;
-  --primary-hover:      #01387c;
-  --primary-light:      #eef4ff;
-  --primary-mid:        #d1e0ff;
-  --primary-subtle:     rgba(2,82,179,0.07);
-  --primary-ring:       rgba(2,82,179,0.18);
+  --primary:            #17634c;
+  --primary-dark:       #11503d;
+  --primary-hover:      #0d4232;
+  --primary-light:      #e6f2ec;
+  --primary-mid:        #c6e3d4;
+  --primary-subtle:     rgba(23,99,76,0.07);
+  --primary-ring:       rgba(23,99,76,0.2);
 
   /* Vendor wordmark — "SNOVA" blue + "TECH" green, sampled from the logo art
      (public/snovaPOS_2.png). Distinct from --primary, which is the product UI
@@ -74,46 +75,46 @@
   --info-text:          #175cd3;
 
   /* Backgrounds — a cool grey ground under plain white cards */
-  --bg:                 #f6f7f9;
-  --bg-alt:             #f2f4f7;
+  --bg:                 #f3f5f1;
+  --bg-alt:             #eef1ec;
   --bg-raised:          #ffffff;
   --surface:            #ffffff;
-  --surface-hover:      #f9fafb;
-  --surface-active:     #f2f4f7;
+  --surface-hover:      #f8faf7;
+  --surface-active:     #eef1ec;
 
   /* Borders */
-  --border:             #e4e7ec;
-  --border-light:       #f2f4f7;
-  --border-strong:      #d0d5dd;
+  --border:             #e3e8e2;
+  --border-light:       #eef1ec;
+  --border-strong:      #cfd8cf;
 
   /* Text hierarchy — --text-light is the faintest grey that still reads
      at 4.5:1 on white, so it is safe for small labels. */
-  --text:               #101828;
-  --text-muted:         #475467;
-  --text-light:         #667085;
-  --text-placeholder:   #98a2b3;
+  --text:               #13201b;
+  --text-muted:         #44524b;
+  --text-light:         #64716a;
+  --text-placeholder:   #98a39c;
 
   /* Sidebar — light, like the page, separated by a hairline rather than a
      dark slab. Every colour the sidebar paints comes from these tokens so
      the dark theme can flip them all at once. */
-  --sidebar-bg:            #ffffff;
-  --sidebar-border:        #eaecf0;
-  --sidebar-hover:         #f2f4f7;
-  --sidebar-active:        #eef4ff;
-  --sidebar-text:          #344054;
-  --sidebar-text-dim:      #667085;
-  --sidebar-active-text:   #0252b3;
-  --sidebar-title:         #101828;
-  --sidebar-hover-text:    #101828;
-  --sidebar-control-bg:    #ffffff;
-  --sidebar-control-border:#d0d5dd;
-  --sidebar-control-text:  #344054;
-  --sidebar-control-hover: #f2f4f7;
-  --sidebar-logout-bg:     #ffffff;
-  --sidebar-logout-border: #fecdca;
-  --sidebar-logout-text:   #b42318;
-  --sidebar-logout-hover:  #fef3f2;
-  --sidebar-logo-tile:     #f5f8fc;
+  --sidebar-bg:            #0d2620;
+  --sidebar-border:        rgba(255,255,255,0.06);
+  --sidebar-hover:         rgba(255,255,255,0.06);
+  --sidebar-active:        rgba(255,255,255,0.11);
+  --sidebar-text:          #c3d1cb;
+  --sidebar-text-dim:      #8ea39b;
+  --sidebar-active-text:   #ffffff;
+  --sidebar-title:         #ffffff;
+  --sidebar-hover-text:    #ffffff;
+  --sidebar-control-bg:    rgba(255,255,255,0.06);
+  --sidebar-control-border:rgba(255,255,255,0.14);
+  --sidebar-control-text:  #d5e0db;
+  --sidebar-control-hover: rgba(255,255,255,0.11);
+  --sidebar-logout-bg:     rgba(240,68,56,0.1);
+  --sidebar-logout-border: rgba(240,68,56,0.35);
+  --sidebar-logout-text:   #fda29b;
+  --sidebar-logout-hover:  rgba(240,68,56,0.2);
+  --sidebar-logo-tile:     #ffffff;
 
   /* Radius scale */
   --radius-xs:          4px;
@@ -125,8 +126,8 @@
 
   /* Elevation — kept faint: cards are separated by their border, shadows
      only lift things that genuinely float (menus, modals, toasts). */
-  --shadow-xs:   0 1px 2px rgba(16,24,40,0.05);
-  --shadow-sm:   0 1px 3px rgba(16,24,40,0.08), 0 1px 2px rgba(16,24,40,0.04);
+  --shadow-xs:   0 1px 2px rgba(16,40,32,0.04);
+  --shadow-sm:   0 1px 2px rgba(16,40,32,0.04), 0 8px 24px rgba(16,40,32,0.05);
   --shadow:      0 4px 8px -2px rgba(16,24,40,0.08), 0 2px 4px -2px rgba(16,24,40,0.04);
   --shadow-md:   0 12px 16px -4px rgba(16,24,40,0.08), 0 4px 6px -2px rgba(16,24,40,0.03);
   --shadow-lg:   0 20px 24px -4px rgba(16,24,40,0.08), 0 8px 8px -4px rgba(16,24,40,0.03);
@@ -142,13 +143,13 @@
 ═══════════════════════════════════════════════════════════════ */
 body.dark {
   /* Brand — the logo blue lifted until it reads on a dark surface */
-  --primary:            #528bff;
-  --primary-dark:       #2e73f0;
-  --primary-hover:      #2466dc;
-  --primary-light:      #14213a;
-  --primary-mid:        #1c3155;
-  --primary-subtle:     rgba(82,139,255,0.1);
-  --primary-ring:       rgba(82,139,255,0.28);
+  --primary:            #4cc39a;
+  --primary-dark:       #36a982;
+  --primary-hover:      #2c936f;
+  --primary-light:      #0f2a22;
+  --primary-mid:        #163d31;
+  --primary-subtle:     rgba(76,195,154,0.1);
+  --primary-ring:       rgba(76,195,154,0.28);
 
   /* Semantic */
   --success:            #47cd89;
@@ -191,13 +192,13 @@ body.dark {
   --text-placeholder:   #5d6472;
 
   /* Sidebar */
-  --sidebar-bg:            #0c111d;
+  --sidebar-bg:            #081a15;
   --sidebar-border:        rgba(255,255,255,0.07);
   --sidebar-hover:         rgba(255,255,255,0.05);
-  --sidebar-active:        rgba(82,139,255,0.16);
+  --sidebar-active:        rgba(76,195,154,0.16);
   --sidebar-text:          #b3b8c2;
   --sidebar-text-dim:      #8f96a3;
-  --sidebar-active-text:   #d1e0ff;
+  --sidebar-active-text:   #d4f2e6;
   --sidebar-title:         #f5f5f6;
   --sidebar-hover-text:    #f5f5f6;
   --sidebar-control-bg:    rgba(255,255,255,0.05);
@@ -245,7 +246,7 @@ body.dark {
 
 html, body {
   height: 100%;
-  font-family: 'Inter', 'SolaimanLipi', 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Inter', 'SolaimanLipi', 'Hind Siliguri', 'Segoe UI', system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   color: var(--text);
@@ -303,8 +304,8 @@ html, body {
 ═══════════════════════════════════════════════════════════════ */
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
   margin-bottom: 12px;
@@ -1435,7 +1436,7 @@ select:focus-visible,
 }
 
 /* ── Cards: gentle elevation, smoother edges ──────────────────── */
-.card { box-shadow: var(--shadow-xs); transition: box-shadow var(--transition); }
+.card { box-shadow: var(--shadow-sm); transition: box-shadow var(--transition); }
 .summary-chip { transition: transform var(--transition), box-shadow var(--transition); }
 
 

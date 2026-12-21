@@ -29,6 +29,8 @@ export class LayoutComponent {
    *  system_admin (platform role, owns no tenant) and for a tenant that has no
    *  name set, so the chip simply does not render. */
   tenantName: string | null = null;
+  tenantLogo: string | null = null;
+  tenantSub: string | null = null;
 
   /**
    * Collapsible sidebar sections, keyed to the routes each one owns.
@@ -130,6 +132,8 @@ export class LayoutComponent {
       // falls back to defaults — hence no error branch, just an empty name.
       this.tenantSettings.getSettings().subscribe((s) => {
         this.tenantName = s.shop_name || null;
+        this.tenantLogo = s.logo_url || null;
+        this.tenantSub = s.shop_sub || null;
       });
     }
   }

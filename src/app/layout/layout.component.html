@@ -28,16 +28,17 @@
     <div class="sidebar-head">
     <a class="sidebar-logo" [routerLink]="isSystemAdmin ? '/users' : '/dashboard'"
        (click)="closeSidebar()" [attr.aria-label]="'nav.home_aria' | translate">
+      <!-- The shop's own name and logo; Snova POS shows only when no shop name is set (or for the system admin). -->
       <span class="logo-tile">
-        <img src="logo-mark.png" width="44" height="44" alt="" decoding="async" draggable="false" />
+        <img *ngIf="tenantLogo; else markTpl" [src]="tenantLogo" width="44" height="44" alt="" decoding="async" draggable="false" />
+        <ng-template #markTpl>
+          <span class="logo-initial" *ngIf="tenantName; else snovaMark">{{ tenantName.trim().charAt(0) }}</span>
+          <ng-template #snovaMark><img src="logo-mark.png" width="44" height="44" alt="" decoding="async" draggable="false" /></ng-template>
+        </ng-template>
       </span>
       <span class="logo-text">
-        <span class="logo-title">Snova POS</span>
-        <!-- Wordmark is all caps everywhere. Stays monochrome here, unlike the
-             login footer: the brand blue only reaches 2.18:1 on the sidebar's
-             #1e1b4b (2.77:1 on the dark theme's #05050e), so the two-tone
-             treatment belongs on light surfaces only. -->
-        <span class="logo-sub">by SNOVA TECH</span>
+        <span class="logo-title" [attr.title]="tenantName || 'Snova POS'">{{ tenantName || 'Snova POS' }}</span>
+        <span class="logo-sub" *ngIf="tenantSub">{{ tenantSub }}</span>
       </span>
     </a>
 
@@ -53,15 +54,6 @@
         <line x1="9" y1="3" x2="9" y2="21" />
       </svg>
     </button>
-    </div>
-
-    <!-- Which tenant this session is signed in to. Text only, on purpose: a
-         second avatar directly beneath the product mark read as two competing
-         brand lockups, and tenants without an uploaded logo would get a
-         different-shaped chip from those with one. -->
-    <div class="tenant-chip" *ngIf="tenantName">
-      <span class="tenant-label">{{ 'nav.tenant_label' | translate }}</span>
-      <span class="tenant-name" [attr.title]="tenantName">{{ tenantName }}</span>
     </div>
 
     <nav class="sidebar-nav">

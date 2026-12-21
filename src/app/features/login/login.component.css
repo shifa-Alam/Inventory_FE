@@ -15,18 +15,18 @@
 .login-shell {
   display: flex;
   min-height: 100vh;
-  font-family: 'Inter', 'SolaimanLipi', 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Inter', 'SolaimanLipi', 'Hind Siliguri', 'Segoe UI', system-ui, sans-serif;
   /* A four-colour mesh — brand blue and the logo's green anchoring two
      corners, a soft violet and teal filling the other two — so the page
      reads as a deliberate gradient wash rather than white-with-a-hint-of-
      tint. The card's own opaque white keeps the form perfectly readable
      regardless of how saturated this gets. */
   background:
-    radial-gradient(circle at 12% 12%, rgba(2, 82, 179, 0.30), transparent 50%),
+    radial-gradient(circle at 12% 12%, rgba(23, 99, 76, 0.30), transparent 50%),
     radial-gradient(circle at 88% 10%, rgba(145, 202, 71, 0.24), transparent 50%),
-    radial-gradient(circle at 15% 90%, rgba(124, 58, 237, 0.22), transparent 50%),
-    radial-gradient(circle at 90% 92%, rgba(6, 182, 212, 0.22), transparent 50%),
-    #fbfcfe;
+    radial-gradient(circle at 15% 90%, rgba(214, 186, 130, 0.22), transparent 50%),
+    radial-gradient(circle at 90% 92%, rgba(120, 170, 140, 0.22), transparent 50%),
+    #f5f6f1;
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -52,9 +52,9 @@
   /* A soft, colour-tinted shadow (not plain black) reads as considered
      rather than a default card — the signature of a "designed" surface. */
   box-shadow:
-    0 1px 2px rgba(2, 82, 179, 0.04),
-    0 24px 60px -16px rgba(2, 82, 179, 0.22),
-    0 0 0 1px rgba(2, 82, 179, 0.06);
+    0 1px 2px rgba(23, 99, 76, 0.04),
+    0 24px 60px -16px rgba(23, 99, 76, 0.22),
+    0 0 0 1px rgba(23, 99, 76, 0.06);
   animation: card-in 0.5s cubic-bezier(0.2, 0, 0, 1) both;
 }
 
@@ -79,7 +79,7 @@
   width: 140px;
   height: 140px;
   transform: translateX(-50%);
-  background: radial-gradient(circle, rgba(2, 82, 179, 0.10), transparent 70%);
+  background: radial-gradient(circle, rgba(23, 99, 76, 0.10), transparent 70%);
   pointer-events: none;
 }
 
@@ -148,9 +148,9 @@
 }
 
 .input-wrap.focused {
-  border-color: var(--brand-blue, #0252b3);
+  border-color: var(--primary);
   background: #fff;
-  box-shadow: 0 0 0 4px rgba(2, 82, 179, 0.10);
+  box-shadow: 0 0 0 4px rgba(23, 99, 76, 0.10);
 }
 
 .input-icon {
@@ -163,7 +163,7 @@
 }
 
 .input-wrap.focused .input-icon {
-  color: var(--brand-blue, #0252b3);
+  color: var(--primary);
 }
 
 .input-wrap input {
@@ -196,8 +196,8 @@
 }
 
 .eye-btn:hover {
-  color: var(--brand-blue, #0252b3);
-  background: rgba(2, 82, 179, 0.08);
+  color: var(--primary);
+  background: rgba(23, 99, 76, 0.08);
 }
 
 /* Error */
@@ -236,7 +236,7 @@
   width: 100%;
   padding: 15px 20px;
   margin-top: 4px;
-  background: linear-gradient(135deg, #0261cc 0%, #023e8a 100%);
+  background: linear-gradient(135deg, #1b6f55 0%, #0f4d3b 100%);
   color: #fff;
   border: none;
   border-radius: 12px;
@@ -249,7 +249,7 @@
   gap: 10px;
   transition: opacity 0.15s, transform 0.15s, box-shadow 0.15s;
   letter-spacing: 0.1px;
-  box-shadow: 0 4px 16px rgba(2, 82, 179, 0.35);
+  box-shadow: 0 4px 16px rgba(23, 99, 76, 0.35);
   position: relative;
   overflow: hidden;
 }
@@ -264,7 +264,7 @@
 
 .login-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 10px 30px rgba(2, 82, 179, 0.45);
+  box-shadow: 0 10px 30px rgba(23, 99, 76, 0.45);
 }
 
 .login-btn:active:not(:disabled) {
@@ -424,12 +424,12 @@
        logo an intentional white backdrop of its own, so it reads as a framed
        mark sitting on the colour, not as a sprite that almost matches it. */
     background:
-      radial-gradient(circle at 15% 8%, rgba(2, 82, 179, 0.20), transparent 48%),
+      radial-gradient(circle at 15% 8%, rgba(23, 99, 76, 0.20), transparent 48%),
       radial-gradient(circle at 88% 12%, rgba(145, 202, 71, 0.16), transparent 48%),
-      radial-gradient(circle at 12% 92%, rgba(124, 58, 237, 0.14), transparent 48%),
-      radial-gradient(circle at 90% 90%, rgba(6, 182, 212, 0.14), transparent 48%),
-      #fbfcfe;
-    font-family: 'Inter', 'SolaimanLipi', 'Segoe UI', system-ui, sans-serif;
+      radial-gradient(circle at 12% 92%, rgba(214, 186, 130, 0.14), transparent 48%),
+      radial-gradient(circle at 90% 90%, rgba(120, 170, 140, 0.14), transparent 48%),
+      #f5f6f1;
+    font-family: 'Inter', 'SolaimanLipi', 'Hind Siliguri', 'Segoe UI', system-ui, sans-serif;
     padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   }
 
@@ -464,9 +464,9 @@
     border-radius: 26px;
     padding: 10px;
     box-shadow:
-      0 1px 2px rgba(2, 82, 179, 0.05),
-      0 16px 40px -14px rgba(2, 82, 179, 0.28),
-      0 0 0 1px rgba(2, 82, 179, 0.06);
+      0 1px 2px rgba(23, 99, 76, 0.05),
+      0 16px 40px -14px rgba(23, 99, 76, 0.28),
+      0 0 0 1px rgba(23, 99, 76, 0.06);
   }
 
   .m-logo {
@@ -515,9 +515,9 @@
     border: 1px solid rgba(255, 255, 255, 0.6);
     padding: 26px 22px;
     box-shadow:
-      0 1px 2px rgba(2, 82, 179, 0.04),
-      0 20px 48px -12px rgba(2, 82, 179, 0.24),
-      0 0 0 1px rgba(2, 82, 179, 0.05);
+      0 1px 2px rgba(23, 99, 76, 0.04),
+      0 20px 48px -12px rgba(23, 99, 76, 0.24),
+      0 0 0 1px rgba(23, 99, 76, 0.05);
     animation: m-in 0.5s 0.1s cubic-bezier(0.2, 0, 0, 1) both;
   }
 
@@ -579,13 +579,13 @@
   }
 
   .m-input-wrap.m-focused {
-    border-color: var(--brand-blue, #0252b3);
+    border-color: var(--primary);
     background: #fff;
-    box-shadow: 0 0 0 3px rgba(2, 82, 179, 0.12);
+    box-shadow: 0 0 0 3px rgba(23, 99, 76, 0.12);
   }
 
   .m-input-wrap.m-focused .m-input-icon {
-    color: var(--brand-blue, #0252b3);
+    color: var(--primary);
   }
 
   .m-input-icon {
@@ -609,7 +609,7 @@
     color: #111827;
     font-family: inherit;
     line-height: 1;
-    caret-color: var(--brand-blue, #0252b3);
+    caret-color: var(--primary);
   }
 
   .m-input-wrap input::placeholder {
@@ -633,7 +633,7 @@
   }
 
   .m-eye:active {
-    color: var(--brand-blue, #0252b3);
+    color: var(--primary);
   }
 
   /* ── Error ── */
@@ -656,7 +656,7 @@
     width: 100%;
     height: 54px;
     margin-top: 4px;
-    background: linear-gradient(135deg, #0261cc 0%, #023e8a 100%);
+    background: linear-gradient(135deg, #1b6f55 0%, #0f4d3b 100%);
     color: #fff;
     border: none;
     border-radius: 14px;
@@ -669,7 +669,7 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    box-shadow: 0 8px 28px rgba(2, 82, 179, 0.4);
+    box-shadow: 0 8px 28px rgba(23, 99, 76, 0.4);
     transition: transform 0.12s, opacity 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
@@ -714,8 +714,8 @@
   }
 
   .m-lang:active {
-    border-color: var(--brand-blue, #0252b3);
-    color: var(--brand-blue, #0252b3);
+    border-color: var(--primary);
+    color: var(--primary);
   }
 
   /* ── Footer ── */
