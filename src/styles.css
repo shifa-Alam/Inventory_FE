@@ -29,13 +29,13 @@
 :root {
   /* Brand — the product accent IS the logo blue (Clean Ledger direction), so
      the UI and the Snova mark read as one identity instead of indigo-vs-blue. */
-  --primary:            #17634c;
-  --primary-dark:       #11503d;
-  --primary-hover:      #0d4232;
-  --primary-light:      #e6f2ec;
-  --primary-mid:        #c6e3d4;
-  --primary-subtle:     rgba(23,99,76,0.07);
-  --primary-ring:       rgba(23,99,76,0.2);
+  --primary:            #0252b3;
+  --primary-dark:       #014394;
+  --primary-hover:      #01387c;
+  --primary-light:      #eef4ff;
+  --primary-mid:        #d1e0ff;
+  --primary-subtle:     rgba(2,82,179,0.07);
+  --primary-ring:       rgba(2,82,179,0.18);
 
   /* Vendor wordmark — "SNOVA" blue + "TECH" green, sampled from the logo art
      (public/snovaPOS_2.png). Distinct from --primary, which is the product UI
@@ -75,46 +75,48 @@
   --info-text:          #175cd3;
 
   /* Backgrounds — a cool grey ground under plain white cards */
-  --bg:                 #f3f5f1;
-  --bg-alt:             #eef1ec;
+  --bg:                 #f3f6fa;
+  --bg-alt:             #edf1f7;
   --bg-raised:          #ffffff;
   --surface:            #ffffff;
-  --surface-hover:      #f8faf7;
-  --surface-active:     #eef1ec;
+  --surface-hover:      #f8fafc;
+  --surface-active:     #edf1f7;
 
   /* Borders */
-  --border:             #e3e8e2;
-  --border-light:       #eef1ec;
-  --border-strong:      #cfd8cf;
+  --border:             #e3e8ef;
+  --border-light:       #edf1f7;
+  --border-strong:      #cfd7e3;
 
   /* Text hierarchy — --text-light is the faintest grey that still reads
      at 4.5:1 on white, so it is safe for small labels. */
-  --text:               #13201b;
-  --text-muted:         #44524b;
-  --text-light:         #64716a;
-  --text-placeholder:   #98a39c;
+  --text:               #101828;
+  --text-muted:         #475467;
+  --text-light:         #667085;
+  --text-placeholder:   #98a2b3;
 
   /* Sidebar — light, like the page, separated by a hairline rather than a
      dark slab. Every colour the sidebar paints comes from these tokens so
      the dark theme can flip them all at once. */
-  --sidebar-bg:            #0d2620;
+  --sidebar-bg:            #0b1f3f;
   --sidebar-border:        rgba(255,255,255,0.06);
   --sidebar-hover:         rgba(255,255,255,0.06);
   --sidebar-active:        rgba(255,255,255,0.11);
-  --sidebar-text:          #c3d1cb;
-  --sidebar-text-dim:      #8ea39b;
+  --sidebar-text:          #c3cfe0;
+  --sidebar-text-dim:      #8b9bb4;
   --sidebar-active-text:   #ffffff;
   --sidebar-title:         #ffffff;
   --sidebar-hover-text:    #ffffff;
   --sidebar-control-bg:    rgba(255,255,255,0.06);
   --sidebar-control-border:rgba(255,255,255,0.14);
-  --sidebar-control-text:  #d5e0db;
+  --sidebar-control-text:  #d3dcea;
   --sidebar-control-hover: rgba(255,255,255,0.11);
   --sidebar-logout-bg:     rgba(240,68,56,0.1);
   --sidebar-logout-border: rgba(240,68,56,0.35);
   --sidebar-logout-text:   #fda29b;
   --sidebar-logout-hover:  rgba(240,68,56,0.2);
   --sidebar-logo-tile:     #ffffff;
+  --nav-gold:              #91ca47;
+  --nav-gold-text:         #1a2b05;
 
   /* Radius scale */
   --radius-xs:          4px;
@@ -126,8 +128,8 @@
 
   /* Elevation — kept faint: cards are separated by their border, shadows
      only lift things that genuinely float (menus, modals, toasts). */
-  --shadow-xs:   0 1px 2px rgba(16,40,32,0.04);
-  --shadow-sm:   0 1px 2px rgba(16,40,32,0.04), 0 8px 24px rgba(16,40,32,0.05);
+  --shadow-xs:   0 1px 2px rgba(16,24,40,0.04);
+  --shadow-sm:   0 1px 2px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.05);
   --shadow:      0 4px 8px -2px rgba(16,24,40,0.08), 0 2px 4px -2px rgba(16,24,40,0.04);
   --shadow-md:   0 12px 16px -4px rgba(16,24,40,0.08), 0 4px 6px -2px rgba(16,24,40,0.03);
   --shadow-lg:   0 20px 24px -4px rgba(16,24,40,0.08), 0 8px 8px -4px rgba(16,24,40,0.03);
@@ -143,13 +145,13 @@
 ═══════════════════════════════════════════════════════════════ */
 body.dark {
   /* Brand — the logo blue lifted until it reads on a dark surface */
-  --primary:            #4cc39a;
-  --primary-dark:       #36a982;
-  --primary-hover:      #2c936f;
-  --primary-light:      #0f2a22;
-  --primary-mid:        #163d31;
-  --primary-subtle:     rgba(76,195,154,0.1);
-  --primary-ring:       rgba(76,195,154,0.28);
+  --primary:            #528bff;
+  --primary-dark:       #2e73f0;
+  --primary-hover:      #2466dc;
+  --primary-light:      #14213a;
+  --primary-mid:        #1c3155;
+  --primary-subtle:     rgba(82,139,255,0.1);
+  --primary-ring:       rgba(82,139,255,0.28);
 
   /* Semantic */
   --success:            #47cd89;
@@ -192,13 +194,13 @@ body.dark {
   --text-placeholder:   #5d6472;
 
   /* Sidebar */
-  --sidebar-bg:            #081a15;
+  --sidebar-bg:            #081428;
   --sidebar-border:        rgba(255,255,255,0.07);
   --sidebar-hover:         rgba(255,255,255,0.05);
-  --sidebar-active:        rgba(76,195,154,0.16);
+  --sidebar-active:        rgba(82,139,255,0.16);
   --sidebar-text:          #b3b8c2;
   --sidebar-text-dim:      #8f96a3;
-  --sidebar-active-text:   #d4f2e6;
+  --sidebar-active-text:   #d1e0ff;
   --sidebar-title:         #f5f5f6;
   --sidebar-hover-text:    #f5f5f6;
   --sidebar-control-bg:    rgba(255,255,255,0.05);

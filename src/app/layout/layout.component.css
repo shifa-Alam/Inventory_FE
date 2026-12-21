@@ -1043,14 +1043,14 @@
   .gs-trigger { padding: 7px 9px; font-size: 15px; }
 }
 
-/* Green theme: gold marks on the dark sidebar */
+/* Dark sidebar: accent marks (logo green) */
 .sidebar-nav a.active:not(.nav-primary) { box-shadow: inset 3px 0 0 var(--nav-gold, #e0b13a); }
 .sidebar-nav > .nav-primary,
 .sidebar-nav > .nav-primary:hover,
-.sidebar-nav > .nav-primary.active { background: var(--nav-gold, #e0b13a); color: #2b1d00; }
+.sidebar-nav > .nav-primary.active { background: var(--nav-gold, #e0b13a); color: var(--nav-gold-text, #1a2b05); }
 .sidebar-nav > .nav-primary:hover { filter: brightness(1.06); }
 .sidebar-nav > .nav-primary svg,
-.sidebar-nav > .nav-primary:hover svg { color: #2b1d00; }
+.sidebar-nav > .nav-primary:hover svg { color: var(--nav-gold-text, #1a2b05); }
 
 /* Shop initial when the shop has no logo */
 .logo-initial { font-size: 20px; font-weight: 700; color: var(--primary); line-height: 1; text-transform: uppercase; }
