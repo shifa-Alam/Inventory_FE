@@ -1,3 +1,4 @@
+import { skipErrorToast } from '../../core/interceptors/error.interceptor';
 ﻿import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -41,6 +42,32 @@ export class CustomerPaymentComponent implements OnInit {
     { value: 'BANK', label: 'Bank' },
     { value: 'OTHER', label: 'Other' },
   ];
+
+  /* one lump sum for the filtered customer */
+  lumpAmount: number | null = null;
+  lumpMethod = 'CASH';
+  lumpBusy = false;
+  lumpError = '';
+  lumpResult: any = null;
+
+  payLump(): void {
+    if (!this.customerFilter || !(this.lumpAmount! > 0) || this.lumpBusy) return;
+    this.lumpBusy = true; this.lumpError = ''; this.lumpResult = null;
+    this.api.post('/payments/customer', { customer_id: this.customerFilter.id, amount: this.lumpAmount,
+                                          payment_method: this.lumpMethod }, skipErrorToast()).subscribe({
+      next: (r: any) => {
+        this.lumpBusy = false; this.lumpResult = r; this.lumpAmount = null;
+        this.loadSummary(); this.loadInvoices(); this.loadHistory();
+      },
+      error: (e: any) => {
+        this.lumpBusy = false;
+        const d = e?.error?.detail;
+        this.lumpError = d?.code === 'over_invoices'
+          ? this.translate.instant('customer_payment.lump_over', { n: d.open_due })
+          : (typeof d === 'string' ? d : this.translate.instant('common.error'));
+      },
+    });
+  }
 
   paying = false;
   successMsg = '';

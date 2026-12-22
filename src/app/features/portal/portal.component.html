@@ -64,6 +64,7 @@
       <span aria-hidden="true">🔍</span>
       <input type="search" [(ngModel)]="q" (ngModelChange)="onSearch()" [placeholder]="'portal.search' | translate">
       <button *ngIf="q" type="button" (click)="clearSearch()" aria-label="clear">✕</button>
+      <app-voice-search (heard)="q = $event; onSearch()"></app-voice-search>
     </div>
     <div class="pt-chips" *ngIf="categories.length">
       <button type="button" class="pt-chip" [class.on]="categoryId === null" (click)="pickCategory(null)">{{ 'portal.all' | translate }}</button>

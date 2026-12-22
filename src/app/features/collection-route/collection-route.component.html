@@ -6,6 +6,9 @@
     </div>
     <div class="cr-head-btns">
       <a class="btn btn-outline" routerLink="/customers">← {{ 'nav.customers' | translate }}</a>
+      <button class="btn btn-outline" type="button" *ngIf="smsCount" (click)="smsAll()" [disabled]="smsSending">
+        📩 {{ 'aging.sms_all' | translate: { n: smsCount } }}</button>
+      <button class="btn btn-outline" type="button" *ngIf="data?.count && !collecting" (click)="startCollect()">💵 {{ 'collection.enter_collected' | translate }}</button>
       <button class="btn btn-primary" type="button" (click)="print()" [disabled]="!data?.count">🖨 {{ 'collection.print' | translate }}</button>
     </div>
   </div>
@@ -33,6 +36,17 @@
       <b>{{ shopName }}</b> — {{ 'collection.title' | translate }} · {{ today | date:'d MMM y' }}
       <div>{{ 'collection.collector' | translate }}: ____________________</div>
     </div>
+    <div class="cr-collect no-print" *ngIf="collecting">
+      <span>💵 {{ 'collection.collect_help' | translate }}</span>
+      <select [(ngModel)]="method">
+        <option value="CASH">Cash</option><option value="BKASH">bKash</option><option value="NAGAD">Nagad</option>
+        <option value="BANK">Bank</option><option value="OTHER">Other</option>
+      </select>
+      <b>৳{{ collectTotal | number:'1.0-0' }}</b>
+      <button class="btn btn-primary btn-sm" type="button" [disabled]="saving || !collectTotal" (click)="saveCollect()">
+        {{ saving ? ('common.saving' | translate) : ('collection.save_all' | translate) }}</button>
+      <button class="btn btn-outline btn-sm" type="button" (click)="cancelCollect()">{{ 'common.cancel' | translate }}</button>
+    </div>
     <div class="cr-summary">
       {{ 'collection.summary' | translate: { n: data.count } }} <b>৳{{ data.total | number:'1.0-0' }}</b>
     </div>
@@ -49,7 +63,7 @@
           <th class="num">{{ 'collection.due' | translate }}</th>
           <th class="num">{{ 'collection.last_paid' | translate }}</th>
           <th class="cr-write">{{ 'collection.collected' | translate }}</th>
-          <th class="cr-write">{{ 'collection.sign' | translate }}</th>
+          <th class="cr-write cr-sign">{{ 'collection.sign' | translate }}</th>
         </tr></thead>
         <tbody>
           <tr *ngFor="let c of g.customers; let i = index">
@@ -66,8 +80,13 @@
               <ng-container *ngIf="c.days_since_payment !== null">{{ 'collection.days_ago' | translate: { n: c.days_since_payment } }}</ng-container>
               <ng-container *ngIf="c.days_since_payment === null">{{ 'collection.never' | translate }}</ng-container>
             </td>
-            <td class="cr-write"></td>
-            <td class="cr-write"></td>
+            <td class="cr-write">
+              <input *ngIf="collecting" class="cr-paid no-print" type="number" min="0" [max]="c.due" inputmode="decimal"
+                     [(ngModel)]="paid[c.id]" placeholder="0">
+              <a *ngIf="!collecting" class="cr-pay no-print" [routerLink]="['/customer-payment']"
+                 [queryParams]="{ customer_id: c.id, name: c.name }">{{ 'collection.take' | translate }}</a>
+            </td>
+            <td class="cr-write cr-sign"></td>
           </tr>
         </tbody>
       </table>

@@ -623,3 +623,16 @@
 .setup-list li.done .setup-text { color: var(--text-secondary, #64748b); text-decoration: line-through; }
 .setup-tick { width: 18px; text-align: center; color: #16a34a; font-weight: 700; }
 .setup-text { flex: 1; }
+
+.tasks-card { padding: 14px 16px; margin-bottom: 16px; }
+.tasks-title { display: block; font-size: 15px; margin-bottom: 10px; }
+.tasks-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.task { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; text-decoration: none;
+  color: inherit; background: #fff7e6; border: 1px solid #f3d08a; font-size: 14px; }
+.task-danger { background: #fdecec; border-color: #f2b1b1; }
+.task:hover { filter: brightness(.97); }
+.task-ic { font-size: 18px; }
+.task-txt { flex: 1; font-weight: 600; }
+.task-go { font-size: 20px; color: var(--text-muted); }
+:host-context(.dark) .task, :host-context([data-theme='dark']) .task { background: rgba(243, 208, 138, .12); }
+:host-context(.dark) .task-danger, :host-context([data-theme='dark']) .task-danger { background: rgba(242, 177, 177, .12); }

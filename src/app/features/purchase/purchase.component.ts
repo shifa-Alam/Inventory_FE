@@ -1,3 +1,5 @@
+import { waLink } from '../../shared/utils/whatsapp';
+import { VoiceSearchComponent } from '../../shared/components/voice-search/voice-search.component';
 import { CameraScanComponent } from '../../shared/components/camera-scan/camera-scan.component';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -14,7 +16,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'app-purchase',
   standalone: true,
-  imports: [CameraScanComponent, CommonModule, FormsModule, TranslatePipe],
+  imports: [VoiceSearchComponent, CameraScanComponent, CommonModule, FormsModule, TranslatePipe],
   templateUrl: './purchase.component.html',
   styleUrls: ['./purchase.component.css']
 })
@@ -121,6 +123,32 @@ export class PurchaseComponent implements OnInit, AfterViewInit, OnDestroy {
     item.unitOptions = this.buildUnitOptions(product);
     item.unit_id = product.purchase_unit_id || product.base_unit_id || null;
     item.unit_label = item.unit_id ? (this.unitsMap[item.unit_id] || '') : '';
+    item.cur_sale = +product.sale_price || 0;
+    item.new_sale = null;
+    item.base_unit_name = product.base_unit_id ? (this.unitsMap[product.base_unit_id] || '') : '';
+  }
+
+  /** WhatsApp message to the chosen supplier listing what to send (no prices). */
+  supplierWaLink(): string {
+    const sup = this.suppliers.find((x: any) => x.id === +this.supplier_id);
+    const lines = this.items.map((i: any, k: number) =>
+      `${k + 1}. ${i.product_name} — ${+i.quantity} ${i.unit_label || ''}`.trim());
+    const text = [this.translate.instant('purchase.wa_greeting', { name: sup?.name || '' }).trim(),
+                  ...lines, '', this.translate.instant('purchase.wa_thanks')].join('\n');
+    return waLink(sup?.phone, text);
+  }
+
+  /** Cost of one BASE unit on this line (rate is per the chosen unit). */
+  baseCost(item: any): number {
+    const f = +(item.unitOptions || []).find((o: any) => o.id === item.unit_id)?.factor || 1;
+    return (+item.rate || 0) / f;
+  }
+
+  /** Profit % at the (new or current) sale price over this purchase's cost. */
+  margin(item: any): number | null {
+    const sale = +item.new_sale > 0 ? +item.new_sale : +item.cur_sale;
+    const cost = this.baseCost(item);
+    return sale > 0 && cost > 0 ? ((sale - cost) / cost) * 100 : null;
   }
 
   onLineUnitChange(item: any) {
@@ -340,7 +368,8 @@ export class PurchaseComponent implements OnInit, AfterViewInit, OnDestroy {
         quantity: +i.quantity,
         rate: +i.rate,
         unit_id: i.unit_id || null,
-        expiry_date: i.expiry_date || null
+        expiry_date: i.expiry_date || null,
+        new_sale_price: +i.new_sale > 0 && +i.new_sale !== +i.cur_sale ? +i.new_sale : null,
       })),
       total_amount: this.getTotal()
     };
@@ -348,6 +377,8 @@ export class PurchaseComponent implements OnInit, AfterViewInit, OnDestroy {
     this.api.post('/purchases/', payload).subscribe({
       next: () => {
         this.toast.stopSaving(); this.toast.success('Purchase Saved');
+        const changed = payload.items.filter(x => x.new_sale_price).length;
+        if (changed) this.toast.success(this.translate.instant('purchase.sp_updated', { n: changed }));
         this.items = [];
         this.supplier_id = 0;
         this.paid_amount = null;

@@ -39,6 +39,7 @@
       <input #searchInput type="text" title="F2" [placeholder]="'purchase.search_placeholder' | translate"
         [(ngModel)]="productSearch" (ngModelChange)="onSearchChange($event)" (keydown)="onKeyDown($event)" />
       <div class="search-spinner" *ngIf="searching"></div>
+      <app-voice-search (heard)="productSearch = $event; onSearchChange($event)"></app-voice-search>
       <app-camera-scan (scanned)="onCameraScan($event)"></app-camera-scan>
     </div>
     <div class="search-progress" *ngIf="searching"></div>
@@ -94,6 +95,7 @@
               </select>
               <small *ngIf="!(item.unitOptions?.length > 1) && item.unit_label" class="unit-tag">/ {{ item.unit_label
                 }}</small>
+              <ng-container *ngTemplateOutlet="salePrice; context: { $implicit: item }"></ng-container>
             </td>
             <td><input #qtyInput type="number" [(ngModel)]="item.quantity" min="1"
                 (ngModelChange)="onQtyChange(item)" /></td>
@@ -148,6 +150,7 @@
           <input type="date" class="mic-input" [(ngModel)]="item.expiry_date" />
         </div>
       </div>
+      <ng-container *ngTemplateOutlet="salePrice; context: { $implicit: item }"></ng-container>
     </div>
   </div>
 
@@ -185,6 +188,10 @@
     </div>
     <!-- Supplier was already enforced inside save() with a toast; blocking the
          button too means the requirement is visible before the click, not after. -->
+    <!-- Order the goods from the supplier first: the list goes to WhatsApp
+         (no prices), the user presses send there. Nothing is saved. -->
+    <a class="btn btn-outline btn-lg" *ngIf="items.length" [href]="supplierWaLink()" target="_blank" rel="noopener"
+       [title]="'purchase.wa_hint' | translate">📲 {{ 'purchase.wa_order' | translate }}</a>
     <button class="btn btn-primary btn-lg" (click)="save()"
       [disabled]="items.length === 0 || !supplier_id || +supplier_id === 0">
       {{ 'purchase.save' | translate }}
@@ -192,3 +199,17 @@
   </div>
 
 </div>
+<!-- Sale price check on each purchase line: cost went up → set the new
+     selling price right here (saved with the purchase). -->
+<ng-template #salePrice let-item>
+  <div class="sp" *ngIf="item.cur_sale > 0" [class.sp-bad]="margin(item) !== null && margin(item)! < 5">
+    <span>{{ 'purchase.sp_now' | translate: { price: (item.cur_sale | number:'1.0-2'), unit: item.base_unit_name || '' } }}</span>
+    <span>· {{ 'purchase.sp_cost' | translate: { cost: (baseCost(item) | number:'1.0-2') } }}</span>
+    <span class="sp-m" *ngIf="margin(item) !== null">· {{ 'purchase.sp_margin' | translate: { n: (margin(item) | number:'1.0-1') } }}</span>
+    <label class="sp-new">
+      {{ 'purchase.sp_new' | translate }}
+      <input type="number" min="0" inputmode="decimal" [(ngModel)]="item.new_sale" [placeholder]="item.cur_sale">
+    </label>
+    <span class="sp-warn" *ngIf="margin(item) !== null && margin(item)! < 0">⚠ {{ 'purchase.sp_loss' | translate }}</span>
+  </div>
+</ng-template>

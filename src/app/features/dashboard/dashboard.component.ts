@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { TenantSettingsService } from '../../core/services/tenant-settings.service';
@@ -12,7 +12,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, RouterLink, TranslatePipe],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })
@@ -77,7 +77,16 @@ export class DashboardComponent implements OnInit {
     try { localStorage.setItem(DashboardComponent.SETUP_KEY, '1'); } catch { /* ignore */ }
   }
 
+  /** Start-of-day to-do lines (count + page that handles it). */
+  todayTasks: any[] = [];
+  readonly taskIcons: Record<string, string> = {
+    online_new: '🛒', deliver_today: '🚚', low_stock: '📉', expired: '⛔', expiring: '⏳', old_dues: '🛵',
+  };
+
   ngOnInit() {
+    this.api.get('/dashboard/today-tasks').subscribe({
+      next: (r: any) => this.todayTasks = r?.tasks || [], error: () => this.todayTasks = [],
+    });
     this.restoreDetailsOpen();
     this.load();
     try { this.showTips = localStorage.getItem(DashboardComponent.TIPS_KEY) !== '1'; } catch { this.showTips = false; }

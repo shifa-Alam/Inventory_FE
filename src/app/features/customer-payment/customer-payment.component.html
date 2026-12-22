@@ -35,6 +35,27 @@
     <span class="alert-icon">✕</span> {{ errorMsg }}
   </div>
 
+  <!-- ONE LUMP SUM for the filtered customer: spread oldest invoice first -->
+  <div class="card lump" *ngIf="customerFilter">
+    <div class="lump-title">💵 {{ 'customer_payment.lump_title' | translate: { name: customerFilter.name || ('#' + customerFilter.id) } }}</div>
+    <p class="lump-help">{{ 'customer_payment.lump_help' | translate }}</p>
+    <div class="lump-row">
+      <input type="number" min="1" inputmode="decimal" [(ngModel)]="lumpAmount" [placeholder]="'customer_payment.lump_ph' | translate"
+             (keydown.enter)="payLump()">
+      <select [(ngModel)]="lumpMethod">
+        <option *ngFor="let m of paymentMethods" [value]="m.value">{{ m.label }}</option>
+      </select>
+      <button class="btn btn-primary" type="button" [disabled]="lumpBusy || !(lumpAmount! > 0)" (click)="payLump()">
+        {{ lumpBusy ? ('common.saving' | translate) : ('customer_payment.lump_save' | translate) }}</button>
+    </div>
+    <div class="lump-err" *ngIf="lumpError">{{ lumpError }}</div>
+    <div class="lump-ok" *ngIf="lumpResult">
+      ✓ {{ 'customer_payment.lump_done' | translate: { amount: lumpResult.amount, left: lumpResult.remaining_due } }}
+      <ul><li *ngFor="let i of lumpResult.invoices">{{ i.invoice_no }}: ৳{{ i.amount | number:'1.0-2' }}
+        <span class="muted" *ngIf="i.due_left > 0">({{ 'customer_payment.lump_left' | translate: { n: (i.due_left | number:'1.0-2') } }})</span></li></ul>
+    </div>
+  </div>
+
   <!-- PENDING INVOICES (DESKTOP) -->
   <div class="card desktop-table">
     <div class="card-header-row">

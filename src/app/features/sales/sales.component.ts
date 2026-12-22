@@ -1,3 +1,4 @@
+import { VoiceSearchComponent } from '../../shared/components/voice-search/voice-search.component';
 import { CameraScanComponent } from '../../shared/components/camera-scan/camera-scan.component';
 import { Component, OnInit, OnDestroy, AfterViewInit, DestroyRef, inject, HostListener, ViewChild, ViewChildren, QueryList, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -21,7 +22,7 @@ import { AssetUrlPipe } from '../../shared/pipes/asset-url.pipe';
 @Component({
   selector: 'app-sales',
   standalone: true,
-  imports: [CameraScanComponent, CommonModule, FormsModule, TranslatePipe, NumpadComponent, TourComponent, AssetUrlPipe],
+  imports: [VoiceSearchComponent, CameraScanComponent, CommonModule, FormsModule, TranslatePipe, NumpadComponent, TourComponent, AssetUrlPipe],
   templateUrl: './sales.component.html',
   styleUrls: ['./sales.component.css']
 })
@@ -185,6 +186,11 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     const portalOrder = +(this.route.snapshot.queryParamMap.get('portal_order') || 0);
     if (portalOrder) this.loadPortalOrder(portalOrder);
+    const fix = history.state?.correctBill;
+    if (fix?.items?.length) {
+      history.replaceState({ ...history.state, correctBill: null }, '');
+      this.loadCorrection(fix);
+    }
     this.autosaveTimer = setInterval(() => this.autosave(), 1500);
     this.searchSubject.pipe(
       debounceTime(300),
@@ -1223,6 +1229,40 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   dropPortalOrder() { this.portalOrderId = null; }
+
+  /** A bill just voided with "fix this bill": put it back on screen exactly
+   *  as it was (customer, units, rates, discount, paid) to be corrected. */
+  private loadCorrection(b: any) {
+    forkJoin([
+      this.api.get(`/customers/${b.customer_id}`).pipe(catchError(() => of(null))),
+      forkJoin((b.items as any[]).map((i: any) => this.api.get(`/products/${i.product_id}`).pipe(catchError(() => of(null))))),
+    ]).subscribe(([cust, products]: any) => {
+      if (this.items.length) {
+        this.drafts.hold(this.captureState(), this.payable);
+        this.heldBills = this.drafts.listHeld();
+      }
+      this.resetBill();
+      if (cust) this.pickCustomer(cust);
+      (b.items as any[]).forEach((it, k) => {
+        const p = products[k];
+        if (!p) return;
+        const line: any = this.newLine(p);
+        this.applyLineUnits(line, p);
+        if (it.unit_id && (line.unitOptions || []).some((u: any) => u.id === it.unit_id)) {
+          line.unit_id = it.unit_id;
+          line.factor = this.lineFactor(line);
+          line.unit_label = this.unitsMap[it.unit_id] || '';
+        }
+        line.quantity = +it.quantity;
+        line.rate = +it.rate;
+        line.rateEdited = true;
+        this.items.push(line);
+      });
+      this.discount = +b.discount || 0;
+      this.paid_amount = +b.paid_amount || 0;
+      this.toast.info(this.translate.instant('sales.fix_loaded', { no: b.from || '' }));
+    });
+  }
 
   private goToInvoice(id: number, autoPrint: boolean): void {
     this.router.navigate(['/invoice', id], autoPrint ? { queryParams: { print: '1' } } : {});

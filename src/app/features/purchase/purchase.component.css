@@ -245,3 +245,12 @@ button:disabled {
 .line-unit { margin-left: 6px; padding: 2px 6px; font-size: 12px; border: 1px solid var(--border, #d1d5db); border-radius: 6px; background: var(--surface, #fff); max-width: 130px; }
 
 .line-expiry { width: 100%; min-width: 130px; padding: 6px 8px; font-size: 12.5px; }
+
+.sp { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; font-size: 12px; font-weight: 400;
+  color: var(--text-muted); }
+.sp-m { color: #1d7f45; font-weight: 600; }
+.sp-bad .sp-m { color: #c4320a; }
+.sp-new { display: inline-flex; align-items: center; gap: 4px; color: var(--text); }
+.sp-new input { width: 90px; height: 28px; padding: 0 6px; font-size: 13px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface); color: inherit; }
+.sp-warn { color: #c4320a; font-weight: 700; }

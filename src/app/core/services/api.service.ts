@@ -29,8 +29,8 @@ export class ApiService {
         return this.http.get(this.baseUrl + url, { ...this.opts, params, responseType: 'blob' as const });
     }
 
-    post(url: string, data: any) {
-        return this.http.post(this.baseUrl + url, data, this.opts);
+    post(url: string, data: any, context?: HttpContext) {
+        return this.http.post(this.baseUrl + url, data, context ? { ...this.opts, context } : this.opts);
     }
 
     /** Same as post(), but emits HttpEvent progress ticks (e.g. upload byte

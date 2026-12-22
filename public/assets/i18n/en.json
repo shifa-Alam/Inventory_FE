@@ -299,7 +299,16 @@
     "setup_stock": "Enter goods you bought, so stock is right",
     "setup_customers": "Add your regular customers",
     "setup_sale": "Make your first sale",
-    "setup_staff": "Optional: add a login for your cashier"
+    "setup_staff": "Optional: add a login for your cashier",
+    "tasks_title": "Today's tasks",
+    "task": {
+      "online_new": "{{n}} new online order(s)",
+      "deliver_today": "{{n}} order(s) due for delivery",
+      "low_stock": "{{n}} product(s) running low",
+      "expired": "{{n}} batch(es) expired on the shelf",
+      "expiring": "{{n}} batch(es) expire within 7 days",
+      "old_dues": "{{n}} customer(s) owe for 30+ days (৳{{amount}})"
+    }
   },
   "categories": {
     "title": "Categories",
@@ -527,7 +536,17 @@
     "due_amount": "Due",
     "col_expiry": "Expiry",
     "expiry_hint": "Expiry date of this batch (optional) — shows up on the Expiry page",
-    "reorder_prefilled": "{{n}} product(s) added from the reorder list — check and save."
+    "reorder_prefilled": "{{n}} product(s) added from the reorder list — check and save.",
+    "sp_now": "Sale price ৳{{price}}/{{unit}}",
+    "sp_cost": "cost ৳{{cost}}",
+    "sp_margin": "profit {{n}}%",
+    "sp_new": "New sale price",
+    "sp_loss": "Selling below cost!",
+    "sp_updated": "Sale price updated for {{n}} product(s)",
+    "wa_order": "Order on WhatsApp",
+    "wa_hint": "Send this list to the supplier on WhatsApp (no prices). Nothing is saved.",
+    "wa_greeting": "Assalamu alaikum {{name}}, please send these:",
+    "wa_thanks": "Thank you."
   },
   "sales": {
     "title": "New Sale",
@@ -618,7 +637,8 @@
     "portal_unlink": "Don't link",
     "portal_loaded": "Online order #{{id}} loaded. Check prices and complete the sale.",
     "portal_short": "{{n}} products are short in stock, so their quantity was reduced. Buy them first if you want to send the full order.",
-    "portal_closed": "Online order #{{id}} is already closed"
+    "portal_closed": "Online order #{{id}} is already closed",
+    "fix_loaded": "Bill {{no}} is back on screen — correct it and save again."
   },
   "sales_list": {
     "title": "Sales History",
@@ -785,7 +805,10 @@
     "company_email": "Email",
     "company_phone": "Phone",
     "loading": "Loading invoice…",
-    "whatsapp_hint": "Open WhatsApp with this invoice typed in"
+    "whatsapp_hint": "Open WhatsApp with this invoice typed in",
+    "fix_bill": "Fix this bill",
+    "fix_hint": "Made a mistake? Cancel this bill and open it again in billing to correct it (a few minutes only).",
+    "fix_confirm": "Bill {{no}} will be cancelled (stock and money go back) and opened again in billing to correct. Continue?"
   },
   "purchase_history": {
     "title": "Purchase History",
@@ -1031,7 +1054,14 @@
     "mobile_no_records": "No payment records",
     "mobile_collect_btn": "Collect Payment",
     "empty": "No payment records found.",
-    "method_label": "Payment Method"
+    "method_label": "Payment Method",
+    "lump_title": "Take a payment from {{name}}",
+    "lump_help": "Type the total received — it is put against the oldest unpaid invoices first.",
+    "lump_ph": "Amount received (৳)",
+    "lump_save": "Save payment",
+    "lump_done": "৳{{amount}} recorded. Still due: ৳{{left}}",
+    "lump_left": "৳{{n}} still due on it",
+    "lump_over": "Only ৳{{n}} is due on invoices — the amount is more than that."
   },
   "payment_ledger": {
     "title": "Payment Ledger",
@@ -2116,6 +2146,18 @@
     "days_ago": "{{n}} days ago",
     "never": "Never",
     "total_collected": "Total collected",
-    "received_by": "Received by"
+    "received_by": "Received by",
+    "enter_collected": "Enter collections",
+    "collect_help": "Type what each customer paid, then save all at once.",
+    "save_all": "Save all",
+    "take": "Take payment",
+    "note_round": "Collection round",
+    "max_n": "max ৳{{n}}",
+    "saved_n": "Saved payments for {{n}} customer(s)",
+    "failed": "Not saved: {{names}}"
+  },
+  "voice": {
+    "title": "Say the product name",
+    "listening": "Listening… tap to stop"
   }
 }

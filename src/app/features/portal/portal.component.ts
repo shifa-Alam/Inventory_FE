@@ -1,3 +1,4 @@
+import { VoiceSearchComponent } from '../../shared/components/voice-search/voice-search.component';
 import { Component, OnInit, OnDestroy, inject, DestroyRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -25,7 +26,7 @@ interface CartLine { id: number; name: string; image_url: string | null; unit: s
 @Component({
   selector: 'app-portal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, AssetUrlPipe],
+  imports: [VoiceSearchComponent, CommonModule, FormsModule, TranslatePipe, AssetUrlPipe],
   templateUrl: './portal.component.html',
   styleUrls: ['./portal.component.css'],
 })

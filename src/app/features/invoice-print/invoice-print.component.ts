@@ -2,7 +2,8 @@ import { Component, OnInit, OnDestroy, ElementRef, ViewChild, Type, DestroyRef, 
 import { waLink } from '../../shared/utils/whatsapp';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, Location, NgComponentOutlet } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ConfirmService } from '../../shared/services/confirm.service';
 import html2pdf from 'html2pdf.js';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../../core/services/api.service';
@@ -37,6 +38,29 @@ export class InvoicePrintComponent implements OnInit, OnDestroy {
    *  settings response — so a slow request or an early navigation-away can
    *  never leave this null and skip the restore (see ngOnDestroy). */
   private readonly prevLang: string;
+
+  /** "Fix this bill" — offered for a few minutes to whoever made it. */
+  private correctUntil = 0;
+  correcting = false;
+  private router = inject(Router);
+  private confirmSvc = inject(ConfirmService);
+  private translateSvc = inject(TranslateService);
+  get canCorrect(): boolean { return this.correctUntil > Date.now(); }
+
+  async correctBill() {
+    if (!this.invoice?.id || this.correcting) return;
+    const ok = await this.confirmSvc.open(this.translateSvc.instant('invoice.fix_confirm', { no: this.invoice.invoice_no }),
+      { confirmLabel: this.translateSvc.instant('invoice.fix_bill'), danger: true });
+    if (!ok) return;
+    this.correcting = true;
+    this.api.post(`/sales/${this.invoice.id}/correct`, {}).subscribe({
+      next: (r: any) => {
+        this.correcting = false;
+        this.router.navigate(['/billing'], { state: { correctBill: { ...r.bill, from: r.invoice_no } } });
+      },
+      error: () => { this.correcting = false; this.correctUntil = 0; },
+    });
+  }
 
   constructor(
     private location: Location,
@@ -73,6 +97,7 @@ export class InvoicePrintComponent implements OnInit, OnDestroy {
       this.api.get(`/sales/${id}`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (res: any) => {
           this.invoice = res;
+          this.correctUntil = (+res.correct_seconds_left || 0) > 0 ? Date.now() + res.correct_seconds_left * 1000 : 0;
           this.loading = false;
           this.maybeAutoPrint();
         },
