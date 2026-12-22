@@ -153,3 +153,6 @@ th.center, td.center { text-align: center; }
 .prod-cell.with-thumb { display: grid; grid-template-columns: 36px 1fr; column-gap: 10px; align-items: center; }
 .prod-cell.with-thumb .prod-thumb { grid-row: 1 / span 2; }
 .prod-thumb { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-light); flex: 0 0 auto; }
+
+.portal-check { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.portal-check input { width: 18px; height: 18px; }

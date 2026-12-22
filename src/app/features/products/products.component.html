@@ -47,6 +47,13 @@
         </div>
         <ng-template #photoLater><small class="muted">{{ 'products.photo_after_save' | translate }}</small></ng-template>
       </div>
+      <div class="form-group" *ngIf="newProduct.id && !newProduct.has_variants">
+        <label class="portal-check">
+          <input type="checkbox" [checked]="!newProduct.portal_hidden" (change)="togglePortal($any($event.target).checked)" />
+          📱 {{ 'products.portal_show' | translate }}
+        </label>
+        <small class="muted">{{ 'products.portal_show_hint' | translate }} <a routerLink="/online-products">{{ 'products.portal_unit_link' | translate }} →</a></small>
+      </div>
       <div class="form-group" *ngIf="showMore && !newProduct.has_variants">
         <label>{{ 'products.barcode_label' | translate }}</label>
         <input [placeholder]="'products.barcode_placeholder' | translate" [(ngModel)]="newProduct.barcode" />

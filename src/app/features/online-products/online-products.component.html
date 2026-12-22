@@ -1,0 +1,72 @@
+<div class="page op">
+  <div class="page-header">
+    <div>
+      <h2>{{ 'online_products.title' | translate }}</h2>
+      <p class="sub">{{ 'online_products.subtitle' | translate }}</p>
+    </div>
+    <a class="btn btn-outline" routerLink="/online-orders">← {{ 'nav.online_orders' | translate }}</a>
+  </div>
+
+  <div class="card op-filters">
+    <input type="search" [(ngModel)]="q" (ngModelChange)="onSearch()" [placeholder]="'online_products.search' | translate">
+    <select [(ngModel)]="categoryId" (ngModelChange)="filter()">
+      <option [ngValue]="null">{{ 'online_products.all_categories' | translate }}</option>
+      <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.name }}</option>
+    </select>
+    <select [(ngModel)]="show" (ngModelChange)="filter()">
+      <option value="">{{ 'online_products.all' | translate }}</option>
+      <option value="true">{{ 'online_products.only_on' | translate }}</option>
+      <option value="false">{{ 'online_products.only_off' | translate }}</option>
+    </select>
+    <div class="op-bulk" *ngIf="categoryId">
+      <button type="button" class="btn btn-outline btn-sm" (click)="bulk(true)">{{ 'online_products.bulk_on' | translate }}</button>
+      <button type="button" class="btn btn-outline btn-sm" (click)="bulk(false)">{{ 'online_products.bulk_off' | translate }}</button>
+    </div>
+  </div>
+
+  <p class="op-hint">💡 {{ 'online_products.hint' | translate }}</p>
+
+  <div class="op-list">
+    <div class="op-row card" *ngFor="let r of rows" [class.off]="!r.show">
+      <div class="op-thumb">
+        <img *ngIf="r.image_url" [src]="r.image_url | assetUrl" alt="">
+        <span *ngIf="!r.image_url">📦</span>
+      </div>
+      <div class="op-name">
+        <b>{{ r.name }}</b>
+        <small *ngIf="r.show && unitName(r)">
+          {{ 'online_products.orders_in' | translate: { unit: unitName(r) } }}<ng-container *ngIf="pack(r) > 1"> ({{ 'online_products.pack' | translate: { unit: unitName(r), n: pack(r), base: baseName(r) } }})</ng-container><ng-container *ngIf="r.min_qty">, {{ 'online_products.min_text' | translate: { n: r.min_qty, unit: unitName(r) } }}</ng-container>
+        </small>
+      </div>
+
+      <label class="op-switch" [title]="'online_products.show' | translate">
+        <input type="checkbox" [checked]="r.show" (change)="toggle(r)" [disabled]="savingId === r.id">
+        <span class="op-slider"></span>
+        <span class="op-switch-lbl">{{ (r.show ? 'online_products.on' : 'online_products.off') | translate }}</span>
+      </label>
+
+      <div class="op-field" *ngIf="r.show">
+        <span>{{ 'online_products.unit' | translate }}</span>
+        <select *ngIf="r.units?.length > 1" [ngModel]="r.unit_id" (ngModelChange)="setUnit(r, $event)" [disabled]="savingId === r.id">
+          <option *ngFor="let u of r.units" [ngValue]="u.id">{{ u.name }}{{ u.factor > 1 ? ' (' + u.factor + ')' : '' }}</option>
+        </select>
+        <em *ngIf="!(r.units?.length > 1)" class="muted">{{ unitName(r) || '—' }}</em>
+      </div>
+
+      <div class="op-field" *ngIf="r.show">
+        <span>{{ 'online_products.min' | translate }}</span>
+        <input type="number" min="0" inputmode="decimal" [(ngModel)]="r.minInput" (change)="setMin(r)" (keydown.enter)="setMin(r)"
+               [placeholder]="'online_products.no_min' | translate" [disabled]="savingId === r.id">
+      </div>
+    </div>
+  </div>
+
+  <div class="op-empty" *ngIf="!loading && !rows.length">{{ 'online_products.empty' | translate }}</div>
+  <div class="op-empty" *ngIf="loading && !rows.length">{{ 'common.loading' | translate }}</div>
+
+  <div class="op-pager" *ngIf="pages > 1">
+    <button class="btn btn-outline btn-sm" type="button" [disabled]="page <= 1" (click)="go(page - 1)">←</button>
+    <span>{{ page }} / {{ pages }}</span>
+    <button class="btn btn-outline btn-sm" type="button" [disabled]="page >= pages" (click)="go(page + 1)">→</button>
+  </div>
+</div>

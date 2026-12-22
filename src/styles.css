@@ -1514,3 +1514,6 @@ select:focus-visible,
 
 /* ── Large text mode (Display settings → "বড় লেখা"), per device ── */
 body.text-lg .content { zoom: 1.15; }
+
+/* Client order portal page (/order/:shop) */
+body.portal-body { background: #f4f6fa; }

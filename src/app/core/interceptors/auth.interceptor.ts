@@ -67,10 +67,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((err: HttpErrorResponse) => {
       // On 401, attempt a silent token refresh — but not for the refresh or
       // login endpoints themselves (avoids infinite refresh loops).
+      // The client order portal (/portal/) has its own session — never try
+      // the staff refresh or bounce a customer to the staff login page.
       if (
         err.status === 401 &&
         !req.url.includes('/auth/refresh') &&
-        !req.url.includes('/auth/login')
+        !req.url.includes('/auth/login') &&
+        !req.url.includes('/portal/')
       ) {
         return handle401(req, next, auth, router);
       }

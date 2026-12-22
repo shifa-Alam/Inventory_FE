@@ -125,6 +125,8 @@
                 <button class="btn btn-outline btn-sm" *ngIf="c.current_due > 0 && auth.canManage()" (click)="remind(c)"
                         [title]="'customers.sms_tooltip' | translate">📩 {{ 'customers.sms_btn' | translate }}</button>
                 <a class="btn btn-outline btn-sm" [routerLink]="['/customers', c.id, 'statement']">{{ 'customers.statement_btn' | translate }}</a>
+                <button class="btn btn-outline btn-sm portal-btn" *ngIf="auth.canManage()" (click)="openPortal(c)" [class.on]="c.portal_enabled"
+                        [title]="'customers.portal_tooltip' | translate">📱 {{ 'customers.portal_btn' | translate }}</button>
                 <button class="btn btn-warning btn-sm" (click)="edit(c)">{{ 'customers.edit' | translate }}</button>
                 <button class="btn btn-danger btn-sm" (click)="delete(c.id)">{{ 'customers.delete' | translate }}</button>
               </div>
@@ -200,6 +202,7 @@
       <div class="mc-actions">
         <button class="btn btn-outline btn-sm" *ngIf="c.current_due > 0 && auth.canManage()" [title]="'customers.sms_tooltip' | translate" (click)="remind(c)">📩 {{ 'customers.sms_btn' | translate }}</button>
         <a class="btn btn-outline btn-sm" [routerLink]="['/customers', c.id, 'statement']">{{ 'customers.statement_btn' | translate }}</a>
+        <button class="btn btn-outline btn-sm portal-btn" *ngIf="auth.canManage()" (click)="openPortal(c)" [class.on]="c.portal_enabled">📱 {{ 'customers.portal_btn' | translate }}</button>
         <button class="btn btn-warning btn-sm" (click)="edit(c)">{{ 'customers.edit' | translate }}</button>
         <button class="btn btn-danger btn-sm" (click)="delete(c.id)">{{ 'customers.delete' | translate }}</button>
       </div>
@@ -207,4 +210,44 @@
     <app-paginator [page]="page" [pages]="pages" [total]="total" [pageSize]="pageSize" (pageChange)="onPageChange($event)"></app-paginator>
   </div>
 
+
+  <!-- Online order portal access -->
+  <div class="modal-backdrop" *ngIf="portalFor" (click)="closePortal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <h3>📱 {{ 'customers.portal_title' | translate }}: {{ portalFor.name }}</h3>
+      <p class="pm-status" [class.on]="portalFor.portal_enabled">
+        {{ (portalFor.portal_enabled ? 'customers.portal_is_on' : 'customers.portal_is_off') | translate }}
+      </p>
+
+      <ng-container *ngIf="!portalShare">
+        <p class="pm-help">{{ 'customers.portal_help' | translate }}</p>
+        <div class="pm-row"><span class="pm-lbl">{{ 'common.phone' | translate }}</span><b data-latin>{{ portalFor.phone || '—' }}</b></div>
+        <label class="pm-lbl" for="pm-pin">{{ (portalFor.portal_enabled ? 'customers.portal_new_pin' : 'customers.portal_pin') | translate }}</label>
+        <div class="pm-pin-row">
+          <input id="pm-pin" inputmode="numeric" maxlength="6" [(ngModel)]="portalPin" (ngModelChange)="portalErr=''" placeholder="4–6" data-latin>
+          <button type="button" class="btn btn-outline btn-sm" (click)="randomPin()">🎲 {{ 'customers.portal_make_pin' | translate }}</button>
+        </div>
+        <div class="pm-err" *ngIf="portalErr">{{ portalErr }}</div>
+        <div class="pm-actions">
+          <button *ngIf="portalFor.portal_enabled" type="button" class="btn btn-danger btn-sm" [disabled]="portalSaving" (click)="savePortal(false)">{{ 'customers.portal_turn_off' | translate }}</button>
+          <span class="pm-grow"></span>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="closePortal()">{{ 'common.cancel' | translate }}</button>
+          <button type="button" class="btn btn-primary btn-sm" [disabled]="portalSaving" (click)="savePortal(true)">
+            {{ (portalFor.portal_enabled ? 'customers.portal_save_pin' : 'customers.portal_turn_on') | translate }}
+          </button>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="portalShare">
+        <p class="pm-help">{{ 'customers.portal_share_help' | translate }}</p>
+        <pre class="pm-share" data-latin>{{ portalShare }}</pre>
+        <div class="pm-actions">
+          <button type="button" class="btn btn-outline btn-sm" (click)="copyShare()">📋 {{ 'online_orders.copy' | translate }}</button>
+          <a class="btn btn-outline btn-sm" [href]="whatsappUrl()" target="_blank" rel="noopener">WhatsApp</a>
+          <span class="pm-grow"></span>
+          <button type="button" class="btn btn-primary btn-sm" (click)="closePortal()">{{ 'customers.portal_done' | translate }}</button>
+        </div>
+      </ng-container>
+    </div>
+  </div>
 </div>

@@ -10,6 +10,7 @@ import { TenantSettingsService } from '../core/services/tenant-settings.service'
 import { ToastComponent } from '../shared/components/toast/toast.component';
 import { ConfirmModalComponent } from '../shared/components/confirm-modal/confirm-modal.component';
 import { GlobalSearchComponent } from '../shared/components/global-search/global-search.component';
+import { OnlineOrdersBadgeService } from '../features/online-orders/online-orders-badge.service';
 import { DisplayPrefsService } from '../shared/services/display-prefs.service';
 
 @Component({
@@ -114,7 +115,8 @@ export class LayoutComponent {
     public subs: SubscriptionService,
     private tenantSettings: TenantSettingsService,
     private router: Router,
-    public prefs: DisplayPrefsService
+    public prefs: DisplayPrefsService,
+    public onlineOrders: OnlineOrdersBadgeService
   ) {
     this.prefs.init();
     this.currentUser = this.auth.getCurrentUser();
@@ -130,6 +132,7 @@ export class LayoutComponent {
     if (!this.isSystemAdmin) {
       this.subPopup = this.subs.consumePopup();   // set only right after login
       this.subs.refresh();                        // reload-safe banner state
+      this.onlineOrders.start();                  // sidebar badge for new online orders
       // Session-cached in the service (shareReplay), so this costs one request
       // per login, not one per navigation. It also swallows its own errors and
       // falls back to defaults — hence no error branch, just an empty name.

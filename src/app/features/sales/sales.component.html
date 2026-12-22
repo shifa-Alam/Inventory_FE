@@ -139,6 +139,11 @@
     <!-- LEFT: search + items -->
     <div class="left-col">
 
+      <!-- Billing an online (client portal) order -->
+      <div class="portal-banner" *ngIf="portalOrderId">
+        <span>📱 {{ 'sales.portal_banner' | translate: { id: portalOrderId } }}</span>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="dropPortalOrder()">{{ 'sales.portal_unlink' | translate }}</button>
+      </div>
       <!-- BILL TOOLBAR — hold / held bills / repeat last / discard -->
       <div class="bill-bar">
         <button type="button" class="bb-btn" (click)="holdBill()" [disabled]="!items.length" title="F6">

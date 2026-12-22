@@ -241,6 +241,21 @@ export class ProductsComponent implements OnInit {
     });
   }
 
+  /** Show / hide this product in the client order portal (saved at once). */
+  togglePortal(show: boolean) {
+    const id = this.newProduct.id;
+    if (!id) return;
+    this.api.post('/portal-orders/visibility', { product_ids: [id], hidden: !show }).subscribe({
+      next: () => {
+        this.newProduct.portal_hidden = !show;
+        const row = this.products.find(p => p.id === id);
+        if (row) row.portal_hidden = !show;
+        this.toast.success(this.translate.instant(show ? 'products.portal_shown' : 'products.portal_hidden'));
+      },
+      error: () => {},
+    });
+  }
+
   private setPhoto(url: string | null) {
     this.newProduct.image_url = url;
     const row = this.products.find(p => p.id === this.newProduct.id);

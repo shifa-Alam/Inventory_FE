@@ -9,6 +9,7 @@ import { PaginatorComponent } from '../../shared/paginator/paginator.component';
 import { ToastService } from '../../shared/services/toast.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
 import { AuthService } from '../../core/services/auth.service';
+import { OnlineOrdersBadgeService } from '../online-orders/online-orders-badge.service';
 
 @Component({
   selector: 'app-customers',
@@ -33,12 +34,63 @@ export class CustomersComponent implements OnInit {
 
   /** Esc closes the open form modal — standard desktop expectation. */
   @HostListener('document:keydown.escape')
-  onEscape() { if (this.showForm) this.cancelForm(); }
+  onEscape() { if (this.portalFor) { this.closePortal(); return; } if (this.showForm) this.cancelForm(); }
   newCustomer = this.blankCustomer();
 
   constructor(private api: ApiService, private toast: ToastService,
               private confirmSvc: ConfirmService, public auth: AuthService,
-              private translate: TranslateService) {}
+              private translate: TranslateService, private online: OnlineOrdersBadgeService) {}
+
+  // ── Online order portal access (mobile + PIN) ─────────────
+  portalFor: any = null;
+  portalPin = '';
+  portalErr = '';
+  portalSaving = false;
+  portalShare = '';
+  portalLink = '';
+
+  openPortal(c: any) {
+    this.portalFor = c;
+    this.portalPin = '';
+    this.portalErr = '';
+    this.portalShare = '';
+    this.online.portalLink().subscribe(l => this.portalLink = l);
+  }
+
+  closePortal() { this.portalFor = null; this.portalPin = ''; this.portalShare = ''; }
+
+  randomPin() { this.portalPin = String(Math.floor(1000 + Math.random() * 9000)); this.portalErr = ''; }
+
+  savePortal(enabled: boolean) {
+    const c = this.portalFor;
+    const pin = this.portalPin.trim();
+    if (enabled && pin && !/^\d{4,6}$/.test(pin)) { this.portalErr = this.translate.instant('customers.portal_pin_rule'); return; }
+    if (enabled && !pin && !c.portal_enabled) { this.portalErr = this.translate.instant('customers.portal_pin_needed'); return; }
+    this.portalSaving = true;
+    this.api.post(`/portal-orders/customers/${c.id}`, { enabled, pin: enabled && pin ? pin : null }).subscribe({
+      next: () => {
+        this.portalSaving = false;
+        c.portal_enabled = enabled;
+        if (enabled && pin) {
+          this.portalShare = this.translate.instant('customers.portal_share_text',
+            { name: c.name, link: this.portalLink, phone: c.phone, pin });
+          this.portalPin = '';
+        } else {
+          this.toast.success(this.translate.instant(enabled ? 'customers.portal_saved' : 'customers.portal_off_done'));
+          if (!enabled) this.closePortal();
+        }
+      },
+      error: (e: any) => { this.portalSaving = false; this.portalErr = e?.error?.detail || ''; },
+    });
+  }
+
+  copyShare() {
+    (navigator.clipboard?.writeText(this.portalShare) ?? Promise.reject()).then(
+      () => this.toast.success(this.translate.instant('online_orders.link_copied')),
+      () => window.prompt('', this.portalShare));
+  }
+
+  whatsappUrl(): string { return 'https://wa.me/?text=' + encodeURIComponent(this.portalShare); }
 
   ngOnInit() { this.load(); }
 

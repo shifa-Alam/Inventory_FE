@@ -1,0 +1,120 @@
+<div class="page oo">
+  <div class="page-header">
+    <div>
+      <h2>{{ 'online_orders.title' | translate }}</h2>
+      <p class="sub">{{ 'online_orders.subtitle' | translate }}</p>
+    </div>
+    <div class="oo-head-btns">
+      <a *ngIf="auth.canManage()" class="btn btn-outline" routerLink="/online-products">⚙ {{ 'online_products.title' | translate }}</a>
+      <button class="btn btn-outline" type="button" (click)="load()">⟳ {{ 'common.refresh' | translate }}</button>
+    </div>
+  </div>
+
+  <!-- Portal link to share with customers -->
+  <div class="oo-link card">
+    <div class="oo-link-main">
+      <div class="oo-link-lbl">{{ 'online_orders.link_label' | translate }}</div>
+      <code data-latin>{{ portalLink }}</code>
+    </div>
+    <button class="btn btn-primary btn-sm" type="button" (click)="copyLink()">📋 {{ 'online_orders.copy' | translate }}</button>
+    <div class="oo-link-help">
+      {{ 'online_orders.link_help' | translate }}
+      <a *ngIf="auth.canManage()" routerLink="/customers">{{ 'online_orders.to_customers' | translate }} →</a>
+    </div>
+  </div>
+
+  <!-- What to buy -->
+  <div class="oo-short card" *ngIf="shortage.length">
+    <button type="button" class="oo-short-head" (click)="shortOpen = !shortOpen">
+      <span>🛒 {{ 'online_orders.to_buy' | translate: { n: shortage.length } }}</span>
+      <span>{{ shortOpen ? '▲' : '▼' }}</span>
+    </button>
+    <div *ngIf="shortOpen">
+      <table class="oo-table">
+        <thead><tr>
+          <th>{{ 'online_orders.product' | translate }}</th>
+          <th class="num">{{ 'online_orders.needed' | translate }}</th>
+          <th class="num">{{ 'online_orders.in_stock' | translate }}</th>
+          <th class="num">{{ 'online_orders.buy' | translate }}</th>
+        </tr></thead>
+        <tbody>
+          <tr *ngFor="let s of shortage">
+            <td>{{ s.name }} <small class="muted">({{ 'online_orders.n_orders' | translate: { n: s.orders } }})</small></td>
+            <td class="num">{{ s.needed | number:'1.0-2' }} {{ s.unit }}</td>
+            <td class="num">{{ s.stock | number:'1.0-2' }}</td>
+            <td class="num short">{{ s.short | number:'1.0-2' }} {{ s.unit }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <a *ngIf="auth.canManage()" class="btn btn-outline btn-sm oo-buy-btn" routerLink="/purchase">{{ 'online_orders.go_purchase' | translate }} →</a>
+    </div>
+  </div>
+
+  <div class="oo-tabs">
+    <button type="button" [class.on]="tab === 'OPEN'" (click)="setTab('OPEN')">{{ 'online_orders.tab_open' | translate }}</button>
+    <button type="button" [class.on]="tab === 'DELIVERED'" (click)="setTab('DELIVERED')">{{ 'online_orders.tab_delivered' | translate }}</button>
+    <button type="button" [class.on]="tab === 'CANCELLED'" (click)="setTab('CANCELLED')">{{ 'online_orders.tab_cancelled' | translate }}</button>
+    <button type="button" [class.on]="tab === ''" (click)="setTab('')">{{ 'online_orders.tab_all' | translate }}</button>
+  </div>
+
+  <div class="oo-empty card" *ngIf="!loading && !orders.length">
+    <div class="oo-empty-ico">📭</div>
+    {{ (tab === 'OPEN' ? 'online_orders.empty_open' : 'online_orders.empty') | translate }}
+  </div>
+  <div class="oo-empty" *ngIf="loading && !orders.length">{{ 'common.loading' | translate }}</div>
+
+  <div class="oo-order card" *ngFor="let o of orders" [class.is-new]="o.status === 'PENDING'">
+    <div class="oo-order-head">
+      <div class="oo-who">
+        <div class="oo-cust">{{ o.customer_name }} <span class="muted oo-id">#{{ o.id }}</span></div>
+        <div class="muted oo-meta">
+          <span *ngIf="o.customer_phone" data-latin>{{ o.customer_phone }}</span>
+          · {{ o.created_at | date:'d MMM, h:mm a' }}
+        </div>
+      </div>
+      <span class="oo-pill" [ngClass]="'st-' + o.status">{{ ('online_orders.status_' + o.status) | translate }}</span>
+    </div>
+
+    <div class="oo-tags">
+      <span class="oo-tag" *ngIf="o.need_by">📅 {{ 'online_orders.need_by' | translate }}: <b>{{ o.need_by | date:'d MMM' }}</b></span>
+      <span class="oo-tag warn" *ngIf="(o.status === 'PENDING' || o.status === 'CONFIRMED') && shortLines(o)">⚠ {{ 'online_orders.short_lines' | translate: { n: shortLines(o) } }}</span>
+      <span class="oo-tag" *ngIf="o.cancelled_by_customer">{{ 'online_orders.cancelled_by_customer' | translate }}</span>
+      <a class="oo-tag link" *ngIf="o.sale_id" [routerLink]="['/invoice', o.sale_id]">🧾 {{ 'online_orders.view_invoice' | translate }}</a>
+    </div>
+    <div class="oo-note" *ngIf="o.note">📝 {{ o.note }}</div>
+
+    <table class="oo-table">
+      <thead><tr>
+        <th>{{ 'online_orders.product' | translate }}</th>
+        <th class="num">{{ 'online_orders.wants' | translate }}</th>
+        <th class="num" *ngIf="o.status === 'PENDING' || o.status === 'CONFIRMED'">{{ 'online_orders.in_stock' | translate }}</th>
+      </tr></thead>
+      <tbody>
+        <tr *ngFor="let it of o.items" [class.is-short]="it.short > 0 && (o.status === 'PENDING' || o.status === 'CONFIRMED')">
+          <td>{{ it.name }}</td>
+          <td class="num"><b>{{ it.quantity | number:'1.0-2' }}</b> {{ it.unit }}</td>
+          <td class="num" *ngIf="o.status === 'PENDING' || o.status === 'CONFIRMED'">
+            {{ it.stock | number:'1.0-2' }}
+            <div class="short" *ngIf="it.short > 0">{{ 'online_orders.buy_n' | translate: { n: (it.short | number:'1.0-2') } }}</div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="oo-actions" *ngIf="o.status === 'PENDING' || o.status === 'CONFIRMED'">
+      <button *ngIf="o.status === 'PENDING'" class="btn btn-outline btn-sm" type="button" [disabled]="busy === o.id"
+              (click)="setStatus(o, 'CONFIRMED')">✓ {{ 'online_orders.confirm' | translate }}</button>
+      <button class="btn btn-primary btn-sm" type="button" (click)="bill(o)">🧾 {{ 'online_orders.bill' | translate }}</button>
+      <button class="btn btn-outline btn-sm" type="button" [disabled]="busy === o.id"
+              (click)="setStatus(o, 'DELIVERED', 'online_orders.ask_delivered')">{{ 'online_orders.mark_delivered' | translate }}</button>
+      <button class="btn btn-danger btn-sm" type="button" [disabled]="busy === o.id"
+              (click)="setStatus(o, 'CANCELLED', 'online_orders.ask_cancel')">{{ 'online_orders.cancel' | translate }}</button>
+    </div>
+  </div>
+
+  <div class="oo-pager" *ngIf="pages > 1">
+    <button class="btn btn-outline btn-sm" type="button" [disabled]="page <= 1" (click)="go(page - 1)">←</button>
+    <span>{{ page }} / {{ pages }}</span>
+    <button class="btn btn-outline btn-sm" type="button" [disabled]="page >= pages" (click)="go(page + 1)">→</button>
+  </div>
+</div>

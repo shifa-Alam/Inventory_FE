@@ -1,0 +1,35 @@
+.op { max-width: 1000px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.muted { color: var(--text-muted); }
+.op-filters { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 14px; margin-bottom: 8px; }
+.op-filters input { flex: 1 1 220px; }
+.op-filters select { flex: 0 1 200px; }
+.op-bulk { display: flex; gap: 8px; flex-basis: 100%; }
+.op-hint { font-size: 13px; color: var(--text-muted); margin: 6px 2px 12px; }
+.op-list { display: flex; flex-direction: column; gap: 8px; }
+.op-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto 170px 130px; gap: 12px; align-items: center; padding: 10px 14px; }
+.op-row.off { opacity: .7; }
+.op-row.off .op-name b { text-decoration: none; }
+.op-thumb { width: 48px; height: 48px; border-radius: 10px; background: var(--surface-active); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.op-thumb img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.op-name { min-width: 0; }
+.op-name b { display: block; overflow: hidden; text-overflow: ellipsis; }
+.op-name small { color: var(--text-muted); font-size: 12px; }
+.op-field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--text-muted); }
+.op-field select, .op-field input { height: 36px; font-size: 14px; }
+.op-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; position: relative; user-select: none; }
+.op-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.op-slider { width: 42px; height: 24px; border-radius: 99px; background: #c9cfd8; position: relative; transition: background .15s; flex: none; }
+.op-slider::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.op-switch input:checked + .op-slider { background: #1d7f45; }
+.op-switch input:checked + .op-slider::after { transform: translateX(18px); }
+.op-switch input:focus-visible + .op-slider { box-shadow: 0 0 0 3px var(--primary-ring); }
+.op-switch-lbl { font-size: 13px; font-weight: 600; min-width: 44px; }
+.op-empty { text-align: center; padding: 30px; color: var(--text-muted); }
+.op-pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 16px 0; }
+@media (max-width: 760px) {
+  .op-row { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .op-row .op-field { grid-column: span 3; flex-direction: row; align-items: center; justify-content: space-between; }
+  .op-row .op-field select, .op-row .op-field input { width: 55%; }
+  .op-thumb { width: 44px; height: 44px; }
+}

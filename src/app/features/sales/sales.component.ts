@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, DestroyRef, inject, HostListener, ViewChild, ViewChildren, QueryList, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { Subject, EMPTY, forkJoin, of } from 'rxjs';
@@ -33,6 +33,10 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChildren('dpItem') dpItems!: QueryList<ElementRef<HTMLElement>>;
 
   customer_id: number = 0;
+  /** Set while billing an online (client portal) order — sent with the sale
+   *  so the order is marked delivered and linked to this invoice. */
+  portalOrderId: number | null = null;
+  private route = inject(ActivatedRoute);
   paid_amount: number = 0;
   payment_method = 'CASH';
   discount: number = 0;
@@ -178,6 +182,8 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
       this.applyState(saved);
       this.toast.info(this.translate.instant('sales.draft_restored', { n: saved.items.length }));
     }
+    const portalOrder = +(this.route.snapshot.queryParamMap.get('portal_order') || 0);
+    if (portalOrder) this.loadPortalOrder(portalOrder);
     this.autosaveTimer = setInterval(() => this.autosave(), 1500);
     this.searchSubject.pipe(
       debounceTime(300),
@@ -968,6 +974,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.delivery_date) {
       payload.delivery_date = this.delivery_date;
     }
+    if (this.portalOrderId) payload.portal_order_id = this.portalOrderId;
 
     this.saving = true;
     this.toast.startSaving();
@@ -1021,6 +1028,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Clear the screen for the next bill (does not touch held bills). */
   resetBill() {
+    this.portalOrderId = null;
     this.sheetOpen = false;
     this.paid_amount = 0;
     this.payment_method = 'CASH';
@@ -1152,6 +1160,57 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
     const c = this.selectedCustomer;
     return Math.max(0, +(c?.credit_limit || 0) - +(c?.current_due || 0));
   }
+
+  // ── Online (client portal) order → bill ───────────────────
+  /** Open an online order on the billing screen: its customer (so the tier
+   *  price applies), its products and quantities (capped to stock), and its
+   *  need-by date. The bill on screen, if any, is held first. */
+  private loadPortalOrder(id: number) {
+    this.router.navigate([], { queryParams: {}, replaceUrl: true });
+    this.api.get(`/portal-orders/${id}`).subscribe({
+      next: (o: any) => {
+        if (o.status !== 'PENDING' && o.status !== 'CONFIRMED') {
+          this.toast.warning(this.translate.instant('sales.portal_closed', { id }));
+          return;
+        }
+        forkJoin([
+          this.api.get(`/customers/${o.customer_id}`),
+          forkJoin((o.items as any[]).map(i => this.api.get(`/products/${i.product_id}`).pipe(catchError(() => of(null))))),
+        ]).subscribe(([cust, products]: any) => {
+          if (this.items.length) {
+            this.drafts.hold(this.captureState(), this.payable);
+            this.heldBills = this.drafts.listHeld();
+          }
+          this.resetBill();
+          this.pickCustomer(cust);
+          let short = 0;
+          (o.items as any[]).forEach((it, k) => {
+            const p = products[k];
+            if (!p || p.is_active === false) { short++; return; }
+            const line: any = this.newLine(p);
+            this.applyLineUnits(line, p);
+            if (it.unit_id && (line.unitOptions || []).some((u: any) => u.id === it.unit_id)) {
+              line.unit_id = it.unit_id;
+              line.factor = this.lineFactor(line);
+              line.unit_label = this.unitsMap[it.unit_id] || '';
+            }
+            const max = this.maxUnitQty(line);
+            if (max < +it.quantity) short++;
+            line.quantity = Math.min(+it.quantity, max);
+            if (line.quantity <= 0) return;
+            this.items.push(line);
+          });
+          if (o.need_by && o.need_by >= localDateStr()) this.delivery_date = o.need_by;
+          this.portalOrderId = o.id;
+          if (short) this.toast.warning(this.translate.instant('sales.portal_short', { n: short }));
+          else this.toast.info(this.translate.instant('sales.portal_loaded', { id: o.id }));
+        });
+      },
+      error: () => {},
+    });
+  }
+
+  dropPortalOrder() { this.portalOrderId = null; }
 
   private goToInvoice(id: number, autoPrint: boolean): void {
     this.router.navigate(['/invoice', id], autoPrint ? { queryParams: { print: '1' } } : {});

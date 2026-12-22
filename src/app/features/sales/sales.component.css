@@ -829,3 +829,8 @@ input.below-cost { border-color: var(--danger, #dc2626) !important; color: var(-
 .qb-btn.has-img { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; }
 .qb-btn.has-img .qb-thumb { grid-row: 1 / span 2; }
 .qb-thumb { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: var(--bg-alt, #f1f5f9); }
+
+/* Billing an online order */
+.portal-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  background: var(--primary-light); color: var(--primary-dark); border: 1px solid var(--primary-mid);
+  border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-weight: 600; font-size: 14px; }

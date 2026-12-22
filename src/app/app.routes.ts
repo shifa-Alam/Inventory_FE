@@ -15,6 +15,13 @@ export const routes: Routes = [
         loadComponent: () => import('./features/login/login.component').then(m => m.LoginComponent),
     },
 
+    // Client order portal — customers log in with mobile + PIN (own session,
+    // no staff guard). Phone-first page outside the POS layout.
+    {
+        path: 'order/:shop',
+        loadComponent: () => import('./features/portal/portal.component').then(m => m.PortalComponent),
+    },
+
     {
         path: '',
         component: LayoutComponent,
@@ -40,6 +47,8 @@ export const routes: Routes = [
             { path: 'sale-return', loadComponent: () => import('./features/sale-return/sale-return.component').then(m => m.SaleReturnComponent) },
             { path: 'product-waste', loadComponent: () => import('./features/product-waste/product-waste.component').then(m => m.ProductWasteComponent) },
             { path: 'stock-count', loadComponent: () => import('./features/stock-count/stock-count.component').then(m => m.StockCountComponent) },
+            { path: 'online-orders', loadComponent: () => import('./features/online-orders/online-orders.component').then(m => m.OnlineOrdersComponent) },
+            { path: 'online-products', loadComponent: () => import('./features/online-products/online-products.component').then(m => m.OnlineProductsComponent) },
             { path: 'bulk-price', loadComponent: () => import('./features/bulk-price/bulk-price.component').then(m => m.BulkPriceComponent) },
             { path: 'barcode-labels', loadComponent: () => import('./features/barcode-labels/barcode-labels.component').then(m => m.BarcodeLabelsComponent) },
             { path: 'day-close', loadComponent: () => import('./features/day-close/day-close.component').then(m => m.DayCloseComponent) },
