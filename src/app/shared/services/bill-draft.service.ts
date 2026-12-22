@@ -9,6 +9,8 @@ export interface BillState {
   paid_amount: number;
   payment_method: string;
   delivery_date: string;
+  /** Online (client portal) order this bill is for — survives reload/hold. */
+  portal_order_id?: number | null;
 }
 
 export interface HeldBill {

@@ -51,3 +51,18 @@
 }
 
 .oo-head-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.st-PARTIAL { background: #fdf1e3; color: #9a4b00; }
+.oo-alert { display: flex; align-items: center; gap: 8px; margin: -4px 0 12px; font-size: 14px; cursor: pointer; }
+.oo-alert input { width: 18px; height: 18px; }
+.oo-sgroup { margin-bottom: 14px; }
+.oo-sgroup-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 600; }
+.oo-shelp { font-size: 12px; margin: 0 0 12px; }
+.oo-snote { font-size: 12px; color: #9a4b00; margin-top: 2px; }
+.oo-table s { margin-right: 4px; }
+.oo-table tr.is-zero td { opacity: .55; }
+.oo-table .ok { color: #1d7f45; font-weight: 700; }
+.oo-qty { width: 76px; height: 32px; text-align: right; padding: 0 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: inherit; }
+.oo-reason { width: 100%; min-width: 140px; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: inherit; }
+.oo-edit-help { flex-basis: 100%; font-size: 12px; }
+.pack-sheet { display: none; }

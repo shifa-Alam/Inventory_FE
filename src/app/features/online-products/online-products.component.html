@@ -18,6 +18,9 @@
       <option value="true">{{ 'online_products.only_on' | translate }}</option>
       <option value="false">{{ 'online_products.only_off' | translate }}</option>
     </select>
+    <label class="op-check">
+      <input type="checkbox" [(ngModel)]="noPhoto" (ngModelChange)="filter()"> 📷 {{ 'online_products.no_photo' | translate }}
+    </label>
     <div class="op-bulk" *ngIf="categoryId">
       <button type="button" class="btn btn-outline btn-sm" (click)="bulk(true)">{{ 'online_products.bulk_on' | translate }}</button>
       <button type="button" class="btn btn-outline btn-sm" (click)="bulk(false)">{{ 'online_products.bulk_off' | translate }}</button>
@@ -25,13 +28,18 @@
   </div>
 
   <p class="op-hint">💡 {{ 'online_products.hint' | translate }}</p>
+  <div class="op-photo-tip" *ngIf="missingPhotos && !noPhoto">
+    📷 {{ 'online_products.missing_photos' | translate: { n: missingPhotos } }}
+    <button type="button" class="btn btn-outline btn-sm" (click)="showMissing()">{{ 'online_products.show_them' | translate }}</button>
+  </div>
 
   <div class="op-list">
     <div class="op-row card" *ngFor="let r of rows" [class.off]="!r.show">
-      <div class="op-thumb">
+      <label class="op-thumb" [class.busy]="photoBusy === r.id" [title]="'online_products.photo_tap' | translate">
         <img *ngIf="r.image_url" [src]="r.image_url | assetUrl" alt="">
-        <span *ngIf="!r.image_url">📦</span>
-      </div>
+        <span *ngIf="!r.image_url">📷<small>{{ 'online_products.add_photo' | translate }}</small></span>
+        <input type="file" accept="image/*" hidden (change)="onPhoto(r, $event)">
+      </label>
       <div class="op-name">
         <b>{{ r.name }}</b>
         <small *ngIf="r.show && unitName(r)">

@@ -1011,6 +1011,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
       paid_amount: +this.paid_amount || 0,
       payment_method: this.payment_method,
       delivery_date: this.delivery_date,
+      portal_order_id: this.portalOrderId,
     };
   }
 
@@ -1022,6 +1023,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.paid_amount = s.paid_amount || 0;
     this.payment_method = s.payment_method || 'CASH';
     this.delivery_date = s.delivery_date || localDateStr();
+    this.portalOrderId = s.portal_order_id ?? null;
     this.cashReceived = null;
     this.loadLastSale(this.selectedCustomer);
   }
@@ -1169,13 +1171,13 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.router.navigate([], { queryParams: {}, replaceUrl: true });
     this.api.get(`/portal-orders/${id}`).subscribe({
       next: (o: any) => {
-        if (o.status !== 'PENDING' && o.status !== 'CONFIRMED') {
+        if (o.status !== 'PENDING' && o.status !== 'CONFIRMED' && o.status !== 'PARTIAL') {
           this.toast.warning(this.translate.instant('sales.portal_closed', { id }));
           return;
         }
         forkJoin([
           this.api.get(`/customers/${o.customer_id}`),
-          forkJoin((o.items as any[]).map(i => this.api.get(`/products/${i.product_id}`).pipe(catchError(() => of(null))))),
+          forkJoin((o.items = (o.items as any[]).filter(i => (i.remaining ?? i.quantity) > 0)).map((i: any) => this.api.get(`/products/${i.product_id}`).pipe(catchError(() => of(null))))),
         ]).subscribe(([cust, products]: any) => {
           if (this.items.length) {
             this.drafts.hold(this.captureState(), this.payable);
@@ -1195,8 +1197,9 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
               line.unit_label = this.unitsMap[it.unit_id] || '';
             }
             const max = this.maxUnitQty(line);
-            if (max < +it.quantity) short++;
-            line.quantity = Math.min(+it.quantity, max);
+            const want = +(it.remaining ?? it.quantity);
+            if (max < want) short++;
+            line.quantity = Math.min(want, max);
             if (line.quantity <= 0) return;
             this.items.push(line);
           });

@@ -129,3 +129,25 @@
 
 .pt-min { font-size: 12px; color: #8a5a00; font-weight: 600; margin-top: 2px; }
 small.pt-min { display: block; }
+
+.st-part { background: #fdf1e3; color: #9a4b00; }
+.pt-install { display: flex; align-items: center; gap: 8px; background: #eaf1ff; border: 1px solid #c9dafc; border-radius: 12px;
+  padding: 8px 10px; margin: 0 0 12px; font-size: 14px; }
+.pt-install span { flex: 1; }
+.pt-x { background: none; border: none; font-size: 16px; color: #64748b; padding: 4px 6px; cursor: pointer; }
+.pt-freq { margin: 0 0 14px; }
+.pt-freq-title { font-weight: 700; font-size: 15px; margin: 0 0 8px; }
+.pt-freq-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
+.pt-fcard { flex: none; width: 118px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px;
+  display: flex; flex-direction: column; gap: 6px; scroll-snap-align: start; }
+.pt-fcard.in-cart { border-color: #1d4ed8; box-shadow: 0 0 0 1px #1d4ed8 inset; }
+.pt-fimg { height: 70px; border-radius: 8px; background: #eef3fb; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; font-size: 26px; font-weight: 700; color: #6b8bd6; cursor: pointer; }
+.pt-fimg img { width: 100%; height: 100%; object-fit: cover; }
+.pt-fname { font-size: 13px; font-weight: 600; line-height: 1.25; height: 2.5em; overflow: hidden; }
+.pt-fcard .pt-add { margin-top: auto; }
+.pt-step-sm span { flex: 1; text-align: center; font-weight: 700; color: #fff; }
+.pt-edit { display: block; color: #9a4b00; font-size: 12px; }
+.pt-got { display: block; color: #1d4ed8; font-size: 12px; }
+.pt-order-line.is-zero { opacity: .55; text-decoration: line-through; }
+.pt-edited { font-size: 12px; color: #9a4b00; margin-top: 4px; }

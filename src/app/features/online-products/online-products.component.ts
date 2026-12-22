@@ -10,6 +10,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
 import { AssetUrlPipe } from '../../shared/pipes/asset-url.pipe';
+import { shrinkImage } from '../../shared/utils/image.utils';
 
 /** Which products customers can order online, in which unit (e.g. Box of 42)
  *  and the minimum quantity per order. Every change saves at once. */
@@ -32,6 +33,11 @@ export class OnlineProductsComponent implements OnInit {
   q = '';
   categoryId: number | null = null;
   show: '' | 'true' | 'false' = '';
+  /** Only products without a photo (customers pick by picture). */
+  noPhoto = false;
+  /** How many products customers can see that have no photo yet. */
+  missingPhotos = 0;
+  photoBusy: number | null = null;
   page = 1;
   total = 0;
   readonly pageSize = 30;
@@ -45,6 +51,7 @@ export class OnlineProductsComponent implements OnInit {
     });
     this.search$.pipe(debounceTime(300)).subscribe(() => { this.page = 1; this.load(); });
     this.load();
+    this.countMissing();
   }
 
   onSearch() { this.search$.next(); }
@@ -55,6 +62,7 @@ export class OnlineProductsComponent implements OnInit {
     if (this.q.trim()) params.q = this.q.trim();
     if (this.categoryId) params.category_id = this.categoryId;
     if (this.show) params.show = this.show;
+    if (this.noPhoto) params.no_photo = true;
     this.loading = true;
     this.api.get('/portal-orders/products', params).subscribe({
       next: (r: any) => {
@@ -67,6 +75,37 @@ export class OnlineProductsComponent implements OnInit {
   }
 
   get pages() { return Math.max(1, Math.ceil(this.total / this.pageSize)); }
+  countMissing() {
+    this.api.get('/portal-orders/products', { show: true, no_photo: true, page: 1, page_size: 1 }).subscribe({
+      next: (r: any) => this.missingPhotos = r.total || 0, error: () => {},
+    });
+  }
+
+  showMissing() { this.noPhoto = true; this.show = 'true'; this.filter(); }
+
+  /** Pick / take a photo right from the row (shrunk on the phone first). */
+  async onPhoto(r: any, ev: Event) {
+    const input = ev.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    this.photoBusy = r.id;
+    let blob: Blob;
+    try { blob = await shrinkImage(file, 480); }
+    catch { this.photoBusy = null; this.toast.error(this.translate.instant('products.photo_bad')); return; }
+    const form = new FormData();
+    form.append('file', blob, 'photo.jpg');
+    this.api.post(`/products/${r.id}/image`, form).subscribe({
+      next: (res: any) => {
+        this.photoBusy = null;
+        r.image_url = res.image_url;
+        this.toast.success(this.translate.instant('online_products.photo_saved'));
+        this.countMissing();
+      },
+      error: () => { this.photoBusy = null; },
+    });
+  }
+
   go(p: number) { this.page = p; this.load(); }
 
   unitName(r: any): string { return (r.units || []).find((u: any) => u.id === r.unit_id)?.name || ''; }

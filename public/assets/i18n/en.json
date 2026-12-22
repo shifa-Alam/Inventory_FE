@@ -1978,7 +1978,19 @@
     "pack": "1 {{unit}} = {{n}} {{base}}",
     "min": "Minimum {{n}} {{unit}}",
     "min_raised": "Minimum order is {{n}} {{unit}}",
-    "err_min": "Minimum order for {{name}} is {{n}} {{unit}}"
+    "err_min": "Minimum order for {{name}} is {{n}} {{unit}}",
+    "whole_only": "{{unit}} can only be ordered in whole numbers",
+    "err_unavailable_named": "No longer available, removed from your list: {{names}}. Check the list and send again.",
+    "err_whole": "{{name}}: order whole {{unit}} only (no fractions).",
+    "status_PARTIAL": "Part delivered",
+    "frequent": "Your usual products",
+    "install": "Add to home screen",
+    "install_tip": "Put this shop on your home screen to order in one tap",
+    "install_btn": "Add",
+    "install_ios": "In Safari tap Share (⬆) then 'Add to Home Screen'",
+    "shop_changed": "Shop changed {{from}} → {{to}}",
+    "got_rest": "Got {{got}}, {{rest}} {{unit}} coming",
+    "order_edited": "The shop changed this order"
   },
   "online_orders": {
     "title": "Online orders",
@@ -2017,7 +2029,29 @@
     "cancel": "Cancel",
     "ask_delivered": "Mark order #{{id}} delivered without making a bill here?",
     "ask_cancel": "Cancel order #{{id}}? The customer will see it as cancelled.",
-    "status_saved": "Order updated"
+    "status_saved": "Order updated",
+    "status_PARTIAL": "Part delivered",
+    "given": "Given",
+    "owed_n": "{{n}} owed",
+    "bill_rest": "Bill the rest",
+    "close_rest": "Close the rest",
+    "ask_close_rest": "Close order #{{id}}? What is still owed will be dropped.",
+    "edit": "Edit",
+    "edit_saved": "Order updated",
+    "edited": "Changed by shop",
+    "reason": "Reason (customer sees it)",
+    "reason_ph": "e.g. size discontinued",
+    "edit_help": "Set 0 to drop a line. The customer sees the change and your reason.",
+    "pack_list": "Packing list",
+    "pack_none": "No confirmed orders to pack",
+    "packed_by": "Packed by",
+    "alerts": "Sound + notification for new orders (this device)",
+    "notify_blocked": "notifications are blocked in this browser",
+    "notify_title": "📱 New online order",
+    "notify_body": "{{n}} new order(s)",
+    "no_supplier": "No previous supplier",
+    "make_purchase": "Make purchase ({{n}})",
+    "purchase_help": "Opens New Purchase filled in with the shortage and last price. Check and save."
   },
   "online_products": {
     "title": "Online products",
@@ -2043,6 +2077,12 @@
     "min": "Minimum order",
     "no_min": "No minimum",
     "empty": "No products found",
-    "saved": "Saved"
+    "saved": "Saved",
+    "no_photo": "No photo",
+    "missing_photos": "{{n}} products customers can see have no photo. Customers pick by picture.",
+    "show_them": "Show them",
+    "add_photo": "Add",
+    "photo_tap": "Tap to add / change photo",
+    "photo_saved": "Photo saved"
   }
 }

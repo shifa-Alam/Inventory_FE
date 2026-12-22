@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, DestroyRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, DestroyRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -6,6 +6,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { environment } from '../../../environments/environment';
 import { PortalApiService } from './portal-api.service';
 import { LanguageService } from '../../core/services/language.service';
 import { AssetUrlPipe } from '../../shared/pipes/asset-url.pipe';
@@ -14,7 +15,7 @@ import { localDateStr } from '../../shared/utils/date.utils';
 type View = 'loading' | 'login' | 'catalog' | 'cart' | 'orders' | 'done' | 'noshop';
 
 interface CartLine { id: number; name: string; image_url: string | null; unit: string | null; qty: number;
-  min?: number | null; pack?: number | null; base_unit?: string | null; }
+  min?: number | null; pack?: number | null; base_unit?: string | null; whole?: boolean; }
 
 /**
  * Client order portal (route /order/:shop) — a customer such as a pharmacy
@@ -76,10 +77,31 @@ export class PortalComponent implements OnInit, OnDestroy {
 
   readonly today = localDateStr();
 
+  /** Products this customer takes most often (top of the catalog). */
+  frequent: any[] = [];
+  private frequentLoaded = false;
+
+  // ── Add to home screen ────────────────────────────────────
+  private installEvt: any = null;
+  canInstall = false;
+  readonly isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  readonly standalone = matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+  installHintOff = localStorage.getItem('portal.install.off') === '1';
+  private manifestEl: HTMLLinkElement | null = null;
+  private manifestOrig = '';
+  private onInstallable = (e: Event) => { e.preventDefault(); this.installEvt = e; this.canInstall = true; };
+
   ngOnInit() {
     document.body.classList.add('portal-body');
     this.shop = this.route.snapshot.paramMap.get('shop') || '';
-    this.loadCart();
+    // Installing from here should make a "<shop> order" icon that opens this
+    // page, not the staff POS — point the page at the shop's own manifest.
+    this.manifestEl = document.querySelector('link[rel="manifest"]');
+    if (this.manifestEl) {
+      this.manifestOrig = this.manifestEl.getAttribute('href') || '';
+      this.manifestEl.setAttribute('href', `${environment.apiUrl}/portal/shop/${encodeURIComponent(this.shop)}/manifest`);
+    }
+    window.addEventListener('beforeinstallprompt', this.onInstallable);
     this.search$.pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.loadProducts(true));
 
@@ -88,7 +110,7 @@ export class PortalComponent implements OnInit, OnDestroy {
         this.shopInfo = s;
         document.title = s.name;
         this.api.get('/me').subscribe({
-          next: (m) => { this.me = m; this.enterCatalog(); },
+          next: (m) => { this.setMe(m); this.enterCatalog(); },
           error: () => { this.view = 'login'; },
         });
       },
@@ -96,7 +118,31 @@ export class PortalComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnDestroy() { document.body.classList.remove('portal-body'); clearTimeout(this.msgTimer); }
+  ngOnDestroy() {
+    document.body.classList.remove('portal-body');
+    clearTimeout(this.msgTimer);
+    window.removeEventListener('beforeinstallprompt', this.onInstallable);
+    if (this.manifestEl) this.manifestEl.setAttribute('href', this.manifestOrig);
+  }
+
+  /** Show the "put on home screen" tip (Android prompt, or iPhone steps). */
+  get showInstall(): boolean { return !this.standalone && (this.canInstall || this.isIos); }
+
+  install() {
+    this.menuOpen = false;
+    if (this.installEvt) {
+      this.installEvt.prompt();
+      this.installEvt.userChoice?.finally(() => { this.installEvt = null; this.canInstall = false; });
+      return;
+    }
+    if (this.isIos) {
+      this.msg = this.translate.instant('portal.install_ios');
+      clearTimeout(this.msgTimer);
+      this.msgTimer = setTimeout(() => this.msg = '', 7000);
+    }
+  }
+
+  hideInstallHint() { this.installHintOff = true; localStorage.setItem('portal.install.off', '1'); }
 
   // ── Login ─────────────────────────────────────────────────
   login() {
@@ -111,7 +157,7 @@ export class PortalComponent implements OnInit, OnDestroy {
     this.api.post('/login', { shop: this.shop, phone, pin }).subscribe({
       next: () => {
         this.api.get('/me').subscribe({
-          next: (m) => { this.loggingIn = false; this.me = m; this.pin = ''; this.enterCatalog(); },
+          next: (m) => { this.loggingIn = false; this.setMe(m); this.pin = ''; this.enterCatalog(); },
           error: () => { this.loggingIn = false; this.loginError = this.translate.instant('portal.err_cookie'); },
         });
       },
@@ -127,7 +173,46 @@ export class PortalComponent implements OnInit, OnDestroy {
     this.menuOpen = false;
     this.api.post('/logout').subscribe({ complete: () => {}, error: () => {} });
     this.me = null;
+    this.cart = {};
+    this.frequent = []; this.frequentLoaded = false;
     this.view = 'login';
+  }
+
+  /** Logged-in customer known → load *their* cart (one phone may be shared). */
+  private setMe(m: any) {
+    this.me = m;
+    try { localStorage.removeItem('portal.cart.' + this.shop); } catch { /* old shared key */ }
+    this.loadCart();
+  }
+
+  // ── Phone Back button ─────────────────────────────────────
+  // Cart / my orders / done are screens inside one page. Each gets a history
+  // entry so the phone's Back returns to the product list instead of leaving
+  // the portal. Moving between those screens replaces the entry, so one Back
+  // always lands on the list.
+  private goSub(v: View) {
+    const st = { ...(history.state || {}), pv: v };
+    if (history.state?.pv) history.replaceState(st, '');
+    else history.pushState(st, '');
+    this.view = v;
+    this.menuOpen = false;
+    window.scrollTo(0, 0);
+  }
+
+  /** ← in the top bar and "add more" links: same as the phone's Back. */
+  backToList() {
+    if (history.state?.pv) history.back();
+    else this.enterCatalog();
+  }
+
+  @HostListener('window:popstate', ['$event'])
+  onPop(ev: PopStateEvent) {
+    if (!this.me) return;
+    const pv = ev.state?.pv;
+    this.menuOpen = false;
+    if (pv === 'orders') this.openOrders(false);
+    else if (pv === 'cart') { this.view = 'cart'; }
+    else this.enterCatalog();
   }
 
   private sessionLost(e: any): boolean {
@@ -142,6 +227,10 @@ export class PortalComponent implements OnInit, OnDestroy {
       this.api.get('/categories').subscribe({ next: (c) => this.categories = c || [], error: (e) => this.sessionLost(e) });
     }
     if (!this.products.length) this.loadProducts(true);
+    if (!this.frequentLoaded) {
+      this.frequentLoaded = true;
+      this.api.get('/frequent').subscribe({ next: (f) => this.frequent = f || [], error: () => {} });
+    }
   }
 
   pickCategory(id: number | null) { this.categoryId = id; this.loadProducts(true); }
@@ -164,7 +253,7 @@ export class PortalComponent implements OnInit, OnDestroy {
   more() { this.page++; this.loadProducts(false); }
 
   // ── Cart ──────────────────────────────────────────────────
-  private cartKey() { return 'portal.cart.' + this.shop; }
+  private cartKey() { return `portal.cart.${this.shop}.${this.me?.id ?? ''}`; }
   private loadCart() {
     try { this.cart = JSON.parse(localStorage.getItem(this.cartKey()) || '{}') || {}; } catch { this.cart = {}; }
   }
@@ -178,8 +267,11 @@ export class PortalComponent implements OnInit, OnDestroy {
     const cur = this.cart[p.id];
     return { id: p.id, name: p.name, image_url: p.image_url ?? cur?.image_url ?? null, unit: p.unit ?? cur?.unit ?? null,
       min: p.min_qty ?? p.min ?? cur?.min ?? null, pack: p.pack ?? cur?.pack ?? null,
-      base_unit: p.base_unit ?? cur?.base_unit ?? null, qty };
+      base_unit: p.base_unit ?? cur?.base_unit ?? null, whole: p.whole ?? cur?.whole ?? false, qty };
   }
+
+  /** Boxes / cartons are ordered whole. */
+  isWhole(p: any): boolean { return !!(p.whole ?? this.cart[p.id]?.whole); }
 
   private minOf(p: any): number { return +(p.min_qty ?? p.min ?? this.cart[p.id]?.min ?? 0) || 0; }
 
@@ -196,7 +288,13 @@ export class PortalComponent implements OnInit, OnDestroy {
 
   setQty(p: any, v: any, el?: HTMLInputElement) {
     let n = Math.round((parseFloat(String(v).replace(/[০-৯]/g, d => String('০১২৩৪৫৬৭৮৯'.indexOf(d)))) || 0) * 100) / 100;
-    if (n <= 0) { delete this.cart[p.id]; this.saveCart(); return; }
+    if (this.isWhole(p) && n !== Math.round(n)) {
+      n = Math.max(1, Math.round(n));
+      this.msg = this.translate.instant('portal.whole_only', { unit: p.unit || '' });
+      clearTimeout(this.msgTimer);
+      this.msgTimer = setTimeout(() => this.msg = '', 3000);
+    }
+    if (n <= 0) { delete this.cart[p.id]; this.saveCart(); if (el) el.value = ''; return; }
     const min = this.minOf(p);
     if (n < min) {
       n = min;
@@ -213,7 +311,7 @@ export class PortalComponent implements OnInit, OnDestroy {
 
   remove(id: number) { delete this.cart[id]; this.saveCart(); }
 
-  openCart() { this.sendError = ''; this.view = 'cart'; window.scrollTo(0, 0); }
+  openCart() { this.sendError = ''; this.goSub('cart'); }
 
   needByDate(): string | null {
     if (this.needBy === 'today') return this.today;
@@ -240,13 +338,23 @@ export class PortalComponent implements OnInit, OnDestroy {
         this.lastOrder = o;
         this.cart = {}; this.saveCart();
         this.note = ''; this.needBy = 'none'; this.pickDate = '';
-        this.view = 'done';
-        window.scrollTo(0, 0);
+        this.goSub('done');
       },
       error: (e) => {
         this.sending = false;
         if (this.sessionLost(e)) return;
         const d = e?.error?.detail || '';
+        if (d && typeof d === 'object' && d.code === 'unavailable') {
+          // Hidden / removed since it went into the cart: drop it and say which.
+          for (const id of d.product_ids || []) delete this.cart[id];
+          this.saveCart();
+          this.sendError = this.translate.instant('portal.err_unavailable_named', { names: (d.names || []).join(', ') });
+          return;
+        }
+        if (d && typeof d === 'object' && d.code === 'whole_qty') {
+          this.sendError = this.translate.instant('portal.err_whole', { name: d.name, unit: d.unit || '' });
+          return;
+        }
         if (d && typeof d === 'object' && d.code === 'min_qty') {
           this.sendError = this.translate.instant('portal.err_min', { name: d.name, n: d.min, unit: d.unit || '' });
           const l = this.cart[d.product_id];
@@ -262,10 +370,9 @@ export class PortalComponent implements OnInit, OnDestroy {
   }
 
   // ── Orders ────────────────────────────────────────────────
-  openOrders() {
-    this.menuOpen = false;
-    this.view = 'orders';
-    window.scrollTo(0, 0);
+  openOrders(push = true) {
+    if (push) this.goSub('orders');
+    else { this.view = 'orders'; this.menuOpen = false; window.scrollTo(0, 0); }
     this.loadingOrders = true;
     this.api.get('/orders').subscribe({
       next: (o) => { this.orders = o || []; this.loadingOrders = false; },
@@ -295,7 +402,7 @@ export class PortalComponent implements OnInit, OnDestroy {
   }
 
   statusClass(s: string) {
-    return { PENDING: 'st-wait', CONFIRMED: 'st-conf', DELIVERED: 'st-ok', CANCELLED: 'st-cancel' }[s] || '';
+    return { PENDING: 'st-wait', CONFIRMED: 'st-conf', PARTIAL: 'st-part', DELIVERED: 'st-ok', CANCELLED: 'st-cancel' }[s] || '';
   }
 
   initial(name: string) { return (name || '?').trim().charAt(0).toUpperCase(); }

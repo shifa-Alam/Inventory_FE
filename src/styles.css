@@ -1517,3 +1517,20 @@ body.text-lg .content { zoom: 1.15; }
 
 /* Client order portal page (/order/:shop) */
 body.portal-body { background: #f4f6fa; }
+
+/* Online orders → packing list. Only the sheet prints; the inbox is hidden. */
+@media print {
+  body.print-packing .oo > *:not(.pack-sheet) { display: none !important; }
+  body.print-packing .pack-sheet { display: block !important; color: #000; font-size: 13pt; }
+  body.print-packing .bottom-nav, body.print-packing app-toast { display: none !important; }
+  .pack-sheet h2 { margin: 0 0 2px; font-size: 18pt; }
+  .pack-sheet .pack-date { margin-bottom: 10px; font-size: 10pt; }
+  .pack-sheet .pack-order { border: 1.5px solid #000; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; break-inside: avoid; }
+  .pack-sheet .pack-head { font-size: 13pt; margin-bottom: 4px; }
+  .pack-sheet .pack-note { font-size: 11pt; margin-bottom: 4px; }
+  .pack-sheet table { width: 100%; border-collapse: collapse; }
+  .pack-sheet td { padding: 4px 2px; border-top: 1px solid #000; }
+  .pack-sheet .pack-box { width: 22px; font-size: 15pt; }
+  .pack-sheet .pack-qty { text-align: right; white-space: nowrap; }
+  .pack-sheet .pack-sign { margin-top: 8px; font-size: 10pt; text-align: right; }
+}
