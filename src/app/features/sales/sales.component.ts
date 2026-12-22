@@ -1,3 +1,4 @@
+import { CameraScanComponent } from '../../shared/components/camera-scan/camera-scan.component';
 import { Component, OnInit, OnDestroy, AfterViewInit, DestroyRef, inject, HostListener, ViewChild, ViewChildren, QueryList, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,7 +21,7 @@ import { AssetUrlPipe } from '../../shared/pipes/asset-url.pipe';
 @Component({
   selector: 'app-sales',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, NumpadComponent, TourComponent, AssetUrlPipe],
+  imports: [CameraScanComponent, CommonModule, FormsModule, TranslatePipe, NumpadComponent, TourComponent, AssetUrlPipe],
   templateUrl: './sales.component.html',
   styleUrls: ['./sales.component.css']
 })
@@ -727,6 +728,14 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   private revealSelected() {
     const el = this.dpItems?.toArray()[this.selectedIndex]?.nativeElement;
     el?.scrollIntoView({ block: 'nearest' });
+  }
+
+  /** 📷 camera scan → same path as a hardware scanner's Enter. */
+  onCameraScan(code: string) {
+    this.scanInProgress = true;
+    this.productSearch = '';
+    this.filteredProducts = [];
+    this.lookupBarcode(code);
   }
 
   private lookupBarcode(sku: string) {

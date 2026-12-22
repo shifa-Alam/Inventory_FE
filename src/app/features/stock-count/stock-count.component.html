@@ -12,8 +12,11 @@
 
     <!-- product picker -->
     <div class="sc-search" *ngIf="!selected">
-      <input type="text" [(ngModel)]="search" (ngModelChange)="onSearch($event)"
-             [placeholder]="'stock_count.search_placeholder' | translate" autocomplete="off" />
+      <div class="sc-search-row">
+        <input type="text" [(ngModel)]="search" (ngModelChange)="onSearch($event)"
+               [placeholder]="'stock_count.search_placeholder' | translate" autocomplete="off" />
+        <app-camera-scan [continuous]="false" (scanned)="onCameraScan($event)"></app-camera-scan>
+      </div>
       <div class="sc-dropdown" *ngIf="results.length">
         <div class="sc-item" *ngFor="let p of results" (click)="pick(p)">
           <span class="sc-name">{{ p.name }}</span>

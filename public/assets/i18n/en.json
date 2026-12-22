@@ -384,7 +384,9 @@
     "portal_saved": "Saved",
     "portal_off_done": "Online ordering turned off",
     "portal_share_help": "Send this to the customer. The PIN isn't shown again; set a new one if they forget it.",
-    "portal_share_text": "{{name}}, you can now order from your phone:\n{{link}}\nMobile: {{phone}}\nPIN: {{pin}}"
+    "portal_share_text": "{{name}}, you can now order from your phone:\n{{link}}\nMobile: {{phone}}\nPIN: {{pin}}",
+    "area_label": "Area",
+    "area_placeholder": "e.g. Dhanmondi, Mirpur 10"
   },
   "products": {
     "title": "Products",
@@ -1990,7 +1992,10 @@
     "install_ios": "In Safari tap Share (⬆) then 'Add to Home Screen'",
     "shop_changed": "Shop changed {{from}} → {{to}}",
     "got_rest": "Got {{got}}, {{rest}} {{unit}} coming",
-    "order_edited": "The shop changed this order"
+    "order_edited": "The shop changed this order",
+    "suggest_text": "You usually order every {{every}} days — your last order was {{since}} days ago. Same order again?",
+    "suggest_yes": "Yes, add to cart",
+    "suggest_no": "Not now"
   },
   "online_orders": {
     "title": "Online orders",
@@ -2084,5 +2089,33 @@
     "add_photo": "Add",
     "photo_tap": "Tap to add / change photo",
     "photo_saved": "Photo saved"
+  },
+  "scan": {
+    "title": "Scan barcode with camera",
+    "aim": "Point the camera at the barcode",
+    "done": "Done",
+    "no_camera": "No camera found, or this page is not on https",
+    "denied": "Camera permission was refused. Allow it in the browser settings."
+  },
+  "collection": {
+    "title": "Due collection list",
+    "subtitle": "Who owes money, area by area — longest unpaid first. Print it for the collector.",
+    "print": "Print",
+    "all_areas": "All areas",
+    "no_area": "No area",
+    "min_due": "Due at least ৳",
+    "set_area_help": "Set each customer's area on the Customers page to group this list.",
+    "none": "No one owes money in this selection.",
+    "collector": "Collector",
+    "summary": "{{n}} customers owe",
+    "customer": "Customer",
+    "due": "Due",
+    "last_paid": "Last paid",
+    "collected": "Collected",
+    "sign": "Sign",
+    "days_ago": "{{n}} days ago",
+    "never": "Never",
+    "total_collected": "Total collected",
+    "received_by": "Received by"
   }
 }

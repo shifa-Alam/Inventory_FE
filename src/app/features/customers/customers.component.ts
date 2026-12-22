@@ -92,7 +92,14 @@ export class CustomersComponent implements OnInit {
 
   whatsappUrl(): string { return 'https://wa.me/?text=' + encodeURIComponent(this.portalShare); }
 
-  ngOnInit() { this.load(); }
+  /** Known areas, suggested while typing (keeps spellings consistent). */
+  areas: string[] = [];
+
+  ngOnInit() { this.load(); this.loadAreas(); }
+
+  loadAreas() {
+    this.api.get('/customers/areas').subscribe({ next: (a: any) => this.areas = a || [], error: () => {} });
+  }
 
   load() {
     const params: string[] = [`page=${this.page}`, `page_size=${this.pageSize}`];
@@ -129,14 +136,14 @@ export class CustomersComponent implements OnInit {
   createCustomer() {
     this.toast.startSaving();
     this.api.post('/customers/', this.newCustomer).subscribe({
-      next: () => { this.toast.stopSaving(); this.toast.success('Customer Added'); this.load(); this.cancelForm(); },
+      next: () => { this.toast.stopSaving(); this.toast.success('Customer Added'); this.load(); this.loadAreas(); this.cancelForm(); },
       error: () => { this.toast.stopSaving(); this.toast.error('Failed to create customer'); }
     });
   }
 
   edit(c: any) {
-    const { id, name, phone, address, credit_limit, opening_due, price_tier } = c;
-    this.newCustomer = { id, name, phone: phone || '', address: address || '', credit_limit,
+    const { id, name, phone, address, area, credit_limit, opening_due, price_tier } = c;
+    this.newCustomer = { id, name, phone: phone || '', address: address || '', area: area || '', credit_limit,
                          opening_due: opening_due || 0, price_tier: price_tier || 'RETAIL' };
     this.showMore = !!(+c.credit_limit || +c.opening_due || c.price_tier === 'WHOLESALE');
     this.showForm = true;
@@ -145,10 +152,10 @@ export class CustomersComponent implements OnInit {
   updateCustomer() {
     // opening_due must be sent: the API treats a missing value as 0 and would
     // wipe the customer's opening balance (and shift their current due).
-    const { name, phone, address, credit_limit, opening_due, price_tier } = this.newCustomer;
+    const { name, phone, address, area, credit_limit, opening_due, price_tier } = this.newCustomer;
     this.toast.startSaving();
-    this.api.put(`/customers/${this.newCustomer.id}`, { name, phone, address, credit_limit, opening_due, price_tier }).subscribe({
-      next: () => { this.toast.stopSaving(); this.toast.success('Customer Updated'); this.load(); this.cancelForm(); },
+    this.api.put(`/customers/${this.newCustomer.id}`, { name, phone, address, area, credit_limit, opening_due, price_tier }).subscribe({
+      next: () => { this.toast.stopSaving(); this.toast.success('Customer Updated'); this.load(); this.loadAreas(); this.cancelForm(); },
       error: () => { this.toast.stopSaving(); this.toast.error('Failed to update customer'); }
     });
   }
@@ -187,7 +194,7 @@ export class CustomersComponent implements OnInit {
   private resetFields() { this.newCustomer = this.blankCustomer(); }
 
   private blankCustomer() {
-    return { id: 0, name: '', phone: '', address: '', credit_limit: 0, opening_due: 0,
+    return { id: 0, name: '', phone: '', address: '', area: '', credit_limit: 0, opening_due: 0,
              price_tier: 'RETAIL' as 'RETAIL' | 'WHOLESALE' };
   }
 

@@ -1,0 +1,40 @@
+.cr { max-width: 1000px; }
+.muted { color: var(--text-muted); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.cr-head-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.cr-filters { padding: 12px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.cr-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.cr-chip { height: 34px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: inherit; cursor: pointer; font-size: 14px; }
+.cr-chip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.cr-min { display: flex; align-items: center; gap: 8px; font-size: 14px; white-space: nowrap; }
+.cr-min input { width: 110px; height: 34px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: inherit; }
+.cr-help { flex-basis: 100%; margin: 0; font-size: 13px; }
+.cr-help a { color: var(--primary); }
+.cr-empty { text-align: center; padding: 32px 16px; color: var(--text-muted); }
+.cr-summary { margin: 0 0 10px; font-size: 15px; }
+.cr-group { padding: 10px 14px; margin-bottom: 12px; }
+.cr-group-head { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; font-size: 15px; }
+.cr-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+.cr-table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted); padding: 6px 4px; border-bottom: 1px solid var(--border); }
+.cr-table td { padding: 8px 4px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.cr-table .num { text-align: right; white-space: nowrap; }
+.cr-n { width: 26px; color: var(--text-muted); }
+.cr-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.cr-sub a { color: var(--primary); text-decoration: none; }
+.cr-old { color: #c4320a; font-weight: 600; }
+.cr-write { width: 90px; }
+.cr-print-head, .cr-print-foot { display: none; }
+
+@media (max-width: 640px) {
+  .cr-write { display: none; }
+}
+
+@media print {
+  .cr { max-width: none; }
+  .cr-print-head { display: flex; justify-content: space-between; font-size: 12pt; margin-bottom: 6px; }
+  .cr-print-foot { display: block; margin-top: 14px; font-size: 11pt; }
+  .card { border: 1.5px solid #000; border-radius: 4px; break-inside: avoid; }
+  .cr-table th, .cr-table td { border-bottom: 1px solid #000; color: #000; }
+  .cr-write { display: table-cell !important; border-left: 1px solid #000; }
+  .cr-sub, .cr-sub a { color: #000; }
+}

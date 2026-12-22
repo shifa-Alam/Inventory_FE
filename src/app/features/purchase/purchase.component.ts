@@ -1,3 +1,4 @@
+import { CameraScanComponent } from '../../shared/components/camera-scan/camera-scan.component';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, AfterViewInit, DestroyRef, inject, HostListener, ViewChild, ViewChildren, QueryList, ElementRef } from '@angular/core';
@@ -13,7 +14,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'app-purchase',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CameraScanComponent, CommonModule, FormsModule, TranslatePipe],
   templateUrl: './purchase.component.html',
   styleUrls: ['./purchase.component.css']
 })
@@ -208,6 +209,14 @@ export class PurchaseComponent implements OnInit, AfterViewInit, OnDestroy {
       this.filteredProducts = [];
       this.productSearch = '';
     }
+  }
+
+  /** 📷 camera scan → same path as a hardware scanner's Enter. */
+  onCameraScan(code: string) {
+    this.scanInProgress = true;
+    this.productSearch = '';
+    this.filteredProducts = [];
+    this.lookupBarcode(code);
   }
 
   private lookupBarcode(sku: string) {

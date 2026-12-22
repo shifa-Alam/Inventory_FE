@@ -76,6 +76,18 @@
       <button type="button" class="pt-x" (click)="hideInstallHint()" aria-label="close">✕</button>
     </div>
 
+    <div class="pt-suggest" *ngIf="suggest && !q && !lineCount">
+      <div class="pt-suggest-text">
+        🔁 {{ 'portal.suggest_text' | translate: { every: suggest.every, since: suggest.since } }}
+        <small>#{{ suggest.order.id }} · {{ 'portal.n_items' | translate: { n: suggest.order.items.length } }}:
+          {{ suggestNames() }}</small>
+      </div>
+      <div class="pt-suggest-btns">
+        <button type="button" class="pt-btn pt-btn-sm" (click)="takeSuggestion()">{{ 'portal.suggest_yes' | translate }}</button>
+        <button type="button" class="pt-btn pt-btn-sm pt-btn-ghost" (click)="skipSuggestion()">{{ 'portal.suggest_no' | translate }}</button>
+      </div>
+    </div>
+
     <!-- Usual products: one tap to add -->
     <section class="pt-freq" *ngIf="frequent.length && !q && categoryId === null">
       <div class="pt-freq-title">⭐ {{ 'portal.frequent' | translate }}</div>

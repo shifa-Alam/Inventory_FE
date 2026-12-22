@@ -151,3 +151,10 @@ small.pt-min { display: block; }
 .pt-got { display: block; color: #1d4ed8; font-size: 12px; }
 .pt-order-line.is-zero { opacity: .55; text-decoration: line-through; }
 .pt-edited { font-size: 12px; color: #9a4b00; margin-top: 4px; }
+
+.pt-suggest { background: #fff; border: 1.5px solid #1d4ed8; border-radius: 14px; padding: 12px; margin: 0 0 14px;
+  box-shadow: 0 4px 14px rgba(29, 78, 216, .12); }
+.pt-suggest-text { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.pt-suggest-text small { display: block; font-weight: 400; color: #64748b; font-size: 13px; margin-top: 4px; }
+.pt-suggest-btns { display: flex; gap: 8px; margin-top: 10px; }
+.pt-suggest-btns .pt-btn { flex: 1; }

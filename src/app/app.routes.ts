@@ -67,6 +67,7 @@ export const routes: Routes = [
             { path: 'expenses', loadComponent: () => import('./features/expenses/expenses.component').then(m => m.ExpensesComponent) },
             { path: 'shift', loadComponent: () => import('./features/shift/shift.component').then(m => m.ShiftComponent) },
             { path: 'aging', loadComponent: () => import('./features/aging/aging.component').then(m => m.AgingComponent) },
+            { path: 'collection-route', loadComponent: () => import('./features/collection-route/collection-route.component').then(m => m.CollectionRouteComponent) },
             { path: 'profit-loss', loadComponent: () => import('./features/profit-loss/profit-loss.component').then(m => m.ProfitLossComponent) },
             { path: 'notifications', loadComponent: () => import('./features/notification-settings/notification-settings.component').then(m => m.NotificationSettingsComponent) },
             { path: 'settings', loadComponent: () => import('./features/tenant-settings/tenant-settings.component').then(m => m.TenantSettingsComponent) },

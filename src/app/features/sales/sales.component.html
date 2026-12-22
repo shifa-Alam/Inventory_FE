@@ -182,6 +182,7 @@
           <input #searchInput type="text" title="F2" [placeholder]="'sales.search_placeholder' | translate"
             [(ngModel)]="productSearch" (ngModelChange)="onSearchChange($event)" (keydown)="onKeyDown($event)" />
           <div class="search-spinner" *ngIf="searching"></div>
+          <app-camera-scan (scanned)="onCameraScan($event)"></app-camera-scan>
         </div>
         <div class="search-progress" *ngIf="searching"></div>
         <div class="dropdown" *ngIf="filteredProducts.length > 0 || searching">

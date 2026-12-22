@@ -1,0 +1,77 @@
+<div class="page cr">
+  <div class="page-header no-print">
+    <div>
+      <h2>🛵 {{ 'collection.title' | translate }}</h2>
+      <p class="sub">{{ 'collection.subtitle' | translate }}</p>
+    </div>
+    <div class="cr-head-btns">
+      <a class="btn btn-outline" routerLink="/customers">← {{ 'nav.customers' | translate }}</a>
+      <button class="btn btn-primary" type="button" (click)="print()" [disabled]="!data?.count">🖨 {{ 'collection.print' | translate }}</button>
+    </div>
+  </div>
+
+  <div class="card cr-filters no-print">
+    <div class="cr-chips">
+      <button type="button" class="cr-chip" [class.on]="!picked.size" (click)="all()">{{ 'collection.all_areas' | translate }}</button>
+      <button type="button" class="cr-chip" *ngFor="let a of areas" [class.on]="picked.has(a)" (click)="toggle(a)">📍 {{ a }}</button>
+      <button type="button" class="cr-chip" [class.on]="picked.has('-')" (click)="toggle('-')">{{ 'collection.no_area' | translate }}</button>
+    </div>
+    <label class="cr-min">
+      {{ 'collection.min_due' | translate }}
+      <input type="number" min="0" inputmode="numeric" [(ngModel)]="minDue" (change)="load()" placeholder="0">
+    </label>
+    <p class="muted cr-help" *ngIf="!areas.length">💡 {{ 'collection.set_area_help' | translate }}
+      <a routerLink="/customers">{{ 'nav.customers' | translate }} →</a></p>
+  </div>
+
+  <div class="cr-empty card" *ngIf="!loading && data && !data.count">✅ {{ 'collection.none' | translate }}</div>
+  <div class="cr-empty" *ngIf="loading && !data">{{ 'common.loading' | translate }}</div>
+
+  <!-- Sheet (screen + print) -->
+  <div class="cr-sheet" *ngIf="data?.count">
+    <div class="cr-print-head">
+      <b>{{ shopName }}</b> — {{ 'collection.title' | translate }} · {{ today | date:'d MMM y' }}
+      <div>{{ 'collection.collector' | translate }}: ____________________</div>
+    </div>
+    <div class="cr-summary">
+      {{ 'collection.summary' | translate: { n: data.count } }} <b>৳{{ data.total | number:'1.0-0' }}</b>
+    </div>
+
+    <div class="cr-group card" *ngFor="let g of data.groups">
+      <div class="cr-group-head">
+        <span>📍 {{ g.area || ('collection.no_area' | translate) }}</span>
+        <span>{{ g.customers.length }} · <b>৳{{ g.total | number:'1.0-0' }}</b></span>
+      </div>
+      <table class="cr-table">
+        <thead><tr>
+          <th class="cr-n">#</th>
+          <th>{{ 'collection.customer' | translate }}</th>
+          <th class="num">{{ 'collection.due' | translate }}</th>
+          <th class="num">{{ 'collection.last_paid' | translate }}</th>
+          <th class="cr-write">{{ 'collection.collected' | translate }}</th>
+          <th class="cr-write">{{ 'collection.sign' | translate }}</th>
+        </tr></thead>
+        <tbody>
+          <tr *ngFor="let c of g.customers; let i = index">
+            <td class="cr-n">{{ i + 1 }}</td>
+            <td>
+              <b>{{ c.name }}</b>
+              <div class="cr-sub">
+                <a *ngIf="c.phone" [href]="tel(c.phone)" data-latin>📞 {{ c.phone }}</a>
+                <span *ngIf="c.address"> · {{ c.address }}</span>
+              </div>
+            </td>
+            <td class="num"><b>৳{{ c.due | number:'1.0-0' }}</b></td>
+            <td class="num" [class.cr-old]="c.days_since_payment === null || c.days_since_payment > 30">
+              <ng-container *ngIf="c.days_since_payment !== null">{{ 'collection.days_ago' | translate: { n: c.days_since_payment } }}</ng-container>
+              <ng-container *ngIf="c.days_since_payment === null">{{ 'collection.never' | translate }}</ng-container>
+            </td>
+            <td class="cr-write"></td>
+            <td class="cr-write"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="cr-print-foot">{{ 'collection.total_collected' | translate }}: ৳ ____________ &nbsp; {{ 'collection.received_by' | translate }}: ____________</div>
+  </div>
+</div>

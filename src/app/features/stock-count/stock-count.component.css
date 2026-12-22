@@ -64,3 +64,6 @@
 }
 
 @media (max-width: 640px) { .sc-grid { grid-template-columns: 1fr; } }
+
+.sc-search-row { display: flex; gap: 8px; align-items: center; }
+.sc-search-row input { flex: 1; min-width: 0; }

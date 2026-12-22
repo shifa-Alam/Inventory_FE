@@ -5,6 +5,7 @@
       <h2>{{ 'customers.title' | translate }}</h2>
       <p class="sub">{{ 'customers.subtitle' | translate }}</p>
     </div>
+    <a class="btn btn-outline" routerLink="/collection-route">🛵 {{ 'collection.title' | translate }}</a>
     <button class="btn" [class.btn-primary]="!showForm" [class.btn-ghost]="showForm" (click)="showForm && !newCustomer.id ? cancelForm() : openAdd()">
       <svg *ngIf="!showForm || newCustomer.id" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       <svg *ngIf="showForm && !newCustomer.id" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -42,6 +43,12 @@
       <div class="form-group">
         <label>{{ 'customers.address_label' | translate }}</label>
         <input [placeholder]="'customers.address_placeholder' | translate" [(ngModel)]="newCustomer.address" />
+      </div>
+      <div class="form-group">
+        <label>{{ 'customers.area_label' | translate }}</label>
+        <input [placeholder]="'customers.area_placeholder' | translate" [(ngModel)]="newCustomer.area"
+               list="cust-areas" maxlength="80" />
+        <datalist id="cust-areas"><option *ngFor="let a of areas" [value]="a"></option></datalist>
       </div>
       <div class="form-group more-row">
         <button type="button" class="more-toggle" (click)="showMore = !showMore">
@@ -112,7 +119,7 @@
             <td><div class="customer-name">{{ c.name }}
               <span class="badge badge-info tier-badge" *ngIf="c.price_tier === 'WHOLESALE'">{{ 'customers.tier_wholesale' | translate }}</span></div></td>
             <td class="muted">{{ c.phone || '—' }}</td>
-            <td class="muted">{{ c.address || '—' }}</td>
+            <td class="muted">{{ c.address || '—' }}<div *ngIf="c.area" class="area-chip">📍 {{ c.area }}</div></td>
             <td><span class="amount-cell">৳{{ c.credit_limit | number }}</span></td>
             <td><span class="amount-cell" [class.amount-due]="c.current_due > 0">৳{{ c.current_due | number }}</span></td>
             <td>
@@ -188,7 +195,7 @@
       <div class="mc-grid">
         <div class="mc-field">
           <span class="mc-lbl">{{ 'customers.col_address' | translate }}</span>
-          <span class="mc-val muted">{{ c.address || '—' }}</span>
+          <span class="mc-val muted">{{ c.address || '—' }}<ng-container *ngIf="c.area"> · 📍 {{ c.area }}</ng-container></span>
         </div>
         <div class="mc-field">
           <span class="mc-lbl">{{ 'customers.col_credit' | translate }}</span>

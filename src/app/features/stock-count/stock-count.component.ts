@@ -1,3 +1,4 @@
+import { CameraScanComponent } from '../../shared/components/camera-scan/camera-scan.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +12,7 @@ import { PaginatorComponent } from '../../shared/paginator/paginator.component';
 @Component({
   selector: 'app-stock-count',
   standalone: true,
-  imports: [CommonModule, FormsModule, PaginatorComponent, TranslatePipe],
+  imports: [CameraScanComponent, CommonModule, FormsModule, PaginatorComponent, TranslatePipe],
   templateUrl: './stock-count.component.html',
   styleUrls: ['./stock-count.component.css']
 })
@@ -63,6 +64,19 @@ export class StockCountComponent implements OnInit {
     this.search = '';
     this.countedQty = null;
     this.reason = '';
+  }
+
+  /** 📷 camera scan: pick the product whose barcode matches exactly. */
+  onCameraScan(code: string) {
+    this.api.get(`/products/search?q=${encodeURIComponent(code)}`).subscribe({
+      next: (res: any) => {
+        const list = res?.data ?? res ?? [];
+        const p = list.find((x: any) => x.barcode === code) ?? (list.length === 1 ? list[0] : null);
+        if (p) this.pick(p);
+        else this.toast.error(this.translate.instant('sales.not_found_sku', { sku: code }));
+      },
+      error: () => {},
+    });
   }
 
   clearSelection() { this.selected = null; this.countedQty = null; this.reason = ''; }

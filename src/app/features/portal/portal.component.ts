@@ -77,6 +77,9 @@ export class PortalComponent implements OnInit, OnDestroy {
 
   readonly today = localDateStr();
 
+  /** "Same as last time?" — shown when a regular customer is due again. */
+  suggest: { order: any; since: number; every: number } | null = null;
+
   /** Products this customer takes most often (top of the catalog). */
   frequent: any[] = [];
   private frequentLoaded = false;
@@ -123,6 +126,40 @@ export class PortalComponent implements OnInit, OnDestroy {
     clearTimeout(this.msgTimer);
     window.removeEventListener('beforeinstallprompt', this.onInstallable);
     if (this.manifestEl) this.manifestEl.setAttribute('href', this.manifestOrig);
+  }
+
+  /** A customer who orders regularly (2+ orders) and whose usual gap has
+   *  passed gets their last order offered back. Typical gap = median of the
+   *  gaps between their orders, so one odd week doesn't skew it. */
+  private dueAgain(orders: any[]): { order: any; since: number; every: number } | null {
+    const ok = orders.filter(o => o.status !== 'CANCELLED')
+      .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
+    if (ok.length < 2) return null;
+    const day = 86400000;
+    const gaps = ok.slice(0, 6).slice(1).map((o, i) => (+new Date(ok[i].created_at) - +new Date(o.created_at)) / day).sort((a, b) => a - b);
+    const every = Math.max(1, Math.round(gaps[Math.floor(gaps.length / 2)]));
+    const since = Math.floor((Date.now() - +new Date(ok[0].created_at)) / day);
+    if (since < Math.max(1, every - 1)) return null;
+    if (localStorage.getItem(this.suggestKey()) === String(ok[0].id)) return null;
+    return { order: ok[0], since, every };
+  }
+
+  private suggestKey() { return `portal.suggest.off.${this.shop}.${this.me?.id ?? ''}`; }
+
+  suggestNames(): string {
+    const items = (this.suggest?.order.items || []).filter((i: any) => +i.quantity > 0);
+    return items.slice(0, 3).map((i: any) => i.name).join(', ') + (items.length > 3 ? '…' : '');
+  }
+
+  takeSuggestion() {
+    const s = this.suggest;
+    this.suggest = null;
+    if (s) { localStorage.setItem(this.suggestKey(), String(s.order.id)); this.reorder(s.order); }
+  }
+
+  skipSuggestion() {
+    if (this.suggest) localStorage.setItem(this.suggestKey(), String(this.suggest.order.id));
+    this.suggest = null;
   }
 
   /** Show the "put on home screen" tip (Android prompt, or iPhone steps). */
@@ -174,7 +211,7 @@ export class PortalComponent implements OnInit, OnDestroy {
     this.api.post('/logout').subscribe({ complete: () => {}, error: () => {} });
     this.me = null;
     this.cart = {};
-    this.frequent = []; this.frequentLoaded = false;
+    this.frequent = []; this.frequentLoaded = false; this.suggest = null;
     this.view = 'login';
   }
 
@@ -230,6 +267,7 @@ export class PortalComponent implements OnInit, OnDestroy {
     if (!this.frequentLoaded) {
       this.frequentLoaded = true;
       this.api.get('/frequent').subscribe({ next: (f) => this.frequent = f || [], error: () => {} });
+      this.api.get('/orders').subscribe({ next: (o) => this.suggest = this.dueAgain(o || []), error: () => {} });
     }
   }
 
@@ -392,6 +430,7 @@ export class PortalComponent implements OnInit, OnDestroy {
 
   reorder(o: any) {
     for (const it of o.items) {
+      if (!(+it.quantity > 0)) continue;           // lines the shop dropped
       const cur = this.cart[it.product_id];
       this.cart[it.product_id] = { id: it.product_id, name: it.name, image_url: cur?.image_url ?? null,
         unit: it.unit, qty: (cur?.qty || 0) + it.quantity };
