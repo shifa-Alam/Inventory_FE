@@ -1,0 +1,98 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>{{ 'bulk_price.title' | translate }}</h2>
+      <p class="sub">{{ 'bulk_price.subtitle' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="card card-body bp-form">
+    <label class="bp-field">
+      <span>{{ 'bulk_price.category' | translate }}</span>
+      <select [(ngModel)]="category_id" (ngModelChange)="changed()">
+        <option [ngValue]="0">{{ 'bulk_price.pick_category' | translate }}</option>
+        <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.name }}</option>
+      </select>
+    </label>
+
+    <label class="bp-field">
+      <span>{{ 'bulk_price.which_price' | translate }}</span>
+      <select [(ngModel)]="field" (ngModelChange)="changed()">
+        <option value="sale_price">{{ 'bulk_price.sale_price' | translate }}</option>
+        <option value="wholesale_price">{{ 'bulk_price.wholesale_price' | translate }}</option>
+      </select>
+    </label>
+
+    <div class="bp-field">
+      <span>{{ 'bulk_price.change' | translate }}</span>
+      <div class="bp-seg">
+        <button type="button" [class.on]="direction === 'up'" (click)="direction = 'up'; changed()">▲ {{ 'bulk_price.up' | translate }}</button>
+        <button type="button" [class.on]="direction === 'down'" (click)="direction = 'down'; changed()">▼ {{ 'bulk_price.down' | translate }}</button>
+      </div>
+    </div>
+
+    <div class="bp-field">
+      <span>{{ 'bulk_price.by' | translate }}</span>
+      <div class="bp-amount">
+        <input type="number" min="0" [(ngModel)]="value" (ngModelChange)="changed()" placeholder="0" (keydown.enter)="runPreview()" />
+        <div class="bp-seg">
+          <button type="button" [class.on]="mode === 'percent'" (click)="mode = 'percent'; changed()">%</button>
+          <button type="button" [class.on]="mode === 'amount'" (click)="mode = 'amount'; changed()">৳</button>
+        </div>
+      </div>
+    </div>
+
+    <label class="bp-field">
+      <span>{{ 'bulk_price.round' | translate }}</span>
+      <select [(ngModel)]="round_to" (ngModelChange)="changed()">
+        <option [ngValue]="0">{{ 'bulk_price.round_none' | translate }}</option>
+        <option [ngValue]="1">{{ 'bulk_price.round_1' | translate }}</option>
+        <option [ngValue]="5">{{ 'bulk_price.round_5' | translate }}</option>
+        <option [ngValue]="10">{{ 'bulk_price.round_10' | translate }}</option>
+      </select>
+    </label>
+
+    <div class="bp-go">
+      <button class="btn btn-primary" type="button" (click)="runPreview()" [disabled]="!ready || loading">
+        👁 {{ 'bulk_price.preview' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div class="card bp-result" *ngIf="preview">
+    <div class="bp-head">
+      <div>
+        <b>{{ 'bulk_price.will_change' | translate: { n: willChange, total: preview.count } }}</b>
+        <div class="bp-warn" *ngIf="belowCostCount">⚠ {{ 'bulk_price.below_cost_n' | translate: { n: belowCostCount } }}</div>
+      </div>
+      <button class="btn btn-primary" type="button" (click)="apply()" [disabled]="!willChange || applying">
+        ✔ {{ 'bulk_price.apply' | translate }}
+      </button>
+    </div>
+    <div class="bp-empty muted" *ngIf="!preview.count">{{ 'bulk_price.none' | translate }}</div>
+    <div class="table-wrapper" *ngIf="preview.count">
+      <table class="bp-table">
+        <thead>
+          <tr>
+            <th>{{ 'bulk_price.col_product' | translate }}</th>
+            <th class="num">{{ 'bulk_price.col_old' | translate }}</th>
+            <th class="num">{{ 'bulk_price.col_new' | translate }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of preview.items" [class.bp-skip]="r.skip">
+            <td>{{ r.name }}</td>
+            <td class="num muted">৳{{ r.old | number:'1.0-2' }}</td>
+            <td class="num" [class.bp-red]="r.below_cost"><b>৳{{ r.new | number:'1.0-2' }}</b></td>
+            <td class="bp-note">
+              <span *ngIf="r.skip === 'over_mrp'">{{ 'bulk_price.skip_mrp' | translate }}</span>
+              <span *ngIf="r.skip === 'negative'">{{ 'bulk_price.skip_negative' | translate }}</span>
+              <span *ngIf="r.below_cost" class="bp-red">{{ 'bulk_price.below_cost' | translate }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

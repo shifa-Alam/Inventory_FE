@@ -398,6 +398,12 @@
               </svg>
               {{ 'nav.import_products' | translate }}
             </a>
+            <a *ngIf="canManage" routerLink="/bulk-price" routerLinkActive="active" class="nav-child" (click)="closeSidebar()">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <line x1="19" y1="5" x2="5" y2="19" /><circle cx="6.5" cy="6.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" />
+              </svg>
+              {{ 'nav.bulk_price' | translate }}
+            </a>
             <a *ngIf="canManage" routerLink="/barcode-labels" routerLinkActive="active" class="nav-child" (click)="closeSidebar()">
               <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <line x1="4" y1="5" x2="4" y2="19" /><line x1="8" y1="5" x2="8" y2="19" /><line x1="11" y1="5" x2="11" y2="19" />
@@ -441,6 +447,7 @@
         </div>
       </div>
       <div class="footer-actions">
+        <button class="lang-toggle-btn prefs-btn" (click)="prefsOpen = !prefsOpen" [title]="'prefs.title' | translate">Aa</button>
         <button class="lang-toggle-btn" (click)="lang.toggle()" [title]="'lang.toggle' | translate">
           {{ 'lang.toggle' | translate }}
         </button>
@@ -496,6 +503,7 @@
         <button class="gs-trigger" type="button" (click)="gsearch.show()" [title]="'search.title' | translate">
           🔍 <span class="hide-mobile">{{ 'search.button' | translate }}</span> <kbd class="hide-mobile">Ctrl+K</kbd>
         </button>
+        <button class="lang-toggle-topbar prefs-btn" (click)="prefsOpen = !prefsOpen" [title]="'prefs.title' | translate">Aa</button>
         <button class="lang-toggle-topbar" (click)="lang.toggle()">{{ 'lang.toggle' | translate }}</button>
         <button class="theme-toggle-btn" (click)="toggleTheme()" [title]="(isDark ? 'nav.light_mode' : 'nav.dark_mode') | translate">
           <svg *ngIf="!isDark" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
@@ -597,4 +605,22 @@
     </button>
   </nav>
 
+</div>
+
+<!-- Display comfort (per device) -->
+<div class="prefs-scrim" *ngIf="prefsOpen" (click)="prefsOpen = false"></div>
+<div class="prefs-pop" *ngIf="prefsOpen" role="dialog">
+  <div class="prefs-head">
+    <b>{{ 'prefs.title' | translate }}</b>
+    <button type="button" (click)="prefsOpen = false">✕</button>
+  </div>
+  <label class="prefs-row">
+    <span><b>{{ 'prefs.large_text' | translate }}</b><small>{{ 'prefs.large_text_hint' | translate }}</small></span>
+    <input type="checkbox" class="prefs-switch" [checked]="prefs.largeText" (change)="prefs.setLargeText($any($event.target).checked)" />
+  </label>
+  <label class="prefs-row">
+    <span><b>{{ 'prefs.bn_digits' | translate }}</b><small data-latin>{{ 'prefs.bn_digits_hint' | translate }}</small></span>
+    <input type="checkbox" class="prefs-switch" [checked]="prefs.bnDigits" (change)="prefs.setBnDigits($any($event.target).checked)" />
+  </label>
+  <p class="prefs-note">{{ 'prefs.device_note' | translate }}</p>
 </div>

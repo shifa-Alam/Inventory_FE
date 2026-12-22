@@ -7,11 +7,14 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PaginatorComponent } from '../../shared/paginator/paginator.component';
 import { ToastService } from '../../shared/services/toast.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import { RouterLink } from '@angular/router';
+import { AssetUrlPipe } from '../../shared/pipes/asset-url.pipe';
+import { shrinkImage } from '../../shared/utils/image.utils';
 
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, PaginatorComponent, AutofocusDirective],
+  imports: [CommonModule, FormsModule, TranslatePipe, PaginatorComponent, AutofocusDirective, RouterLink, AssetUrlPipe],
   templateUrl: './products.component.html',
   styleUrls: ['./products.component.css']
 })
@@ -207,6 +210,41 @@ export class ProductsComponent implements OnInit {
     this.showMore = this.rememberedMore() || !!(item.barcode || +item.wholesale_price || +item.mrp
       || +item.minimum_stock || item.base_unit_id || (item.units || []).length);
     this.showForm = true;
+  }
+
+  /* ── Product photo (edit mode only: the product needs an id first) ── */
+  photoBusy = false;
+
+  async onPhoto(ev: Event) {
+    const input = ev.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || !this.newProduct.id) return;
+    this.photoBusy = true;
+    let blob: Blob;
+    try { blob = await shrinkImage(file, 480); }
+    catch { this.photoBusy = false; this.toast.error(this.translate.instant('products.photo_bad')); return; }
+    const form = new FormData();
+    form.append('file', blob, 'photo.jpg');
+    this.api.post(`/products/${this.newProduct.id}/image`, form).subscribe({
+      next: (res: any) => { this.photoBusy = false; this.setPhoto(res.image_url); },
+      error: () => { this.photoBusy = false; },
+    });
+  }
+
+  removePhoto() {
+    if (!this.newProduct.id) return;
+    this.photoBusy = true;
+    this.api.delete(`/products/${this.newProduct.id}/image`).subscribe({
+      next: () => { this.photoBusy = false; this.setPhoto(null); },
+      error: () => { this.photoBusy = false; },
+    });
+  }
+
+  private setPhoto(url: string | null) {
+    this.newProduct.image_url = url;
+    const row = this.products.find(p => p.id === this.newProduct.id);
+    if (row) row.image_url = url;
   }
 
   toggleActive(p: any) {

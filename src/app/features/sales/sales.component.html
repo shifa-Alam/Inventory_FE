@@ -161,6 +161,7 @@
         </button>
         <span class="bb-spacer"></span>
         <button type="button" class="bb-btn bb-ghost" *ngIf="items.length" (click)="discardBill()">🗑 {{ 'sales.discard' | translate }}</button>
+        <button type="button" class="bb-btn bb-ghost" (click)="startTour()" [title]="'tour.start' | translate">🧭 <span class="hide-mobile">{{ 'tour.start' | translate }}</span></button>
         <button type="button" class="bb-btn bb-ghost hide-mobile" (click)="helpOpen = true" [title]="'sales.shortcuts' | translate">⌨ ?</button>
       </div>
 
@@ -190,6 +191,7 @@
           </div>
           <div #dpItem class="dropdown-item" *ngFor="let p of filteredProducts; let i = index"
             [class.active]="i === selectedIndex" (click)="selectProduct(p)">
+            <img class="dp-thumb" *ngIf="p.image_url" [src]="p.image_url | assetUrl" alt="" loading="lazy" />
             <div class="dp-main">
               <span class="dp-name">{{ p.name }}</span>
               <span class="dp-meta">
@@ -217,7 +219,8 @@
         </div>
         <div class="qb-grid" *ngIf="quickOpen">
           <button type="button" class="qb-btn" *ngFor="let p of quickProducts" (click)="quickAdd(p)"
-            [disabled]="p.current_stock <= 0" [class.pinned]="p.pinned">
+            [disabled]="p.current_stock <= 0" [class.pinned]="p.pinned" [class.has-img]="p.image_url">
+            <img class="qb-thumb" *ngIf="p.image_url" [src]="p.image_url | assetUrl" alt="" loading="lazy" />
             <span class="qb-name">{{ p.pinned ? '★ ' : '' }}{{ p.name }}</span>
             <span class="qb-price">৳{{ p.sale_price | number }}<small> · {{ p.current_stock }}</small></span>
           </button>
@@ -325,7 +328,8 @@
                   <button class="qty-btn" type="button" (click)="item.quantity = item.quantity - 1; clampQuantity(item)"
                     [disabled]="item.quantity <= 1">−</button>
                   <input #qtyInput type="number" [(ngModel)]="item.quantity" min="1" [max]="maxUnitQty(item)"
-                    (change)="clampQuantity(item)" (keydown)="onQtyKeyDown($event)" class="qty-input" />
+                    (change)="clampQuantity(item)" (keydown)="onQtyKeyDown($event)" class="qty-input"
+                    [attr.inputmode]="padOff ? 'decimal' : 'none'" (click)="openPad($event, 'qty', item)" />
                   <button class="qty-btn" type="button" (click)="item.quantity = item.quantity + 1; clampQuantity(item)"
                     [disabled]="item.quantity >= maxUnitQty(item)">+</button>
                 </div>
@@ -333,6 +337,7 @@
               <div class="mic-field">
                 <span class="mic-lbl">{{ 'sales.col_rate' | translate }}</span>
                 <input type="number" [(ngModel)]="item.rate" (ngModelChange)="item.rateEdited = true" min="0" class="mic-input"
+                  [attr.inputmode]="padOff ? 'decimal' : 'none'" (click)="openPad($event, 'rate', item)"
                   [class.below-cost]="belowCost(item)" />
               </div>
               <div class="mic-field mic-total-field">
@@ -485,7 +490,7 @@
     <div class="sheet-line">
       <span class="sl-label">{{ 'sales.cash_received' | translate }}</span>
       <input class="sl-input" type="number" [(ngModel)]="cashReceived" (ngModelChange)="onCashReceivedChange()"
-        placeholder="0" min="0" />
+        placeholder="0" min="0" [attr.inputmode]="padOff ? 'decimal' : 'none'" (click)="openPad($event, 'cash')" />
     </div>
     <div class="tender-chips" *ngIf="payable > 0">
       <button type="button" class="tender-chip exact" (click)="setFullPaid()">{{ 'sales.exact' | translate }} ৳{{ payable | number }}</button>
@@ -495,7 +500,8 @@
 
     <div class="sheet-line">
       <span class="sl-label">{{ 'sales.paid_amount' | translate }}</span>
-      <input class="sl-input" type="number" [(ngModel)]="paid_amount" placeholder="0" min="0" />
+      <input class="sl-input" type="number" [(ngModel)]="paid_amount" placeholder="0" min="0"
+        [attr.inputmode]="padOff ? 'decimal' : 'none'" (click)="openPad($event, 'paid')" />
     </div>
 
     <div class="sheet-line change-row" *ngIf="changeDue > 0">
@@ -548,5 +554,13 @@
       <tr><td><kbd>?</kbd></td><td>{{ 'sales.shortcuts' | translate }}</td></tr>
     </table>
     <p class="help-note">{{ 'sales.autosave_note' | translate }}</p>
+    <button type="button" class="bb-btn" (click)="startTour()">🧭 {{ 'tour.start' | translate }}</button>
   </div>
 </div>
+
+<!-- Big number pad (phones) -->
+<app-numpad *ngIf="pad" [title]="pad.title" [value]="pad.value" [prefix]="pad.prefix" [decimals]="pad.decimals"
+  [quick]="pad.quick" (done)="padDone($event)" (cancel)="pad = null" (keyboard)="padKeyboard()"></app-numpad>
+
+<!-- First-time walkthrough -->
+<app-tour [steps]="tourSteps" [open]="tourOpen" (closed)="endTour()"></app-tour>

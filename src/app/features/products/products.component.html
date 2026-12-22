@@ -6,6 +6,7 @@
       <p class="sub">{{ 'products.subtitle' | translate }}</p>
     </div>
     <div class="header-actions">
+      <a class="btn btn-ghost" routerLink="/bulk-price">％ {{ 'nav.bulk_price' | translate }}</a>
       <button class="btn" [class.btn-primary]="!showForm" [class.btn-ghost]="showForm" (click)="showForm && !newProduct.id ? cancelForm() : openAdd()">
         <svg *ngIf="!showForm || newProduct.id" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         <svg *ngIf="showForm && !newProduct.id" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -31,6 +32,20 @@
           <option value="0">{{ 'products.select_category' | translate }}</option>
           <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
         </select>
+      </div>
+      <div class="form-group photo-group" *ngIf="!newProduct.has_variants">
+        <label>{{ 'products.photo' | translate }}</label>
+        <div class="photo-row" *ngIf="newProduct.id; else photoLater">
+          <img class="photo-preview" *ngIf="newProduct.image_url" [src]="newProduct.image_url | assetUrl" alt="" />
+          <span class="photo-empty" *ngIf="!newProduct.image_url">📷</span>
+          <label class="btn btn-ghost btn-sm photo-pick">
+            {{ (newProduct.image_url ? 'products.photo_change' : 'products.photo_add') | translate }}
+            <input type="file" accept="image/*" capture="environment" (change)="onPhoto($event)" hidden />
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" *ngIf="newProduct.image_url" (click)="removePhoto()">{{ 'products.photo_remove' | translate }}</button>
+          <span class="spinner" *ngIf="photoBusy"></span>
+        </div>
+        <ng-template #photoLater><small class="muted">{{ 'products.photo_after_save' | translate }}</small></ng-template>
       </div>
       <div class="form-group" *ngIf="showMore && !newProduct.has_variants">
         <label>{{ 'products.barcode_label' | translate }}</label>
@@ -263,14 +278,15 @@
           <tr *ngFor="let p of products; let i = index" [class.row-inactive]="!p.is_active">
             <td class="muted">{{ (page - 1) * pageSize + i + 1 }}</td>
             <td>
-              <div class="prod-cell">
+              <div class="prod-cell" [class.with-thumb]="p.image_url">
+                <img class="prod-thumb" *ngIf="p.image_url" [src]="p.image_url | assetUrl" alt="" loading="lazy" />
                 <span class="prod-name">
                   {{ p.name }}
                   <span class="variant-tag template" *ngIf="p.has_variants">{{ 'products.tag_template' | translate }}</span>
                   <span class="variant-tag" *ngIf="p.parent_product_id">{{ 'products.tag_variant' | translate }}</span>
                   <span class="inactive-tag" *ngIf="!p.is_active">{{ 'products.inactive' | translate }}</span>
                 </span>
-                <span class="prod-barcode" *ngIf="p.barcode">▮ {{ p.barcode }}</span>
+                <span class="prod-barcode" data-latin *ngIf="p.barcode">▮ {{ p.barcode }}</span>
               </div>
             </td>
             <td class="right muted">{{ p.average_cost | number:'1.0-2' }}</td>
@@ -360,13 +376,14 @@
     <div class="mobile-card" *ngFor="let p of products; let i = index" [class.row-inactive]="!p.is_active">
       <div class="mc-top">
         <div class="mc-name-wrap">
-          <span class="mc-num">{{ (page-1)*pageSize+i+1 }}</span>
+          <img class="prod-thumb" *ngIf="p.image_url" [src]="p.image_url | assetUrl" alt="" loading="lazy" />
+          <span class="mc-num" *ngIf="!p.image_url">{{ (page-1)*pageSize+i+1 }}</span>
           <div>
             <div class="mc-title">
               {{ p.name }}
               <span class="inactive-tag" *ngIf="!p.is_active">{{ 'products.inactive' | translate }}</span>
             </div>
-            <div class="mc-sub">{{ p.barcode || '—' }}</div>
+            <div class="mc-sub" data-latin>{{ p.barcode || '—' }}</div>
           </div>
         </div>
         <span class="badge" [ngClass]="p.status === 'LOW' ? 'badge-danger' : 'badge-success'">{{ p.status }}</span>

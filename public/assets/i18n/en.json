@@ -125,7 +125,8 @@
     "expiry": "Expiry",
     "collect_due": "Collect due",
     "day_close": "Day close",
-    "barcode_labels": "Barcode stickers"
+    "barcode_labels": "Barcode stickers",
+    "bulk_price": "Bulk price change"
   },
   "login": {
     "title": "Manage your business with confidence.",
@@ -469,7 +470,13 @@
     "err_save_variants": "Failed to save variants",
     "more_info": "More info",
     "less_info": "Less info",
-    "more_info_hint": "barcode, wholesale price, MRP, minimum stock, units"
+    "more_info_hint": "barcode, wholesale price, MRP, minimum stock, units",
+    "photo": "Photo",
+    "photo_add": "Add photo",
+    "photo_change": "Change",
+    "photo_remove": "Remove",
+    "photo_after_save": "Save the product first, then add a photo.",
+    "photo_bad": "That file is not a picture."
   },
   "purchase": {
     "title": "New Purchase",
@@ -1809,5 +1816,69 @@
     "show_shop": "Shop name",
     "show_price": "Price",
     "copies_stock": "One per item in stock"
+  },
+  "prefs": {
+    "title": "Display",
+    "large_text": "Large text",
+    "large_text_hint": "Bigger letters and buttons on this screen",
+    "bn_digits": "Bangla digits",
+    "bn_digits_hint": "Show 1,250 as ১,২৫০",
+    "device_note": "Saved on this device only."
+  },
+  "numpad": {
+    "ok": "OK",
+    "keyboard": "Use phone keyboard"
+  },
+  "tour": {
+    "start": "Guide",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "s1_t": "1. Pick the customer",
+    "s1_x": "Tap here to choose who is buying. For a walk-in buyer pick \"Walk-in\". A new customer can be added right from this list.",
+    "s2_t": "2. Find the product",
+    "s2_x": "Type a few letters of the name (Banglish works too: chal, tel) or scan the barcode. Tap a result to add it.",
+    "s3_t": "3. Quick buttons",
+    "s3_x": "Your best sellers and ★ pinned items. One tap adds them to the bill.",
+    "s4_t": "4. Bill items",
+    "s4_x": "Change quantity or price here. Remove a line with ✕.",
+    "s5_t": "5. Take the money",
+    "s5_x": "Enter the cash received; the change and any due are worked out for you.",
+    "s6_t": "6. Finish the sale",
+    "s6_x": "Press this (or F9) to save the bill and print it.",
+    "s7_t": "Hold & repeat",
+    "s7_x": "Park a bill for later (F6), or repeat a customer's last bill. You can open this guide again from 🧭 Guide."
+  },
+  "bulk_price": {
+    "title": "Change many prices at once",
+    "subtitle": "Raise or lower the price of a whole category by % or by taka. You see the new prices before anything is saved.",
+    "category": "Category",
+    "pick_category": "— Choose category —",
+    "which_price": "Which price",
+    "sale_price": "Retail price",
+    "wholesale_price": "Wholesale price",
+    "change": "Change",
+    "up": "Increase",
+    "down": "Decrease",
+    "by": "By how much",
+    "round": "Round to",
+    "round_none": "No rounding",
+    "round_1": "Whole taka",
+    "round_5": "Nearest 5",
+    "round_10": "Nearest 10",
+    "preview": "Show new prices",
+    "will_change": "{{n}} of {{total}} prices will change",
+    "apply": "Save new prices",
+    "confirm_msg": "Change the price of {{n}} products now?",
+    "done": "{{n}} prices updated",
+    "col_product": "Product",
+    "col_old": "Now",
+    "col_new": "New",
+    "skip_mrp": "Skipped: above MRP",
+    "skip_negative": "Skipped: below zero",
+    "below_cost": "Below cost",
+    "below_cost_n": "{{n}} will sell below cost — check them",
+    "none": "No products in this category."
   }
 }

@@ -13,11 +13,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { localDateStr } from '../../shared/utils/date.utils';
 import { TenantSettingsService } from '../../core/services/tenant-settings.service';
+import { NumpadComponent } from '../../shared/components/numpad/numpad.component';
+import { TourComponent, TourStep } from '../../shared/components/tour/tour.component';
+import { AssetUrlPipe } from '../../shared/pipes/asset-url.pipe';
 
 @Component({
   selector: 'app-sales',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, TranslatePipe, NumpadComponent, TourComponent, AssetUrlPipe],
   templateUrl: './sales.component.html',
   styleUrls: ['./sales.component.css']
 })
@@ -100,6 +103,59 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   // Keyboard-shortcut help overlay (press ?)
   helpOpen = false;
 
+  /* ── First-time guided tour ── */
+  tourOpen = false;
+  readonly tourSteps: TourStep[] = [
+    { selectors: ['.cust-dd-box'], title: 'tour.s1_t', text: 'tour.s1_x' },
+    { selectors: ['.search-input-row'], title: 'tour.s2_t', text: 'tour.s2_x' },
+    { selectors: ['.quick-bar'], title: 'tour.s3_t', text: 'tour.s3_x' },
+    { selectors: ['.items-card', '.mobile-items'], title: 'tour.s4_t', text: 'tour.s4_x' },
+    { selectors: ['.right-col .summary-card', '.right-col', '.checkout-bar'], title: 'tour.s5_t', text: 'tour.s5_x' },
+    { selectors: ['.action-bar .btn-primary', '.checkout-bar'], title: 'tour.s6_t', text: 'tour.s6_x' },
+    { selectors: ['.bill-bar'], title: 'tour.s7_t', text: 'tour.s7_x' },
+  ];
+  startTour() { this.helpOpen = false; this.tourOpen = true; }
+  endTour() {
+    this.tourOpen = false;
+    try { localStorage.setItem('tour.sales.done', '1'); } catch { /* ignore */ }
+    this.searchInputRef?.nativeElement.focus();
+  }
+
+  /* ── Big number pad (phones) ── */
+  pad: { title: string; value: number | null; prefix: string; decimals: boolean; quick: number[];
+         apply: (n: number) => void; el: HTMLInputElement | null } | null = null;
+  padOff = (() => { try { return localStorage.getItem('numpad.off') === '1'; } catch { return false; } })();
+
+  openPad(ev: Event, kind: 'qty' | 'rate' | 'cash' | 'paid', item?: any) {
+    if (this.padOff) return;
+    const el = ev.target as HTMLInputElement;
+    el?.blur();
+    const t = (k: string) => this.translate.instant(k);
+    const cfg = {
+      qty:  { title: `${t('sales.col_qty')} · ${item?.product_name || ''}`, value: item?.quantity, prefix: '', quick: [1, 2, 3, 5, 10],
+              apply: (n: number) => { item.quantity = n || 1; this.clampQuantity(item); } },
+      rate: { title: `${t('sales.col_rate')} · ${item?.product_name || ''}`, value: item?.rate, prefix: '৳', quick: [],
+              apply: (n: number) => { item.rate = n; item.rateEdited = true; } },
+      cash: { title: t('sales.cash_received'), value: this.cashReceived, prefix: '৳', quick: this.tenderChips,
+              apply: (n: number) => { this.cashReceived = n; this.onCashReceivedChange(); } },
+      paid: { title: t('sales.paid_amount'), value: this.paid_amount, prefix: '৳', quick: [],
+              apply: (n: number) => { this.paid_amount = n; } },
+    }[kind];
+    this.pad = { ...cfg, value: cfg.value ?? null, decimals: true, el };
+  }
+  padDone(n: number) { this.pad?.apply(n); this.pad = null; }
+  padKeyboard() {
+    const el = this.pad?.el;
+    this.padOff = true;
+    try { localStorage.setItem('numpad.off', '1'); } catch { /* ignore */ }
+    this.pad = null;
+    setTimeout(() => el?.focus(), 30);
+  }
+  padOn() {
+    this.padOff = false;
+    try { localStorage.removeItem('numpad.off'); } catch { /* ignore */ }
+  }
+
   constructor(
     private api: ApiService,
     private toast: ToastService,
@@ -125,7 +181,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.autosaveTimer = setInterval(() => this.autosave(), 1500);
     this.searchSubject.pipe(
       debounceTime(300),
-      switchMap(v => v ? this.api.get(`/products/search?q=${v}`) : EMPTY),
+      switchMap(v => v ? this.api.get(`/products/search?q=${encodeURIComponent(v)}`) : EMPTY),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: (res: any) => {
@@ -142,6 +198,9 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   ngAfterViewInit() {
     // Auto-focus so scanner input lands here immediately
     this.searchInputRef.nativeElement.focus();
+    let seen = true;
+    try { seen = localStorage.getItem('tour.sales.done') === '1'; } catch { /* ignore */ }
+    if (!seen) setTimeout(() => { this.tourOpen = true; }, 900);
   }
 
   loadUnits() {

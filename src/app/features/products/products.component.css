@@ -144,3 +144,12 @@ th.center, td.center { text-align: center; }
 .more-toggle { background: none; border: 1px dashed var(--border, #cbd5e1); border-radius: 9px; padding: 8px 12px; width: 100%;
   text-align: left; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--primary, #2563eb); }
 .more-toggle .muted { font-weight: 400; color: var(--text-secondary, #64748b); }
+
+/* Product photo */
+.photo-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.photo-preview, .photo-empty { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
+.photo-empty { display: inline-flex; align-items: center; justify-content: center; background: var(--bg-alt); font-size: 20px; }
+.photo-pick { cursor: pointer; margin: 0; }
+.prod-cell.with-thumb { display: grid; grid-template-columns: 36px 1fr; column-gap: 10px; align-items: center; }
+.prod-cell.with-thumb .prod-thumb { grid-row: 1 / span 2; }
+.prod-thumb { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-light); flex: 0 0 auto; }

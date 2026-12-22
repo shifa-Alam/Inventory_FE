@@ -1511,3 +1511,6 @@ select:focus-visible,
 
 /* Empty list: the next step as a button */
 .empty-cta { margin-top: 10px; }
+
+/* ── Large text mode (Display settings → "বড় লেখা"), per device ── */
+body.text-lg .content { zoom: 1.15; }

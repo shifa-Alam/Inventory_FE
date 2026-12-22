@@ -10,6 +10,7 @@ import { TenantSettingsService } from '../core/services/tenant-settings.service'
 import { ToastComponent } from '../shared/components/toast/toast.component';
 import { ConfirmModalComponent } from '../shared/components/confirm-modal/confirm-modal.component';
 import { GlobalSearchComponent } from '../shared/components/global-search/global-search.component';
+import { DisplayPrefsService } from '../shared/services/display-prefs.service';
 
 @Component({
   selector: 'app-layout',
@@ -112,8 +113,10 @@ export class LayoutComponent {
     public auth: AuthService,
     public subs: SubscriptionService,
     private tenantSettings: TenantSettingsService,
-    private router: Router
+    private router: Router,
+    public prefs: DisplayPrefsService
   ) {
+    this.prefs.init();
     this.currentUser = this.auth.getCurrentUser();
     this.isDark = localStorage.getItem('theme') === 'dark';
     this.applyTheme();
@@ -254,6 +257,9 @@ export class LayoutComponent {
   // Every nav link calls this, so it is also where the floating panel gets
   // dismissed once you have picked something out of it.
   closeSidebar()  { this.sidebarOpen = false; this.flyoutKey = null; }
+
+  /** "Aa" popover: big text / Bangla digits (per device). */
+  prefsOpen = false;
 
   toggleTheme() {
     this.isDark = !this.isDark;
