@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
 import { testProviders } from '../../testing/test-providers';
 
 import { SalesComponent } from './sales.component';
@@ -347,6 +348,31 @@ describe('SalesComponent', () => {
       component.items[0].rateEdited = true;
       component.pickCustomer(wholesale);
       expect(component.items[0].rate).toBe(205);
+    });
+  });
+
+  // ── "Repeat the previous bill" must never offer a cancelled one ──
+  describe('previous bill', () => {
+    const answer = (sales: any[]) => {
+      const http = TestBed.inject(HttpTestingController);
+      component.pickCustomer({ id: 7, name: 'Karim Store', price_tier: 'RETAIL' });
+      http.expectOne(r => r.url.endsWith('/sales/') && r.params.get('customer_id') === '7')
+        .flush({ data: sales });
+    };
+
+    it('offers the newest bill', () => {
+      answer([{ id: 3, status: 'Completed' }, { id: 2, status: 'Completed' }]);
+      expect(component.lastSale.id).toBe(3);
+    });
+
+    it('skips cancelled bills and offers the last good one', () => {
+      answer([{ id: 3, status: 'Cancelled' }, { id: 2, status: 'Completed' }]);
+      expect(component.lastSale.id).toBe(2);
+    });
+
+    it('offers nothing when every bill was cancelled', () => {
+      answer([{ id: 3, status: 'Cancelled' }]);
+      expect(component.lastSale).toBeNull();
     });
   });
 });

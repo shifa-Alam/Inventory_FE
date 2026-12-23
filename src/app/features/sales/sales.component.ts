@@ -1113,11 +1113,12 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   private loadLastSale(c: any) {
     this.lastSale = null;
     if (!c?.id || c.name === SalesComponent.WALK_IN_NAME) return;
-    this.api.get('/sales/', { customer_id: c.id, page: 1, page_size: 1 }).subscribe({
+    // A few rows, not one: the newest may be cancelled (e.g. by "fix this bill").
+    this.api.get('/sales/', { customer_id: c.id, page: 1, page_size: 10 }).subscribe({
       next: (res: any) => {
-        const row = (res.data ?? res ?? [])[0];
+        const row = (res?.data ?? res ?? []).find((s: any) => s.status !== 'Cancelled');
         // Ignore a late answer for a customer no longer selected.
-        if (row && this.selectedCustomer?.id === c.id && row.status !== 'CANCELLED') this.lastSale = row;
+        if (row && this.selectedCustomer?.id === c.id) this.lastSale = row;
       },
       error: () => {}
     });
