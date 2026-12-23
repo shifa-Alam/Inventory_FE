@@ -87,6 +87,31 @@ describe('LayoutComponent', () => {
       expect(sectionOf('/aging?tab=supplier')).toBe('money');
     });
 
+    it('knows the section of every link in the menu', () => {
+      // A link missing from SECTION_ROUTES leaves its fold shut when the page
+      // is opened directly, so check the menu itself, as owner and operator.
+      component.sidebarCollapsed = false;
+      spyOn(component.auth, 'canManage').and.returnValue(true);
+      spyOn(component.auth, 'isAdmin').and.returnValue(true);
+      const wrong: string[] = [];
+      let links = 0;
+      for (const role of ['admin', 'system_admin']) {
+        component.currentUser = { username: 'x', role, tenant_id: 1 };
+        for (const key of ['sell', 'buy', 'inventory', 'money', 'setup']) {
+          component.openSections = new Set([key]);
+          fixture.detectChanges();
+          const found = (fixture.nativeElement as HTMLElement).querySelectorAll('.nav-sub a.nav-child');
+          links += found.length;
+          found.forEach(a => {
+            const url = a.getAttribute('href')!;
+            if (sectionOf(url) !== key) wrong.push(`${url} is under ${key}`);
+          });
+        }
+      }
+      expect(links).toBeGreaterThan(20);
+      expect(wrong).toEqual([]);
+    });
+
     it('returns null for the pinned screens, which live outside every section', () => {
       expect(sectionOf('/dashboard')).toBeNull();
       expect(sectionOf('/billing')).toBeNull();
