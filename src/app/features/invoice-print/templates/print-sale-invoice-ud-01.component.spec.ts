@@ -61,10 +61,11 @@ describe('PrintSaleInvoiceUd01Component', () => {
     component = fixture.componentInstance;
   });
 
-  it('renders the letterhead, invoice number and every line', () => {
+  it('renders the letterhead, customer and every line', () => {
     const el = mount(settingsWith());
     expect(el.querySelector('.ud-shop')?.textContent).toContain('Uttara Distributors');
-    expect(el.textContent).toContain('INV-20260731-00042');
+    // This shop's layout deliberately prints no invoice number or bill date.
+    expect(el.querySelector('.ud-party-to')?.textContent).toContain('Lazz Pharma Ltd');
     expect(el.querySelectorAll('.ud-items tbody tr').length).toBe(2);
     expect(el.textContent).toContain('Oreo Biscuit');
   });
@@ -107,12 +108,19 @@ describe('PrintSaleInvoiceUd01Component', () => {
     expect(el.querySelector('.ud-legal')?.textContent).toContain('004123456-0202');
   });
 
-  it('marks a fully settled invoice as paid', () => {
+  it('stamps the DUE watermark on an unpaid invoice only', () => {
+    let el = mount(settingsWith());
+    expect(component.isPaid).toBeFalse();
+    expect(el.querySelector('.ud-watermark')?.textContent).toContain('DUE');
+
+    fixture = TestBed.createComponent(PrintSaleInvoiceUd01Component);
+    component = fixture.componentInstance;
     component.invoice = { ...invoice, due_amount: 0 };
-    component.settings = settingsWith({ show_status: true });
+    component.settings = settingsWith();
     fixture.detectChanges();
+    el = fixture.nativeElement as HTMLElement;
     expect(component.isPaid).toBeTrue();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.ud-status.is-paid')).not.toBeNull();
+    expect(el.querySelector('.ud-watermark')).toBeNull();
   });
 
   it('survives an invoice with no lines at all', () => {

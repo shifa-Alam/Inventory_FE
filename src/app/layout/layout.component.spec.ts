@@ -24,13 +24,14 @@ describe('LayoutComponent', () => {
   });
 
   // ── Collapsible sidebar sections ──
-  // The sidebar hides ~29 destinations behind seven folds, so the matching has
+  // The sidebar hides ~29 destinations behind five folds, so the matching has
   // to be exact: open the wrong section and the page you are on is invisible.
   describe('nav sections', () => {
     const sectionOf = (url: string) => (component as any).sectionOf(url) as string | null;
 
     it('maps a route to the section that owns it', () => {
-      expect(sectionOf('/profit-loss')).toBe('reports');
+      // Money and reports share one section.
+      expect(sectionOf('/profit-loss')).toBe('money');
       expect(sectionOf('/settings')).toBe('setup');
       expect(sectionOf('/expenses')).toBe('money');
     });
@@ -59,34 +60,38 @@ describe('LayoutComponent', () => {
       expect(sectionOf('/stock-ledger')).toBe('inventory');
       expect(sectionOf('/purchase')).toBe('buy');
       expect(sectionOf('/purchases')).toBe('buy');
-      expect(sectionOf('/sales')).toBe('sell');
+      // '/sales' is pinned; '/sale-return' must not be mistaken for it.
+      expect(sectionOf('/sales')).toBeNull();
       expect(sectionOf('/sale-return')).toBe('sell');
     });
 
     it('prefers the most specific route, not the first declared', () => {
-      // '/products/import' is a child of '/products'; longest-match is what
-      // keeps a nested route from being swallowed by its parent.
-      expect(sectionOf('/products')).toBe('catalog');
-      expect(sectionOf('/products/import')).toBe('catalog');
+      // '/products' is pinned above the sections while its child
+      // '/products/import' is occasional setup work: the child must still be
+      // found, and must not drag its parent into the fold.
+      expect(sectionOf('/products/import')).toBe('setup');
+      expect(sectionOf('/products')).toBeNull();
     });
 
     it('keeps the catalogue separate from the stock on hand', () => {
       // A product's definition and its quantity are edited by different people
-      // at different times, so they are different sections.
-      expect(sectionOf('/products')).toBe('catalog');
-      expect(sectionOf('/categories')).toBe('catalog');
-      expect(sectionOf('/units')).toBe('catalog');
+      // at different times, so they are different sections. Categories and
+      // units are occasional configuration, so they sit under setup.
+      expect(sectionOf('/categories')).toBe('setup');
+      expect(sectionOf('/units')).toBe('setup');
       expect(sectionOf('/stock')).toBe('inventory');
       expect(sectionOf('/product-waste')).toBe('inventory');
     });
 
     it('ignores query strings', () => {
-      expect(sectionOf('/aging?tab=supplier')).toBe('reports');
+      expect(sectionOf('/aging?tab=supplier')).toBe('money');
     });
 
     it('returns null for the pinned screens, which live outside every section', () => {
       expect(sectionOf('/dashboard')).toBeNull();
       expect(sectionOf('/billing')).toBeNull();
+      expect(sectionOf('/sales')).toBeNull();
+      expect(sectionOf('/products')).toBeNull();
     });
 
     it('toggles a section open and closed', () => {
@@ -138,16 +143,16 @@ describe('LayoutComponent', () => {
       component.openSections.add('sell');
       component.sidebarCollapsed = true;
 
-      component.toggleSection('reports');
+      component.toggleSection('money');
 
-      expect(component.openSections.has('reports')).toBeFalse();
+      expect(component.openSections.has('money')).toBeFalse();
       expect(component.openSections.has('sell')).toBeTrue();
     });
 
     it('drops the panel when the rail expands, so it cannot hang over the page', () => {
       component.sidebarCollapsed = true;
-      component.toggleSection('catalog');
-      expect(component.flyoutKey).toBe('catalog');
+      component.toggleSection('setup');
+      expect(component.flyoutKey).toBe('setup');
 
       component.toggleCollapsed();
       expect(component.flyoutKey).toBeNull();
@@ -194,8 +199,8 @@ describe('LayoutComponent', () => {
       const real = (component as any).router;
       (component as any).router = { url: '/aging' };
       try {
-        expect(component.isSectionActive('reports')).toBeTrue();
-        expect(component.isSectionActive('money')).toBeFalse();
+        expect(component.isSectionActive('money')).toBeTrue();
+        expect(component.isSectionActive('inventory')).toBeFalse();
       } finally {
         (component as any).router = real;
       }
