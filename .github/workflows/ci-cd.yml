@@ -31,7 +31,6 @@ jobs:
 
       - name: Run unit tests
         run: npm test -- --watch=false --browsers=ChromeHeadless
-        continue-on-error: true
 
       - name: Build production bundle
         run: npm run build -- --configuration=production
