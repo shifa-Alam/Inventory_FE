@@ -2036,7 +2036,8 @@
     "order_edited": "The shop changed this order",
     "suggest_text": "You usually order every {{every}} days — your last order was {{since}} days ago. Same order again?",
     "suggest_yes": "Yes, add to cart",
-    "suggest_no": "Not now"
+    "suggest_no": "Not now",
+    "all_products": "All products"
   },
   "online_orders": {
     "title": "Online orders",

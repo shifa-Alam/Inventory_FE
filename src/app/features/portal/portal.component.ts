@@ -8,6 +8,7 @@ import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from '../../../environments/environment';
+import { PtIconComponent } from './portal-icon.component';
 import { PortalApiService } from './portal-api.service';
 import { LanguageService } from '../../core/services/language.service';
 import { AssetUrlPipe } from '../../shared/pipes/asset-url.pipe';
@@ -26,7 +27,7 @@ interface CartLine { id: number; name: string; image_url: string | null; unit: s
 @Component({
   selector: 'app-portal',
   standalone: true,
-  imports: [VoiceSearchComponent, CommonModule, FormsModule, TranslatePipe, AssetUrlPipe],
+  imports: [VoiceSearchComponent, PtIconComponent, CommonModule, FormsModule, TranslatePipe, AssetUrlPipe],
   templateUrl: './portal.component.html',
   styleUrls: ['./portal.component.css'],
 })
@@ -93,10 +94,15 @@ export class PortalComponent implements OnInit, OnDestroy {
   installHintOff = localStorage.getItem('portal.install.off') === '1';
   private manifestEl: HTMLLinkElement | null = null;
   private manifestOrig = '';
+  private themeOrig: [HTMLMetaElement, string][] = [];
   private onInstallable = (e: Event) => { e.preventDefault(); this.installEvt = e; this.canInstall = true; };
 
   ngOnInit() {
     document.body.classList.add('portal-body');
+    // Phone status bar in the header's navy instead of the staff app's colour.
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(m => {
+      this.themeOrig.push([m, m.content]); m.content = '#0a1f3f';
+    });
     this.shop = this.route.snapshot.paramMap.get('shop') || '';
     // Installing from here should make a "<shop> order" icon that opens this
     // page, not the staff POS — point the page at the shop's own manifest.
@@ -124,6 +130,7 @@ export class PortalComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     document.body.classList.remove('portal-body');
+    this.themeOrig.forEach(([m, c]) => m.content = c);
     clearTimeout(this.msgTimer);
     window.removeEventListener('beforeinstallprompt', this.onInstallable);
     if (this.manifestEl) this.manifestEl.setAttribute('href', this.manifestOrig);
@@ -443,6 +450,29 @@ export class PortalComponent implements OnInit, OnDestroy {
 
   statusClass(s: string) {
     return { PENDING: 'st-wait', CONFIRMED: 'st-conf', PARTIAL: 'st-part', DELIVERED: 'st-ok', CANCELLED: 'st-cancel' }[s] || '';
+  }
+
+  // ── Looks ─────────────────────────────────────────────────
+  byId = (_: number, x: any) => x.id;
+
+  /** A steady soft colour for a product with no photo. */
+  tint(name: string): string {
+    let h = 0;
+    for (const ch of name || '') h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return 't' + (h % 6);
+  }
+
+  /** "SNICKERS-11.5GM" → "11.5g": sizes of one product look alike otherwise. */
+  sizeOf(name: string): string {
+    const m = /(\d+(?:\.\d+)?)\s*(kg|gms?|gram|gr|g|ml|ltr|l)(?![a-z])/i.exec(name || '');
+    return m ? m[1] + m[2].toLowerCase().replace(/^(gms?|gram|gr)$/, 'g').replace('ltr', 'l') : '';
+  }
+
+  itemNames(o: any): string { return (o.items || []).map((i: any) => i.name).join(', '); }
+
+  /** How far an order has come: 1 waiting, 2 confirmed, 3 delivered. */
+  stepOf(status: string): number {
+    return ({ PENDING: 1, CONFIRMED: 2, PARTIAL: 3, DELIVERED: 3 } as Record<string, number>)[status] || 0;
   }
 
   initial(name: string) { return (name || '?').trim().charAt(0).toUpperCase(); }

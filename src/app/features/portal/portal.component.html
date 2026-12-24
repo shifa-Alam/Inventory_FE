@@ -1,21 +1,23 @@
-<div class="pt">
+<div class="pt" [class.pt-wide]="view === 'catalog'">
 
   <!-- ── Loading / no shop ─────────────────────────────── -->
   <div class="pt-center" *ngIf="view === 'loading'"><div class="pt-spin"></div></div>
   <div class="pt-center" *ngIf="view === 'noshop'">
-    <div class="pt-empty-ico">🏪</div>
+    <span class="pt-round"><pt-icon name="shop"></pt-icon></span>
     <h2>{{ 'portal.no_shop' | translate }}</h2>
     <p class="pt-muted">{{ 'portal.no_shop_hint' | translate }}</p>
   </div>
 
   <!-- ── Login ─────────────────────────────────────────── -->
   <div class="pt-login" *ngIf="view === 'login'">
-    <div class="pt-login-card">
+    <div class="pt-login-top">
+      <button class="pt-lang" type="button" (click)="lang.toggle()"><pt-icon name="globe"></pt-icon>{{ lang.currentLang === 'bn' ? 'English' : 'বাংলা' }}</button>
       <img *ngIf="shopInfo?.logo" class="pt-logo" [src]="shopInfo.logo | assetUrl" alt="">
       <div *ngIf="!shopInfo?.logo" class="pt-logo pt-logo-ph">{{ initial(shopInfo?.name) }}</div>
       <h1>{{ shopInfo?.name }}</h1>
-      <p class="pt-muted">{{ 'portal.subtitle' | translate }}</p>
-
+      <p>{{ shopInfo?.tagline || ('portal.subtitle' | translate) }}</p>
+    </div>
+    <div class="pt-login-card">
       <form (ngSubmit)="login()" novalidate>
         <label for="pt-phone">{{ 'portal.phone' | translate }}</label>
         <input id="pt-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"
@@ -23,192 +25,214 @@
         <label for="pt-pin">{{ 'portal.pin' | translate }}</label>
         <input id="pt-pin" name="pin" type="password" inputmode="numeric" maxlength="6"
                autocomplete="current-password" class="pt-pin" [(ngModel)]="pin" placeholder="••••" (input)="loginError=''">
-        <div class="pt-err" *ngIf="loginError">{{ loginError }}</div>
+        <div class="pt-err" role="alert" *ngIf="loginError">{{ loginError }}</div>
         <button class="pt-btn" type="submit" [disabled]="loggingIn">
           {{ (loggingIn ? 'portal.logging_in' : 'portal.login') | translate }}
         </button>
       </form>
-      <p class="pt-hint">
+      <p class="pt-hint" *ngIf="shopInfo?.phone">
         {{ 'portal.forgot_pin' | translate }}
-        <a *ngIf="shopInfo?.phone" [href]="'tel:' + shopInfo.phone">📞 {{ shopInfo.phone }}</a>
+        <a [href]="'tel:' + shopInfo.phone"><pt-icon name="phone"></pt-icon>{{ shopInfo.phone }}</a>
       </p>
-      <button class="pt-lang" type="button" (click)="lang.toggle()">{{ lang.currentLang === 'bn' ? 'English' : 'বাংলা' }}</button>
     </div>
   </div>
 
   <!-- ── Top bar (logged in) ───────────────────────────── -->
   <header class="pt-bar" *ngIf="me && view !== 'login' && view !== 'loading'">
-    <button *ngIf="view === 'cart' || view === 'orders' || view === 'done'" class="pt-ico" type="button"
-            (click)="backToList()" [attr.aria-label]="'portal.back' | translate">←</button>
-    <div class="pt-bar-title">
-      <div class="pt-bar-shop">{{ me.shop?.name }}</div>
-      <div class="pt-bar-sub">{{ view === 'cart' ? ('portal.your_order' | translate)
-                                : view === 'orders' ? ('portal.my_orders' | translate)
-                                : me.name }}</div>
+    <div class="pt-bar-row">
+      <button *ngIf="view !== 'catalog'" class="pt-ico" type="button"
+              (click)="backToList()" [attr.aria-label]="'portal.back' | translate"><pt-icon name="back"></pt-icon></button>
+      <ng-container *ngIf="view === 'catalog'">
+        <img *ngIf="shopInfo?.logo" class="pt-bar-logo" [src]="shopInfo.logo | assetUrl" alt="">
+        <span *ngIf="!shopInfo?.logo" class="pt-bar-logo">{{ initial(me.shop?.name) }}</span>
+      </ng-container>
+      <div class="pt-bar-title">
+        <div class="pt-bar-shop">{{ view === 'cart' ? ('portal.your_order' | translate)
+                                  : view === 'orders' ? ('portal.my_orders' | translate) : me.shop?.name }}</div>
+        <div class="pt-bar-sub">{{ view === 'catalog' || view === 'done' ? me.name : me.shop?.name }}</div>
+      </div>
+      <button *ngIf="view !== 'orders'" class="pt-ico pt-ico-text" type="button" (click)="openOrders()"><pt-icon name="orders"></pt-icon><span>{{ 'portal.my_orders' | translate }}</span></button>
+      <button class="pt-ico" type="button" (click)="menuOpen = !menuOpen" aria-label="menu" [attr.aria-expanded]="menuOpen"><pt-icon name="menu"></pt-icon></button>
     </div>
-    <button class="pt-ico" type="button" (click)="openOrders()" [attr.aria-label]="'portal.my_orders' | translate">🧾</button>
-    <button class="pt-ico" type="button" (click)="menuOpen = !menuOpen" aria-label="menu">⋮</button>
+    <div class="pt-search" *ngIf="view === 'catalog'">
+      <pt-icon name="search"></pt-icon>
+      <input type="search" [(ngModel)]="q" (ngModelChange)="onSearch()" [placeholder]="'portal.search' | translate" [attr.aria-label]="'portal.search' | translate">
+      <button *ngIf="q" type="button" (click)="clearSearch()" aria-label="clear"><pt-icon name="close"></pt-icon></button>
+      <app-voice-search [lineIcon]="true" (heard)="q = $event; onSearch()"></app-voice-search>
+    </div>
     <div class="pt-menu" *ngIf="menuOpen">
-      <button type="button" (click)="openOrders()">🧾 {{ 'portal.my_orders' | translate }}</button>
-      <button *ngIf="showInstall" type="button" (click)="install()">📲 {{ 'portal.install' | translate }}</button>
-      <button type="button" (click)="lang.toggle(); menuOpen=false">🌐 {{ lang.currentLang === 'bn' ? 'English' : 'বাংলা' }}</button>
-      <a *ngIf="me.shop?.phone" [href]="'tel:' + me.shop.phone">📞 {{ 'portal.call_shop' | translate }}</a>
-      <button type="button" (click)="logout()">↩ {{ 'portal.logout' | translate }}</button>
+      <button type="button" (click)="openOrders()"><pt-icon name="orders"></pt-icon>{{ 'portal.my_orders' | translate }}</button>
+      <button *ngIf="showInstall" type="button" (click)="install()"><pt-icon name="install"></pt-icon>{{ 'portal.install' | translate }}</button>
+      <button type="button" (click)="lang.toggle(); menuOpen=false"><pt-icon name="globe"></pt-icon>{{ lang.currentLang === 'bn' ? 'English' : 'বাংলা' }}</button>
+      <a *ngIf="me.shop?.phone" [href]="'tel:' + me.shop.phone"><pt-icon name="phone"></pt-icon>{{ 'portal.call_shop' | translate }}</a>
+      <button type="button" class="pt-menu-out" (click)="logout()"><pt-icon name="logout"></pt-icon>{{ 'portal.logout' | translate }}</button>
     </div>
   </header>
   <div class="pt-menu-back" *ngIf="menuOpen" (click)="menuOpen=false"></div>
 
   <!-- ── Catalog ───────────────────────────────────────── -->
   <main *ngIf="view === 'catalog'" class="pt-main" [class.has-cart]="lineCount">
-    <div class="pt-search">
-      <span aria-hidden="true">🔍</span>
-      <input type="search" [(ngModel)]="q" (ngModelChange)="onSearch()" [placeholder]="'portal.search' | translate">
-      <button *ngIf="q" type="button" (click)="clearSearch()" aria-label="clear">✕</button>
-      <app-voice-search (heard)="q = $event; onSearch()"></app-voice-search>
-    </div>
-    <div class="pt-chips" *ngIf="categories.length">
+    <div class="pt-chips pt-cats" *ngIf="categories.length">
       <button type="button" class="pt-chip" [class.on]="categoryId === null" (click)="pickCategory(null)">{{ 'portal.all' | translate }}</button>
       <button type="button" class="pt-chip" *ngFor="let c of categories" [class.on]="categoryId === c.id" (click)="pickCategory(c.id)">{{ c.name }}</button>
     </div>
 
     <div class="pt-install" *ngIf="showInstall && !installHintOff && !q">
-      <span>📲 {{ 'portal.install_tip' | translate }}</span>
+      <pt-icon name="install"></pt-icon>
+      <span>{{ 'portal.install_tip' | translate }}</span>
       <button type="button" class="pt-btn pt-btn-sm" (click)="install()">{{ 'portal.install_btn' | translate }}</button>
-      <button type="button" class="pt-x" (click)="hideInstallHint()" aria-label="close">✕</button>
+      <button type="button" class="pt-x" (click)="hideInstallHint()" aria-label="close"><pt-icon name="close"></pt-icon></button>
     </div>
 
     <div class="pt-suggest" *ngIf="suggest && !q && !lineCount">
+      <span class="pt-round pt-round-sm"><pt-icon name="repeat"></pt-icon></span>
       <div class="pt-suggest-text">
-        🔁 {{ 'portal.suggest_text' | translate: { every: suggest.every, since: suggest.since } }}
-        <small>#{{ suggest.order.id }} · {{ 'portal.n_items' | translate: { n: suggest.order.items.length } }}:
-          {{ suggestNames() }}</small>
+        {{ 'portal.suggest_text' | translate: { every: suggest.every, since: suggest.since } }}
+        <small>{{ suggestNames() }}</small>
       </div>
       <div class="pt-suggest-btns">
         <button type="button" class="pt-btn pt-btn-sm" (click)="takeSuggestion()">{{ 'portal.suggest_yes' | translate }}</button>
-        <button type="button" class="pt-btn pt-btn-sm pt-btn-ghost" (click)="skipSuggestion()">{{ 'portal.suggest_no' | translate }}</button>
+        <button type="button" class="pt-btn pt-btn-sm pt-btn-quiet" (click)="skipSuggestion()">{{ 'portal.suggest_no' | translate }}</button>
       </div>
     </div>
 
     <!-- Usual products: one tap to add -->
     <section class="pt-freq" *ngIf="frequent.length && !q && categoryId === null">
-      <div class="pt-freq-title">⭐ {{ 'portal.frequent' | translate }}</div>
+      <h2 class="pt-h">{{ 'portal.frequent' | translate }}</h2>
       <div class="pt-freq-row">
-        <div class="pt-fcard" *ngFor="let p of frequent" [class.in-cart]="qty(p.id)">
-          <div class="pt-fimg" (click)="!qty(p.id) && add(p)">
-            <img *ngIf="p.image_url" [src]="p.image_url | assetUrl" [alt]="p.name" loading="lazy">
-            <span *ngIf="!p.image_url">{{ initial(p.name) }}</span>
-          </div>
-          <div class="pt-fname">{{ p.name }}</div>
-          <button *ngIf="!qty(p.id)" type="button" class="pt-add" (click)="add(p)">+ {{ 'portal.add' | translate }}</button>
-          <div *ngIf="qty(p.id)" class="pt-step pt-step-sm">
-            <button type="button" (click)="add(p, -1)" aria-label="-">−</button>
-            <span>{{ qty(p.id) }}</span>
-            <button type="button" (click)="add(p, 1)" aria-label="+">+</button>
-          </div>
-        </div>
+        <ng-container *ngFor="let p of frequent; trackBy: byId" [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: p }"></ng-container>
       </div>
     </section>
 
+    <h2 class="pt-h" *ngIf="products.length && !q && categoryId === null && frequent.length">{{ 'portal.all_products' | translate }}</h2>
     <div class="pt-grid">
-      <div class="pt-card" *ngFor="let p of products" [class.in-cart]="qty(p.id)">
-        <div class="pt-img" (click)="!qty(p.id) && add(p)">
-          <img *ngIf="p.image_url" [src]="p.image_url | assetUrl" [alt]="p.name" loading="lazy">
-          <span *ngIf="!p.image_url">{{ initial(p.name) }}</span>
-        </div>
-        <div class="pt-card-body">
-          <div class="pt-name">{{ p.name }}</div>
-          <div class="pt-unit" *ngIf="p.unit">
-            {{ 'portal.per_unit' | translate: { unit: p.unit } }}<span *ngIf="p.pack"> · {{ 'portal.pack' | translate: { unit: p.unit, n: p.pack, base: p.base_unit || '' } }}</span>
-          </div>
-          <div class="pt-min" *ngIf="p.min_qty">{{ 'portal.min' | translate: { n: p.min_qty, unit: p.unit || '' } }}</div>
-          <button *ngIf="!qty(p.id)" type="button" class="pt-add" (click)="add(p)">+ {{ 'portal.add' | translate }}</button>
-          <div *ngIf="qty(p.id)" class="pt-step">
-            <button type="button" (click)="add(p, -1)" aria-label="-">−</button>
-            <input type="number" [attr.inputmode]="p.whole ? 'numeric' : 'decimal'" min="0" [ngModel]="qty(p.id)" (change)="setQty(p, $any($event.target).value, $any($event.target))">
-            <button type="button" (click)="add(p, 1)" aria-label="+">+</button>
-          </div>
-        </div>
-      </div>
+      <ng-container *ngFor="let p of products; trackBy: byId" [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: p }"></ng-container>
     </div>
 
     <div class="pt-center pt-small" *ngIf="loadingProducts && !products.length"><div class="pt-spin"></div></div>
-    <div class="pt-empty" *ngIf="!loadingProducts && !products.length">{{ 'portal.no_products' | translate }}</div>
+    <div class="pt-empty" *ngIf="!loadingProducts && !products.length">
+      <span class="pt-round"><pt-icon name="search"></pt-icon></span>{{ 'portal.no_products' | translate }}</div>
     <button *ngIf="products.length < total" type="button" class="pt-more" (click)="more()" [disabled]="loadingProducts">
       {{ 'portal.load_more' | translate }}
     </button>
-    <button type="button" class="pt-link" (click)="openOrders()">🔁 {{ 'portal.reorder_hint' | translate }}</button>
+    <button type="button" class="pt-link" (click)="openOrders()"><pt-icon name="repeat"></pt-icon>{{ 'portal.reorder_hint' | translate }}</button>
   </main>
 
-  <div class="pt-cartbar" *ngIf="view === 'catalog' && lineCount" (click)="openCart()">
-    <span>🛒 {{ 'portal.n_selected' | translate: { n: lineCount } }}</span>
-    <span class="pt-cartbar-go">{{ 'portal.view_order' | translate }} →</span>
-  </div>
+  <!-- One product, same card everywhere -->
+  <ng-template #card let-p>
+    <div class="pt-card" [class.in-cart]="qty(p.id)">
+      <button type="button" class="pt-img" tabindex="-1" (click)="!qty(p.id) && add(p)" [ngClass]="p.image_url ? '' : tint(p.name)" [attr.aria-label]="p.name">
+        <img *ngIf="p.image_url" [src]="p.image_url | assetUrl" [alt]="p.name" loading="lazy">
+        <span *ngIf="!p.image_url" class="pt-ph">{{ initial(p.name) }}</span>
+        <span class="pt-size" *ngIf="sizeOf(p.name) as s" data-latin>{{ s }}</span>
+      </button>
+      <div class="pt-card-body">
+        <div class="pt-name">{{ p.name }}</div>
+        <div class="pt-unit" *ngIf="p.unit">
+          <span *ngIf="p.pack">{{ 'portal.pack' | translate: { unit: p.unit, n: p.pack, base: p.base_unit || '' } }}</span>
+          <span *ngIf="!p.pack">{{ 'portal.per_unit' | translate: { unit: p.unit } }}</span>
+        </div>
+        <div class="pt-min" *ngIf="p.min_qty">{{ 'portal.min' | translate: { n: p.min_qty, unit: p.unit || '' } }}</div>
+        <button *ngIf="!qty(p.id)" type="button" class="pt-add" (click)="add(p)"><pt-icon name="plus"></pt-icon>{{ 'portal.add' | translate }}</button>
+        <div *ngIf="qty(p.id)" class="pt-step">
+          <button type="button" (click)="add(p, -1)" aria-label="-"><pt-icon name="minus"></pt-icon></button>
+          <input type="number" [attr.aria-label]="p.name" [attr.inputmode]="p.whole ? 'numeric' : 'decimal'" min="0" [ngModel]="qty(p.id)" (change)="setQty(p, $any($event.target).value, $any($event.target))">
+          <button type="button" (click)="add(p, 1)" aria-label="+"><pt-icon name="plus"></pt-icon></button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <button type="button" class="pt-cartbar" *ngIf="view === 'catalog' && lineCount" (click)="openCart()">
+    <span class="pt-cart-ico"><pt-icon name="bag"></pt-icon><b>{{ lineCount }}</b></span>
+    <span class="pt-cart-text">{{ 'portal.n_selected' | translate: { n: lineCount } }}</span>
+    <span class="pt-cartbar-go">{{ 'portal.view_order' | translate }}<pt-icon name="next"></pt-icon></span>
+  </button>
 
   <!-- ── Cart ──────────────────────────────────────────── -->
   <main *ngIf="view === 'cart'" class="pt-main has-cart">
     <div class="pt-empty" *ngIf="!lineCount">
+      <span class="pt-round"><pt-icon name="bag"></pt-icon></span>
       {{ 'portal.cart_empty' | translate }}
       <button type="button" class="pt-btn pt-btn-sm" (click)="backToList()">{{ 'portal.pick_products' | translate }}</button>
     </div>
-    <div class="pt-lines" *ngIf="lineCount">
-      <div class="pt-line" *ngFor="let l of lines">
-        <div class="pt-line-img">
-          <img *ngIf="l.image_url" [src]="l.image_url | assetUrl" alt="">
-          <span *ngIf="!l.image_url">{{ initial(l.name) }}</span>
+    <ng-container *ngIf="lineCount">
+      <section class="pt-panel pt-lines">
+        <div class="pt-line" *ngFor="let l of lines; trackBy: byId">
+          <div class="pt-line-img" [ngClass]="l.image_url ? '' : tint(l.name)">
+            <img *ngIf="l.image_url" [src]="l.image_url | assetUrl" alt="">
+            <span *ngIf="!l.image_url">{{ initial(l.name) }}</span>
+          </div>
+          <div class="pt-line-name">{{ l.name }}
+            <small *ngIf="l.unit">{{ l.pack ? ('portal.pack' | translate: { unit: l.unit, n: l.pack, base: l.base_unit || '' }) : l.unit }}</small>
+            <small class="pt-min" *ngIf="l.min">{{ 'portal.min' | translate: { n: l.min, unit: l.unit || '' } }}</small>
+          </div>
+          <div class="pt-line-end">
+            <div class="pt-step">
+              <button type="button" (click)="add(l, -1)" aria-label="-"><pt-icon name="minus"></pt-icon></button>
+              <input type="number" [attr.aria-label]="l.name" [attr.inputmode]="l.whole ? 'numeric' : 'decimal'" min="0" [ngModel]="l.qty" (change)="setQty(l, $any($event.target).value, $any($event.target))">
+              <button type="button" (click)="add(l, 1)" aria-label="+"><pt-icon name="plus"></pt-icon></button>
+            </div>
+            <button type="button" class="pt-x" (click)="remove(l.id)" [attr.aria-label]="'portal.remove' | translate"><pt-icon name="trash"></pt-icon></button>
+          </div>
         </div>
-        <div class="pt-line-name">{{ l.name }}
-          <small *ngIf="l.unit">{{ l.unit }}<span *ngIf="l.pack"> · {{ 'portal.pack' | translate: { unit: l.unit, n: l.pack, base: l.base_unit || '' } }}</span></small>
-          <small class="pt-min" *ngIf="l.min">{{ 'portal.min' | translate: { n: l.min, unit: l.unit || '' } }}</small>
-        </div>
-        <div class="pt-step pt-step-sm">
-          <button type="button" (click)="add(l, -1)" aria-label="-">−</button>
-          <input type="number" [attr.inputmode]="l.whole ? 'numeric' : 'decimal'" min="0" [ngModel]="l.qty" (change)="setQty(l, $any($event.target).value, $any($event.target))">
-          <button type="button" (click)="add(l, 1)" aria-label="+">+</button>
-        </div>
-        <button type="button" class="pt-x" (click)="remove(l.id)" [attr.aria-label]="'portal.remove' | translate">✕</button>
-      </div>
-      <button type="button" class="pt-link" (click)="backToList()">+ {{ 'portal.add_more' | translate }}</button>
+        <button type="button" class="pt-link" (click)="backToList()"><pt-icon name="plus"></pt-icon>{{ 'portal.add_more' | translate }}</button>
+      </section>
 
-      <label class="pt-label">{{ 'portal.need_by' | translate }}</label>
-      <div class="pt-chips">
-        <button type="button" class="pt-chip" [class.on]="needBy === 'none'" (click)="needBy='none'">{{ 'portal.any_day' | translate }}</button>
-        <button type="button" class="pt-chip" [class.on]="needBy === 'today'" (click)="needBy='today'">{{ 'portal.today' | translate }}</button>
-        <button type="button" class="pt-chip" [class.on]="needBy === 'tomorrow'" (click)="needBy='tomorrow'">{{ 'portal.tomorrow' | translate }}</button>
-        <button type="button" class="pt-chip" [class.on]="needBy === 'pick'" (click)="needBy='pick'">📅 {{ 'portal.pick_date' | translate }}</button>
-      </div>
-      <input *ngIf="needBy === 'pick'" type="date" class="pt-date" [min]="today" [(ngModel)]="pickDate" (ngModelChange)="sendError=''">
+      <section class="pt-panel">
+        <h2 class="pt-label"><pt-icon name="calendar"></pt-icon>{{ 'portal.need_by' | translate }}</h2>
+        <div class="pt-days">
+          <button type="button" class="pt-chip" [class.on]="needBy === 'none'" (click)="needBy='none'">{{ 'portal.any_day' | translate }}</button>
+          <button type="button" class="pt-chip" [class.on]="needBy === 'today'" (click)="needBy='today'">{{ 'portal.today' | translate }}</button>
+          <button type="button" class="pt-chip" [class.on]="needBy === 'tomorrow'" (click)="needBy='tomorrow'">{{ 'portal.tomorrow' | translate }}</button>
+          <button type="button" class="pt-chip" [class.on]="needBy === 'pick'" (click)="needBy='pick'">{{ 'portal.pick_date' | translate }}</button>
+        </div>
+        <input *ngIf="needBy === 'pick'" type="date" class="pt-field" [attr.aria-label]="'portal.pick_date' | translate" [min]="today" [(ngModel)]="pickDate" (ngModelChange)="sendError=''">
+      </section>
 
-      <label class="pt-label" for="pt-note">{{ 'portal.note' | translate }}</label>
-      <textarea id="pt-note" rows="2" maxlength="500" [(ngModel)]="note" [placeholder]="'portal.note_ph' | translate"></textarea>
-      <div class="pt-err" *ngIf="sendError">{{ sendError }}</div>
-    </div>
+      <section class="pt-panel">
+        <label class="pt-label" for="pt-note"><pt-icon name="note"></pt-icon>{{ 'portal.note' | translate }}</label>
+        <textarea id="pt-note" class="pt-field" rows="2" maxlength="500" [(ngModel)]="note" [placeholder]="'portal.note_ph' | translate"></textarea>
+      </section>
+      <div class="pt-err" role="alert" *ngIf="sendError">{{ sendError }}</div>
+    </ng-container>
   </main>
   <div class="pt-footer" *ngIf="view === 'cart' && lineCount">
     <button class="pt-btn" type="button" (click)="send()" [disabled]="sending">
-      {{ (sending ? 'portal.sending' : 'portal.send') | translate }}
+      {{ (sending ? 'portal.sending' : 'portal.send') | translate }}<span class="pt-btn-n" *ngIf="!sending">{{ 'portal.n_items' | translate: { n: lineCount } }}</span>
     </button>
   </div>
 
   <!-- ── Done ──────────────────────────────────────────── -->
-  <main *ngIf="view === 'done'" class="pt-main pt-done">
-    <div class="pt-done-ico">✓</div>
-    <h2>{{ 'portal.sent_title' | translate }}</h2>
-    <p class="pt-muted">{{ 'portal.sent_text' | translate: { id: lastOrder?.id } }}</p>
-    <button class="pt-btn" type="button" (click)="openOrders()">{{ 'portal.see_status' | translate }}</button>
-    <button class="pt-link" type="button" (click)="backToList()">{{ 'portal.new_order' | translate }}</button>
+  <main *ngIf="view === 'done'" class="pt-main">
+    <section class="pt-panel pt-done">
+      <div class="pt-done-ico"><pt-icon name="check"></pt-icon></div>
+      <h2>{{ 'portal.sent_title' | translate }}</h2>
+      <p class="pt-muted">{{ 'portal.sent_text' | translate: { id: lastOrder?.id } }}</p>
+      <button class="pt-btn" type="button" (click)="openOrders()">{{ 'portal.see_status' | translate }}</button>
+      <button class="pt-link" type="button" (click)="backToList()">{{ 'portal.new_order' | translate }}</button>
+    </section>
   </main>
 
   <!-- ── My orders ─────────────────────────────────────── -->
   <main *ngIf="view === 'orders'" class="pt-main">
-    <div class="pt-center pt-small" *ngIf="loadingOrders"><div class="pt-spin"></div></div>
-    <div class="pt-empty" *ngIf="!loadingOrders && !orders.length">{{ 'portal.no_orders' | translate }}</div>
-    <div class="pt-order" *ngFor="let o of orders">
-      <div class="pt-order-head" (click)="toggleOrder(o.id)">
-        <div>
-          <div class="pt-order-id">#{{ o.id }}</div>
-          <div class="pt-muted pt-xs">{{ o.created_at | date:'d MMM, h:mm a' }}<span *ngIf="o.edited"> · ✏</span> · {{ 'portal.n_items' | translate: { n: o.items.length } }}</div>
-        </div>
-        <span class="pt-pill" [ngClass]="statusClass(o.status)">{{ ('portal.status_' + o.status) | translate }}</span>
+    <div class="pt-center pt-small" *ngIf="loadingOrders && !orders.length"><div class="pt-spin"></div></div>
+    <div class="pt-empty" *ngIf="!loadingOrders && !orders.length">
+      <span class="pt-round"><pt-icon name="orders"></pt-icon></span>{{ 'portal.no_orders' | translate }}
+      <button type="button" class="pt-btn pt-btn-sm" (click)="backToList()">{{ 'portal.pick_products' | translate }}</button>
+    </div>
+    <div class="pt-panel pt-order" *ngFor="let o of orders; trackBy: byId" [class.open]="openOrderId === o.id">
+      <button type="button" class="pt-order-head" (click)="toggleOrder(o.id)" [attr.aria-expanded]="openOrderId === o.id">
+        <span class="pt-order-main">
+          <span class="pt-order-id">#{{ o.id }} <span class="pt-pill" [ngClass]="statusClass(o.status)">{{ ('portal.status_' + o.status) | translate }}</span></span>
+          <span class="pt-muted pt-xs">{{ o.created_at | date:'d MMM, h:mm a' }} · {{ 'portal.n_items' | translate: { n: o.items.length } }}</span>
+          <span class="pt-order-names">{{ itemNames(o) }}</span>
+        </span>
+        <pt-icon name="down"></pt-icon>
+      </button>
+      <!-- Waiting → confirmed → delivered -->
+      <div class="pt-track" *ngIf="o.status !== 'CANCELLED'" aria-hidden="true">
+        <i *ngFor="let n of [1, 2, 3]" [class.on]="stepOf(o.status) >= n" [class.half]="o.status === 'PARTIAL' && n === 3"></i>
       </div>
       <div class="pt-order-body" *ngIf="openOrderId === o.id">
         <div class="pt-order-line" *ngFor="let it of o.items" [class.is-zero]="it.quantity === 0">
@@ -216,23 +240,22 @@
             {{ it.name }}
             <small class="pt-edit" *ngIf="it.requested !== null && it.requested !== undefined">
               {{ 'portal.shop_changed' | translate: { from: it.requested, to: it.quantity } }}</small>
-            <small class="pt-edit" *ngIf="it.staff_note">💬 {{ it.staff_note }}</small>
+            <small class="pt-edit" *ngIf="it.staff_note">{{ it.staff_note }}</small>
             <small class="pt-got" *ngIf="it.delivered > 0 && it.remaining > 0 && o.status === 'PARTIAL'">
               {{ 'portal.got_rest' | translate: { got: it.delivered, rest: it.remaining, unit: it.unit || '' } }}</small>
           </span>
           <b>{{ it.quantity }} {{ it.unit }}</b>
         </div>
-        <div class="pt-edited" *ngIf="o.edited">✏ {{ 'portal.order_edited' | translate }}</div>
-        <div class="pt-muted pt-xs" *ngIf="o.need_by">📅 {{ 'portal.need_by' | translate }}: {{ o.need_by | date:'d MMM' }}</div>
-        <div class="pt-muted pt-xs" *ngIf="o.note">📝 {{ o.note }}</div>
+        <div class="pt-edited" *ngIf="o.edited">{{ 'portal.order_edited' | translate }}</div>
+        <div class="pt-meta" *ngIf="o.need_by"><pt-icon name="calendar"></pt-icon>{{ 'portal.need_by' | translate }} {{ o.need_by | date:'d MMM' }}</div>
+        <div class="pt-meta" *ngIf="o.note"><pt-icon name="note"></pt-icon>{{ o.note }}</div>
         <div class="pt-order-actions">
-          <button type="button" class="pt-btn pt-btn-sm" (click)="reorder(o)">🔁 {{ 'portal.order_again' | translate }}</button>
+          <button type="button" class="pt-btn pt-btn-sm" (click)="reorder(o)"><pt-icon name="repeat"></pt-icon>{{ 'portal.order_again' | translate }}</button>
           <button *ngIf="o.status === 'PENDING'" type="button" class="pt-btn pt-btn-sm pt-btn-ghost" (click)="cancelOrder(o)">{{ 'portal.cancel' | translate }}</button>
         </div>
       </div>
     </div>
-    <p class="pt-muted pt-xs pt-center-text" *ngIf="orders.length">{{ 'portal.tap_to_open' | translate }}</p>
   </main>
 
-  <div class="pt-toast" *ngIf="msg">{{ msg }}</div>
+  <div class="pt-toast" role="status" *ngIf="msg">{{ msg }}</div>
 </div>
