@@ -4,6 +4,7 @@ import { ChangeDetectorRef, Component, OnInit, OnDestroy, AfterViewInit, Destroy
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { lastInUnit, onlyMatch, parseSearch, sizeBadge } from '../../shared/utils/pick-list';
 import { ApiService } from '../../core/services/api.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { Subject, EMPTY, forkJoin, of } from 'rxjs';
@@ -24,7 +25,7 @@ import { AssetUrlPipe } from '../../shared/pipes/asset-url.pipe';
   standalone: true,
   imports: [VoiceSearchComponent, CameraScanComponent, CommonModule, FormsModule, TranslatePipe, NumpadComponent, TourComponent, AssetUrlPipe],
   templateUrl: './sales.component.html',
-  styleUrls: ['./sales.component.css']
+  styleUrls: ['./sales.component.css', '../../shared/styles/pick-list.css']
 })
 export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   private destroyRef = inject(DestroyRef);
@@ -675,7 +676,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onSearchChange(value: string) {
     this.selectedIndex = -1;
-    const { term } = this.parseSearch(value);
+    const { term } = parseSearch(value);
     if (term.length < 2) {
       this.filteredProducts = this.pickedRows();
       this.listFor = '';
@@ -712,7 +713,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
       if (this.pickedCount) this.commitPicks(); else this.closeProductList(true);
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      const { term, qty } = this.parseSearch(this.productSearch);
+      const { term, qty } = parseSearch(this.productSearch);
       const listIsCurrent = this.filteredProducts.length > 0 && term === this.listFor;
       if (listIsCurrent && !qty) {
         // One match goes straight to the bill; several → type each quantity.
@@ -736,16 +737,10 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // ── Fast entry: quantities typed right in the search list ─
-  /** "snic 40 *24" → { term: "snic 40", qty: 24 }. */
-  private parseSearch(text: string): { term: string; qty: number } {
-    const m = /^(.*?)\s*[*×]\s*(\d*\.?\d*)\s*$/.exec(text || '');
-    return m ? { term: m[1].trim(), qty: +m[2] || 0 } : { term: (text || '').trim(), qty: 0 };
-  }
-
   /** Search, with what this customer took last time (not for walk-in sales). */
   private searchProducts(term: string) {
     const c = this.selectedCustomer;
-    const params: any = { q: term };
+    const params: any = { q: term, in_stock_first: true };
     if (c?.id && c.name !== SalesComponent.WALK_IN_NAME) params.customer_id = c.id;
     return this.api.get('/products/search', params);
   }
@@ -753,6 +748,8 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Rows with a quantity typed but not yet on the bill. */
   private pickedRows(): any[] { return this.filteredProducts.filter(p => +p._qty > 0); }
   get pickedCount(): number { return this.pickedRows().length; }
+  /** Out-of-stock matches: always the last rows, with no quantity box. */
+  get outCount(): number { return this.filteredProducts.filter(p => p._out).length; }
 
   /** Open the list for `term`. Rows already given a quantity stay on top, so
    *  several products can be searched before adding them all at once. Products
@@ -762,7 +759,8 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
     const fresh = (res || []).filter((p: any) =>
       !this.items.some(i => i.product_id === p.id) && !kept.some(k => k.id === p.id));
     fresh.forEach(p => this.preparePick(p));
-    this.filteredProducts = [...kept, ...fresh];
+    // Nothing left to sell goes under everything that can be billed.
+    this.filteredProducts = [...kept, ...fresh.filter(p => !p._out), ...fresh.filter(p => p._out)];
     this.listFor = term;
     this.selectedIndex = this.filteredProducts.length === 1 ? 0 : (kept.length && fresh.length ? kept.length : -1);
   }
@@ -771,17 +769,14 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   private preparePick(p: any) {
     const line = this.newLine(p);
     this.applyLineUnits(line, p);
-    const size = /(\d+(?:\.\d+)?)\s*(kg|gms?|gram|gr|g|ml|ltr|l)(?![a-z])/i.exec(p.name || '');
-    p._size = size ? size[1] + size[2].toLowerCase().replace(/^(gms?|gram|gr)$/, 'g').replace('ltr', 'l') : '';
+    p._size = sizeBadge(p.name);
     p._unit = line.unit_label;
     p._rate = line.rate;
     p._max = this.maxUnitQty(line);
+    p._out = !(+p.current_stock > 1e-6);
     p._qty = null;
-    // Last time is stored per base unit; offer it only if it is a whole number
-    // of the unit this line will be sold in.
     const f = +line.factor || 1;
-    const last = +(((+p.last_qty || 0) / f).toFixed(3));
-    p._last = last > 0 && Number.isInteger(last) ? last : 0;
+    p._last = lastInUnit(p.last_qty, f);
     p._lastRate = (+p.last_rate || 0) * f;
   }
 
@@ -790,7 +785,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   private focusPick(from: number, step = 1) {
     const go = (): boolean => {
       const boxes = this.pickInputs?.toArray().map(r => r.nativeElement) || [];
-      if (boxes.length !== this.filteredProducts.length) return false;   // not drawn yet
+      if (boxes.length !== this.filteredProducts.length - this.outCount) return false;   // not drawn yet
       for (let i = from; i >= 0 && i < boxes.length; i += step) {
         if (boxes[i].disabled) continue;
         this.selectedIndex = i;
@@ -892,20 +887,6 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
     return !over;
   }
 
-  /** The one product meant by `term`: a barcode hit, a lone match, or the only
-   *  match whose size is exactly a number typed ("40" → 40g, not 140g). */
-  private onlyMatch(res: any[], term: string): any | null {
-    const byCode = res.find(p => p.barcode === term);
-    if (byCode) return byCode;
-    if (res.length === 1) return res[0];
-    const nums = term.split(/\s+/).slice(1).map(w => parseFloat(w)).filter(n => n > 0);
-    const sized = res.filter(p => {
-      const m = /(\d+(?:\.\d+)?)\s*(?:kg|gms?|gram|gr|g|ml|ltr|l)(?![a-z])/i.exec(p.name || '');
-      return m && nums.includes(+m[1]);
-    });
-    return sized.length === 1 ? sized[0] : null;
-  }
-
   /**
    * Keep the arrow-key highlight inside the scrollable dropdown.
    *
@@ -937,7 +918,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
           this.showToast(this.translate.instant('sales.not_found_sku', { sku }), 'error');
           return;
         }
-        const product = this.onlyMatch(res, sku);
+        const product = onlyMatch(res, sku);
         if (!product) {
           // Several sizes: never guess — list them for the cashier to fill in.
           this.showMatches(res, sku);

@@ -76,7 +76,7 @@
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: var(--shadow-lg);
-  z-index: 100; max-height: 240px; overflow-y: auto;
+  z-index: 100; max-height: min(60vh, 420px); overflow-y: auto;
 }
 
 .dp-loading {
@@ -92,26 +92,18 @@
 @keyframes dpDot { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
 
 .dropdown-item {
-  display: flex; justify-content: space-between; align-items: center;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
   padding: 10px 14px; cursor: pointer; transition: background 0.1s;
   border-bottom: 1px solid var(--border-light);
 }
 .dropdown-item:last-child { border-bottom: none; }
 .dropdown-item:hover, .dropdown-item.active { background: var(--primary-light); }
-/* Two-part row: .dp-main takes the slack, .dp-cost keeps its natural width so
-   the currency values line up down the list. min-width:0 lets a long product
-   name ellipsis rather than shove the cost off the panel. */
 .dp-main  { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .dp-name  { font-weight: 500; font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dp-meta  { display: flex; align-items: center; gap: 8px; }
 .dp-stock { font-size: 11.5px; color: var(--text-muted); background: var(--bg-alt); padding: 2px 8px; border-radius: 20px; }
-
-.dp-cost  { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; }
-/* Explicit line-heights, not the default: the em-dash fallback produced a line
-   box 1px shorter than a "৳2,030", so rows were 56/56/55px and the keyboard
-   highlight jittered as it moved down the list. */
-.dp-cost-label { font-size: 11px; font-weight: 500; color: var(--text-muted); line-height: 1.2; }
-.dp-cost-val   { font-size: 13px; font-weight: 700; color: var(--primary); white-space: nowrap; line-height: 1.35; }
+.dp-price { font-size: 12px; font-weight: 700; color: var(--primary-dark); white-space: nowrap; }
+.dp-sale  { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
 
 /* Action bar */
 .total-info {
@@ -181,7 +173,6 @@ button:disabled {
   box-sizing: border-box; text-align: center; background: var(--bg); color: var(--text);
 }
 .mic-input:focus { border-color: var(--primary); }
-.mic-rate { font-size: 13px; font-weight: 600; color: var(--text-muted); padding-top: 4px; }
 
 /* ─── Responsive ─────────────────────────────────────────────── */
 @media (max-width: 640px) {
@@ -246,11 +237,33 @@ button:disabled {
 
 .line-expiry { width: 100%; min-width: 130px; padding: 6px 8px; font-size: 12.5px; }
 
-.sp { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; font-size: 12px; font-weight: 400;
-  color: var(--text-muted); }
-.sp-m { color: #1d7f45; font-weight: 600; }
-.sp-bad .sp-m { color: #c4320a; }
-.sp-new { display: inline-flex; align-items: center; gap: 4px; color: var(--text); }
-.sp-new input { width: 90px; height: 28px; padding: 0 6px; font-size: 13px; border: 1px solid var(--border); border-radius: 6px;
-  background: var(--surface); color: inherit; }
-.sp-warn { color: #c4320a; font-weight: 700; }
+/* Cost changed → new sale price, on the line itself */
+.sp-old { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--text-muted); }
+tr.has-sp > td { border-bottom: 0; }
+.sp-row > td { padding-top: 0; }
+.sp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 10px; border-radius: 8px;
+  background: var(--bg-alt); font-size: 13px; text-align: left; }
+.sp-tag { padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; background: var(--warning-light); color: var(--warning-text); }
+.sp-tag.down { background: var(--success-light); color: var(--success-text); }
+.sp-lbl { color: var(--text-muted); }
+.sp-opts { display: flex; gap: 6px; }
+.sp-opts button { height: 34px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface);
+  color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.sp-opts button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.sp-opts input { width: 90px; height: 34px; min-height: 34px; padding: 0 8px; font-size: 13px; text-align: center; border: 1px solid var(--border-strong);
+  border-radius: 8px; background: var(--surface); color: inherit; }
+.sp-profit { margin-left: auto; font-weight: 700; color: var(--success-text); white-space: nowrap; }
+.sp-profit.loss { color: var(--danger-text); }
+.sp-count { font-size: 12px; color: var(--text-muted); }
+.mic-wide { grid-column: 1 / -1; }
+
+@media (max-width: 640px) {
+  .mic-input { height: 44px; font-size: 16px; }
+  .mic-remove { min-width: 40px; min-height: 40px; }
+  .sp { margin-top: 10px; padding: 10px; }
+  .sp-lbl { order: 1; flex-basis: 100%; font-size: 12px; }
+  .sp-opts { order: 2; flex-basis: 100%; }
+  .sp-opts > * { flex: 1 1 0; min-width: 0; width: auto; }
+  .sp-opts button, .sp-opts input { height: 44px; padding: 0 4px; }
+  .sp-opts input { font-size: 16px; }
+}

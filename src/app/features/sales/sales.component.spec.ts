@@ -266,6 +266,17 @@ describe('SalesComponent', () => {
       expect(component.filteredProducts.map(p => p._size)).toEqual(['11.5g', '22g', '40g']);
     });
 
+    it('out-of-stock matches go under everything else, with no quantity box', () => {
+      const params = enter('snic', [row(1, 'SNICKERS-11.5GM', { current_stock: 0 }), ...sizes().slice(1)]);
+      expect(params.get('in_stock_first')).toBe('true');
+      fixture.detectChanges();
+      expect(component.filteredProducts.map(p => p.id)).toEqual([2, 3, 1]);
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelectorAll('.dp-qty input').length).toBe(2);
+      expect(el.querySelectorAll('.dp-none').length).toBe(1);
+      expect(document.activeElement).toBe(el.querySelector('.dp-qty input'));
+    });
+
     it('adds every typed quantity in list order and skips blanks', () => {
       enter('snic', sizes());
       component.filteredProducts[0]._qty = 40;

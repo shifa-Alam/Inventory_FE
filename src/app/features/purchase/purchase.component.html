@@ -44,28 +44,42 @@
     </div>
     <div class="search-progress" *ngIf="searching"></div>
     <div class="dropdown" *ngIf="filteredProducts.length > 0 || searching">
+      <div class="dp-head" *ngIf="filteredProducts.length > 0">
+        <span class="dp-keys"><b>{{ filteredProducts.length }}</b>
+          <span class="hide-mobile"><kbd>Enter</kbd> {{ 'sales.pick_next' | translate }} · <kbd>Space</kbd> {{ 'sales.pick_last_key' | translate }}</span></span>
+        <span class="dp-actions">
+          <button type="button" class="dp-commit" *ngIf="pickedCount" (click)="commitPicks()">
+            ✓ {{ 'purchase.pick_add' | translate: { n: pickedCount } }} <kbd class="hide-mobile">Ctrl+Enter</kbd>
+          </button>
+          <button type="button" class="dp-close" (mousedown)="$event.preventDefault()" (click)="closeProductList()"
+            [attr.aria-label]="'sales.dp_close' | translate" [title]="'sales.dp_close' | translate">✕</button>
+        </span>
+      </div>
       <div class="dp-loading" *ngIf="searching && filteredProducts.length === 0">
         <span class="dp-loading-dot"></span><span class="dp-loading-dot"></span><span class="dp-loading-dot"></span>
       </div>
-      <!-- Name + stock on the left, average cost pinned right. The cost gets its
-           own right-aligned column rather than a second inline chip so it can be
-           scanned straight down the list: as a second chip its position shifted
-           with the width of the stock number. On a purchase screen this is the
-           number the buyer checks their new rate against. -->
-      <div class="dropdown-item" *ngFor="let p of filteredProducts; let i = index" [class.active]="i === selectedIndex"
-        (click)="selectProduct(p)">
+      <!-- Out-of-stock products keep their place here: they are what is bought. -->
+      <div #dpItem class="dropdown-item" *ngFor="let p of filteredProducts; let i = index"
+        [class.active]="i === selectedIndex" [class.picked]="+p._qty > 0" (click)="selectProduct(p)">
+        <span class="dp-size" *ngIf="p._size" data-latin>{{ p._size }}</span>
         <div class="dp-main">
           <span class="dp-name">{{ p.name }}</span>
           <span class="dp-meta">
-            <span class="dp-stock">{{ 'purchase.col_stock' | translate }}: {{ p.current_stock | number }}</span>
+            <!-- Never bought → no cost yet, so an em dash instead of a "0". -->
+            <span class="dp-price">{{ 'purchase.pick_cost' | translate }} {{ p._rate ? ('৳' + (p._rate | number:'1.0-2')) : '—' }}<small *ngIf="p._unit"> / {{ p._unit }}</small></span>
+            <span class="dp-stock" [class.none]="p._out">{{ 'purchase.col_stock' | translate }}: {{ p.current_stock | number }}</span>
+            <span class="dp-sale">{{ 'purchase.pick_sale' | translate }} ৳{{ p.sale_price | number:'1.0-2' }}</span>
+            <button type="button" class="dp-last" *ngIf="p._last > 0" tabindex="-1" (mousedown)="$event.preventDefault()"
+              (click)="useLast(p); $event.stopPropagation()" [title]="'sales.pick_last_key' | translate">↻ {{ 'purchase.pick_last' | translate: { n: p._last } }}</button>
           </span>
         </div>
-        <span class="dp-cost">
-          <span class="dp-cost-label">{{ 'purchase.col_avg_cost' | translate }}</span>
-          <!-- average_cost is Optional on the API and null for anything never
-               purchased, so fall back to an em dash instead of a blank or "0". -->
-          <span class="dp-cost-val">{{ p.average_cost ? ('৳' + (p.average_cost | number:'1.0-2')) : '—' }}</span>
-        </span>
+        <div class="dp-qty" (click)="$event.stopPropagation()">
+          <button type="button" tabindex="-1" (mousedown)="$event.preventDefault()" (click)="stepPick(p, -1)" [disabled]="!(+p._qty > 0)" aria-label="−1">−</button>
+          <input #pickQty type="text" inputmode="numeric" autocomplete="off" placeholder="0" [value]="p._qty ?? ''"
+            [attr.aria-label]="p.name + ' · ' + ('purchase.col_qty' | translate)"
+            (focus)="selectedIndex = i" (input)="onPickInput(p, pickQty)" (keydown)="onPickKeyDown($event, p, i)" />
+          <button type="button" tabindex="-1" (mousedown)="$event.preventDefault()" (click)="stepPick(p, 1)" aria-label="+1">+</button>
+        </div>
       </div>
     </div>
   </div>
@@ -79,14 +93,15 @@
             <th>{{ 'purchase.col_no' | translate }}</th>
             <th>{{ 'purchase.col_product' | translate }}</th>
             <th style="width:110px">{{ 'purchase.col_qty' | translate }}</th>
+            <th style="width:120px">{{ 'purchase.col_cost' | translate }}</th>
             <th style="width:130px">{{ 'purchase.col_total' | translate }}</th>
-            <th style="width:110px">{{ 'purchase.col_rate' | translate }}</th>
             <th style="width:150px" [title]="'purchase.expiry_hint' | translate">{{ 'purchase.col_expiry' | translate }}</th>
             <th style="width:50px"></th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let item of items; let i = index">
+          <ng-container *ngFor="let item of items; let i = index">
+          <tr [class.has-sp]="showSale(item)">
             <td class="muted">{{ i + 1 }}</td>
             <td class="bold">{{ item.product_name }}
               <select *ngIf="item.unitOptions?.length > 1" class="line-unit" [(ngModel)]="item.unit_id"
@@ -95,17 +110,21 @@
               </select>
               <small *ngIf="!(item.unitOptions?.length > 1) && item.unit_label" class="unit-tag">/ {{ item.unit_label
                 }}</small>
-              <ng-container *ngTemplateOutlet="salePrice; context: { $implicit: item }"></ng-container>
+              <ng-container *ngTemplateOutlet="oldPrice; context: { $implicit: item }"></ng-container>
             </td>
             <td><input #qtyInput type="number" [(ngModel)]="item.quantity" min="1"
                 (ngModelChange)="onQtyChange(item)" /></td>
+            <td><input type="number" class="line-cost" [(ngModel)]="item.rate" min="0" (ngModelChange)="onRateChange(item)" /></td>
             <td><input type="number" [(ngModel)]="item.total" min="0" (ngModelChange)="onTotalChange(item)" /></td>
-            <td class="muted">{{ item.rate | number:'1.0-2' }}</td>
             <td><input type="date" class="line-expiry" [(ngModel)]="item.expiry_date" [title]="'purchase.expiry_hint' | translate" /></td>
             <td>
               <button class="btn btn-danger btn-sm" (click)="removeRow(i)">✕</button>
             </td>
           </tr>
+          <tr class="sp-row" *ngIf="showSale(item)">
+            <td colspan="7"><ng-container *ngTemplateOutlet="salePrice; context: { $implicit: item }"></ng-container></td>
+          </tr>
+          </ng-container>
           <tr *ngIf="items.length === 0">
             <td colspan="7" class="empty-row">{{ 'purchase.empty' | translate }}</td>
           </tr>
@@ -127,6 +146,7 @@
           </select>
           <small *ngIf="!(item.unitOptions?.length > 1) && item.unit_label" class="unit-tag">/ {{ item.unit_label
             }}</small>
+          <ng-container *ngTemplateOutlet="oldPrice; context: { $implicit: item }"></ng-container>
         </span>
         <button class="mic-remove" (click)="removeRow(i)">✕</button>
       </div>
@@ -137,20 +157,23 @@
             class="mic-input" />
         </div>
         <div class="mic-field">
+          <span class="mic-lbl">{{ 'purchase.col_cost' | translate }}</span>
+          <input type="number" inputmode="decimal" [(ngModel)]="item.rate" min="0" (ngModelChange)="onRateChange(item)"
+            class="mic-input" />
+        </div>
+        <div class="mic-field">
           <span class="mic-lbl">{{ 'purchase.col_total' | translate }}</span>
           <input type="number" [(ngModel)]="item.total" min="0" (ngModelChange)="onTotalChange(item)"
             class="mic-input" />
         </div>
-        <div class="mic-field">
-          <span class="mic-lbl">{{ 'purchase.col_rate' | translate }}</span>
-          <span class="mic-rate">{{ item.rate | number:'1.0-2' }}</span>
-        </div>
-        <div class="mic-field">
+        <div class="mic-field mic-wide">
           <span class="mic-lbl">{{ 'purchase.col_expiry' | translate }}</span>
           <input type="date" class="mic-input" [(ngModel)]="item.expiry_date" />
         </div>
       </div>
-      <ng-container *ngTemplateOutlet="salePrice; context: { $implicit: item }"></ng-container>
+      <ng-container *ngIf="showSale(item)">
+        <ng-container *ngTemplateOutlet="salePrice; context: { $implicit: item }"></ng-container>
+      </ng-container>
     </div>
   </div>
 
@@ -185,6 +208,7 @@
     <div class="total-info">
       <span class="total-label">{{ 'purchase.total_amount' | translate }}</span>
       <span class="total-value">{{ getTotal() | number }}</span>
+      <span class="sp-count" *ngIf="saleChanges" aria-live="polite">{{ 'purchase.sp_count' | translate: { n: saleChanges } }}</span>
     </div>
     <!-- Supplier was already enforced inside save() with a toast; blocking the
          button too means the requirement is visible before the click, not after. -->
@@ -193,23 +217,31 @@
     <a class="btn btn-outline btn-lg" *ngIf="items.length" [href]="supplierWaLink()" target="_blank" rel="noopener"
        [title]="'purchase.wa_hint' | translate">📲 {{ 'purchase.wa_order' | translate }}</a>
     <button class="btn btn-primary btn-lg" (click)="save()"
-      [disabled]="items.length === 0 || !supplier_id || +supplier_id === 0">
+      [disabled]="(items.length === 0 && !pickedCount) || !supplier_id || +supplier_id === 0">
       {{ 'purchase.save' | translate }}
     </button>
   </div>
 
 </div>
-<!-- Sale price check on each purchase line: cost went up → set the new
-     selling price right here (saved with the purchase). -->
+<!-- What it cost and sold for before this purchase -->
+<ng-template #oldPrice let-item>
+  <small class="sp-old">
+    <ng-container *ngIf="item.prev_cost > 0">{{ 'purchase.sp_old_cost' | translate: { cost: (item.prev_cost | number:'1.0-2') } }} · </ng-container>{{ 'purchase.sp_old_sale' | translate: { price: (item.cur_sale | number:'1.0-2') } }}<ng-container *ngIf="item.base_unit_name"> / {{ item.base_unit_name }}</ng-container>
+  </small>
+</ng-template>
+
+<!-- Cost changed → keep the sale price, take the suggested one, or type one.
+     It is saved together with the purchase. -->
 <ng-template #salePrice let-item>
-  <div class="sp" *ngIf="item.cur_sale > 0" [class.sp-bad]="margin(item) !== null && margin(item)! < 5">
-    <span>{{ 'purchase.sp_now' | translate: { price: (item.cur_sale | number:'1.0-2'), unit: item.base_unit_name || '' } }}</span>
-    <span>· {{ 'purchase.sp_cost' | translate: { cost: (baseCost(item) | number:'1.0-2') } }}</span>
-    <span class="sp-m" *ngIf="margin(item) !== null">· {{ 'purchase.sp_margin' | translate: { n: (margin(item) | number:'1.0-1') } }}</span>
-    <label class="sp-new">
-      {{ 'purchase.sp_new' | translate }}
-      <input type="number" min="0" inputmode="decimal" [(ngModel)]="item.new_sale" [placeholder]="item.cur_sale">
-    </label>
-    <span class="sp-warn" *ngIf="margin(item) !== null && margin(item)! < 0">⚠ {{ 'purchase.sp_loss' | translate }}</span>
+  <div class="sp">
+    <span class="sp-tag" *ngIf="costChange(item) as d" [class.down]="d < 0">{{ (d > 0 ? 'purchase.sp_up' : 'purchase.sp_down') | translate: { n: ((d > 0 ? d : -d) | number:'1.0-2') } }}</span>
+    <span class="sp-lbl">{{ 'purchase.sp_price' | translate }}<ng-container *ngIf="item.base_unit_name"> / {{ item.base_unit_name }}</ng-container></span>
+    <span class="sp-opts">
+      <button type="button" [attr.aria-pressed]="newSale(item) === null" (click)="pickSale(item, false)">{{ 'purchase.sp_keep' | translate: { price: (item.cur_sale | number:'1.0-2') } }}</button>
+      <button type="button" class="sp-new" *ngIf="suggestedSale(item) as price" [attr.aria-pressed]="item.sale_pick" (click)="pickSale(item, true)">{{ 'purchase.sp_suggest' | translate: { price: (price | number:'1.0-2') } }}</button>
+      <input type="number" min="0" inputmode="decimal" [(ngModel)]="item.other_sale" (ngModelChange)="item.sale_pick = false"
+        [placeholder]="'purchase.sp_other' | translate" [attr.aria-label]="item.product_name + ' · ' + ('purchase.sp_other' | translate)">
+    </span>
+    <span class="sp-profit" [class.loss]="profit(item) < 0">{{ (profit(item) < 0 ? 'purchase.sp_loss' : 'purchase.sp_profit') | translate: { n: ((profit(item) < 0 ? -profit(item) : profit(item)) | number:'1.0-2') } }}</span>
   </div>
 </ng-template>

@@ -201,7 +201,9 @@
           <div class="dp-loading" *ngIf="searching && filteredProducts.length === 0">
             <span class="dp-loading-dot"></span><span class="dp-loading-dot"></span><span class="dp-loading-dot"></span>
           </div>
-          <div #dpItem class="dropdown-item" *ngFor="let p of filteredProducts; let i = index"
+          <ng-container *ngFor="let p of filteredProducts; let i = index">
+          <div class="dp-none" *ngIf="p._out && !filteredProducts[i - 1]?._out">{{ 'sales.pick_out' | translate: { n: outCount } }}</div>
+          <div #dpItem class="dropdown-item"
             [class.active]="i === selectedIndex" [class.picked]="+p._qty > 0" [class.dp-out]="p._max < 1"
             (click)="selectProduct(p)">
             <img class="dp-thumb" *ngIf="p.image_url" [src]="p.image_url | assetUrl" alt="" loading="lazy" />
@@ -217,7 +219,7 @@
                   (click)="togglePin(p, $event)" [title]="(isPinned(p.id) ? 'sales.quick_unpin' : 'sales.quick_pin') | translate">{{ isPinned(p.id) ? '★' : '☆' }}</button>
               </span>
             </div>
-            <div class="dp-qty" (click)="$event.stopPropagation()">
+            <div class="dp-qty" *ngIf="!p._out" (click)="$event.stopPropagation()">
               <button type="button" tabindex="-1" (mousedown)="$event.preventDefault()" (click)="stepPick(p, -1)" [disabled]="!(+p._qty > 0)" aria-label="−1">−</button>
               <input #pickQty type="text" inputmode="numeric" autocomplete="off" placeholder="0" [value]="p._qty ?? ''"
                 [disabled]="p._max < 1" [class.over]="+p._qty > p._max" [attr.aria-label]="p.name + ' · ' + ('sales.col_qty' | translate)"
@@ -225,6 +227,7 @@
               <button type="button" tabindex="-1" (mousedown)="$event.preventDefault()" (click)="stepPick(p, 1)" [disabled]="p._max < 1 || +p._qty >= p._max" aria-label="+1">+</button>
             </div>
           </div>
+          </ng-container>
         </div>
       </div>
 
