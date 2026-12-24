@@ -19,6 +19,8 @@ type View = 'loading' | 'login' | 'catalog' | 'cart' | 'orders' | 'done' | 'nosh
 interface CartLine { id: number; name: string; image_url: string | null; unit: string | null; qty: number;
   min?: number | null; pack?: number | null; base_unit?: string | null; whole?: boolean; }
 
+export interface Tile { id: string; title: string; image_url: string | null; items: any[]; }
+
 /**
  * Client order portal (route /order/:shop) — a customer such as a pharmacy
  * logs in with mobile + PIN, picks products (photo + name only, never a
@@ -54,6 +56,8 @@ export class PortalComponent implements OnInit, OnDestroy {
   categoryId: number | null = null;
   q = '';
   products: any[] = [];
+  /** Products as shown: all sizes of one product are one tile. */
+  tiles: Tile[] = [];
   total = 0;
   page = 1;
   loadingProducts = false;
@@ -119,12 +123,31 @@ export class PortalComponent implements OnInit, OnDestroy {
       next: (s) => {
         this.shopInfo = s;
         document.title = s.name;
-        this.api.get('/me').subscribe({
-          next: (m) => { this.setMe(m); this.enterCatalog(); },
-          error: () => { this.view = 'login'; },
+        const key = this.takeLinkKey();
+        if (!key) { this.openWithSession(); return; }
+        // A used link still opens the page while the phone is logged in, so
+        // the same WhatsApp message keeps working as a shortcut.
+        this.api.post('/link-login', { shop: this.shop, token: key }).subscribe({
+          next: () => this.openWithSession('portal.err_cookie'),
+          error: (e) => this.openWithSession(e.status === 401 || e.status === 422 ? 'portal.err_link' : 'portal.err_network'),
         });
       },
       error: () => { this.view = 'noshop'; },
+    });
+  }
+
+  /** One-time login key from "…/order/shop#k=KEY", removed from the address
+   *  bar at once so it isn't shared or bookmarked. */
+  private takeLinkKey(): string {
+    const m = /^#k=([\w-]{20,100})$/.exec(location.hash);
+    if (m) history.replaceState(history.state, '', location.pathname + location.search);
+    return m ? m[1] : '';
+  }
+
+  private openWithSession(failKey = '') {
+    this.api.get('/me').subscribe({
+      next: (m) => { this.setMe(m); this.enterCatalog(); },
+      error: () => { this.view = 'login'; if (failKey) this.loginError = this.translate.instant(failKey); },
     });
   }
 
@@ -289,11 +312,29 @@ export class PortalComponent implements OnInit, OnDestroy {
     this.api.get('/products', { q: this.q.trim(), category_id: this.categoryId, page: this.page, page_size: 40 }).subscribe({
       next: (r) => {
         this.products = reset ? r.items : [...this.products, ...r.items];
+        this.tiles = this.toTiles(this.products);
         this.total = r.total;
         this.loadingProducts = false;
       },
       error: (e) => { this.loadingProducts = false; if (!this.sessionLost(e)) this.flash('portal.err_network'); },
     });
+  }
+
+  toTiles(list: any[]): Tile[] {
+    const by = new Map<string, Tile>();
+    for (const p of list) {
+      const t = by.get(p.group);
+      if (!t) by.set(p.group, { id: p.group, title: p.title || p.name, image_url: p.image_url, items: [p] });
+      else if (!t.items.some(x => x.id === p.id)) { t.items.push(p); t.image_url ||= p.image_url; }
+    }
+    for (const t of by.values()) if (t.items.length === 1) t.title = t.items[0].name;
+    return [...by.values()];
+  }
+
+  /** What to call one size inside a tile: "22g", or the full name when the
+   *  size is missing or two products share it. */
+  sizeLabel(t: Tile, p: any): string {
+    return p.size && t.items.filter(x => x.size === p.size).length === 1 ? p.size : p.name;
   }
 
   more() { this.page++; this.loadProducts(false); }
@@ -329,6 +370,13 @@ export class PortalComponent implements OnInit, OnDestroy {
     if (!cur && d > 0) next = Math.max(min, 1);
     if (next < min || next <= 0) { delete this.cart[p.id]; this.saveCart(); return; }
     this.cart[p.id] = this.line(p, next);
+    this.saveCart();
+  }
+
+  /** Usual products: one tap puts in what they took last time. */
+  addLast(p: any) {
+    if (!p.last_qty) { this.add(p); return; }
+    this.cart[p.id] = this.line(p, Math.max(p.last_qty, this.minOf(p)));
     this.saveCart();
   }
 
@@ -460,12 +508,6 @@ export class PortalComponent implements OnInit, OnDestroy {
     let h = 0;
     for (const ch of name || '') h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     return 't' + (h % 6);
-  }
-
-  /** "SNICKERS-11.5GM" → "11.5g": sizes of one product look alike otherwise. */
-  sizeOf(name: string): string {
-    const m = /(\d+(?:\.\d+)?)\s*(kg|gms?|gram|gr|g|ml|ltr|l)(?![a-z])/i.exec(name || '');
-    return m ? m[1] + m[2].toLowerCase().replace(/^(gms?|gram|gr)$/, 'g').replace('ltr', 'l') : '';
   }
 
   itemNames(o: any): string { return (o.items || []).map((i: any) => i.name).join(', '); }

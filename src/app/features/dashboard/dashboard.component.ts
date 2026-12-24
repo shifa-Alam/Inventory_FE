@@ -80,7 +80,7 @@ export class DashboardComponent implements OnInit {
   /** Start-of-day to-do lines (count + page that handles it). */
   todayTasks: any[] = [];
   readonly taskIcons: Record<string, string> = {
-    online_new: '🛒', deliver_today: '🚚', low_stock: '📉', expired: '⛔', expiring: '⏳', old_dues: '🛵',
+    online_new: '🛒', deliver_today: '🚚', low_stock: '📉', expired: '⛔', expiring: '⏳', old_dues: '🛵', missed_regulars: '🙋',
   };
 
   ngOnInit() {

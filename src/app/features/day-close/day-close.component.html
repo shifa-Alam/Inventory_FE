@@ -6,6 +6,7 @@
     </div>
     <div class="st-actions">
       <input type="date" [(ngModel)]="day" (ngModelChange)="load()" class="dc-date" />
+      <a class="btn btn-outline" *ngIf="data" [href]="waUrl()" target="_blank" rel="noopener">{{ 'day_close.whatsapp' | translate }}</a>
       <button class="btn btn-primary" (click)="print()" [disabled]="!data">🖨 {{ 'statement.print' | translate }}</button>
     </div>
   </div>

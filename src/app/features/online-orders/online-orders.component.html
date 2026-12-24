@@ -65,6 +65,35 @@
     </div>
   </div>
 
+  <!-- Regular customers who are late this time -->
+  <div class="oo-missed card" *ngIf="missed.length">
+    <button type="button" class="oo-short-head" (click)="missedOpen = !missedOpen" [attr.aria-expanded]="missedOpen">
+      <span>{{ 'online_orders.missed_title' | translate: { n: missed.length } }}
+        <small class="muted" *ngIf="missedLeft < missed.length">{{ 'online_orders.missed_left' | translate: { n: missedLeft } }}</small></span>
+      <span aria-hidden="true">{{ missedOpen ? '▲' : '▼' }}</span>
+    </button>
+    <ng-container *ngIf="missedOpen">
+      <div class="oo-mrow" *ngFor="let m of missed" [class.asked]="asked(m)">
+        <div class="oo-mwho">
+          <a [routerLink]="['/customers', m.customer_id, 'statement']">{{ m.name }}</a>
+          <div class="muted">{{ 'online_orders.missed_gap' | translate: { every: m.every, since: m.since } }}</div>
+        </div>
+        <span class="oo-asked" *ngIf="asked(m)">✓ {{ 'online_orders.missed_asked' | translate }}</span>
+        <ng-container *ngIf="m.phone">
+          <a class="btn btn-outline btn-sm" [href]="tel(m)" (click)="markAsked(m)">{{ 'online_orders.call' | translate }}</a>
+          <a class="btn btn-outline btn-sm" [href]="askUrl(m)" target="_blank" rel="noopener" (click)="markAsked(m)">WhatsApp</a>
+        </ng-container>
+      </div>
+      <p class="muted oo-shelp">{{ 'online_orders.missed_help' | translate }}</p>
+    </ng-container>
+  </div>
+
+  <div class="oo-tell" role="status" *ngIf="justChanged">
+    <span>#{{ justChanged.id }} {{ justChanged.customer_name }}: <b>{{ ('online_orders.status_' + justChanged.status) | translate }}</b></span>
+    <a class="btn btn-primary btn-sm" [href]="tellUrl(justChanged)" target="_blank" rel="noopener" (click)="justChanged = null">{{ 'online_orders.tell' | translate }}</a>
+    <button type="button" class="btn btn-ghost btn-sm" (click)="justChanged = null" [attr.aria-label]="'common.cancel' | translate">✕</button>
+  </div>
+
   <div class="oo-tabs">
     <button type="button" [class.on]="tab === 'OPEN'" (click)="setTab('OPEN')">{{ 'online_orders.tab_open' | translate }}</button>
     <button type="button" [class.on]="tab === 'DELIVERED'" (click)="setTab('DELIVERED')">{{ 'online_orders.tab_delivered' | translate }}</button>
@@ -95,6 +124,7 @@
       <span class="oo-tag warn" *ngIf="isOpen(o) && shortLines(o)">⚠ {{ 'online_orders.short_lines' | translate: { n: shortLines(o) } }}</span>
       <span class="oo-tag" *ngIf="o.edited">✏ {{ 'online_orders.edited' | translate }}</span>
       <span class="oo-tag" *ngIf="o.cancelled_by_customer">{{ 'online_orders.cancelled_by_customer' | translate }}</span>
+      <a class="oo-tag link" *ngIf="canTell(o)" [href]="tellUrl(o)" target="_blank" rel="noopener">{{ 'online_orders.tell' | translate }}</a>
       <a class="oo-tag link" *ngIf="o.sale_id" [routerLink]="['/invoice', o.sale_id]">🧾 {{ 'online_orders.view_invoice' | translate }}</a>
     </div>
     <div class="oo-note" *ngIf="o.note">📝 {{ o.note }}</div>

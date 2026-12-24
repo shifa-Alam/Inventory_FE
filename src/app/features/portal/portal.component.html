@@ -100,13 +100,42 @@
     <section class="pt-freq" *ngIf="frequent.length && !q && categoryId === null">
       <h2 class="pt-h">{{ 'portal.frequent' | translate }}</h2>
       <div class="pt-freq-row">
-        <ng-container *ngFor="let p of frequent; trackBy: byId" [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: p }"></ng-container>
+        <ng-container *ngFor="let p of frequent; trackBy: byId" [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: p, last: p.last_qty }"></ng-container>
       </div>
     </section>
 
     <h2 class="pt-h" *ngIf="products.length && !q && categoryId === null && frequent.length">{{ 'portal.all_products' | translate }}</h2>
     <div class="pt-grid">
-      <ng-container *ngFor="let p of products; trackBy: byId" [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: p }"></ng-container>
+      <ng-container *ngFor="let t of tiles; trackBy: byId">
+        <ng-container *ngIf="t.items.length === 1" [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: t.items[0] }"></ng-container>
+        <!-- Several sizes of one product: type a number beside each -->
+        <div class="pt-card pt-multi" *ngIf="t.items.length > 1">
+          <div class="pt-multi-head">
+            <div class="pt-line-img" [ngClass]="t.image_url ? '' : tint(t.title)">
+              <img *ngIf="t.image_url" [src]="t.image_url | assetUrl" alt="" loading="lazy">
+              <span *ngIf="!t.image_url">{{ initial(t.title) }}</span>
+            </div>
+            <div>
+              <div class="pt-name">{{ t.title }}</div>
+              <div class="pt-unit">{{ 'portal.n_sizes' | translate: { n: t.items.length } }}</div>
+            </div>
+          </div>
+          <div class="pt-size-row" *ngFor="let p of t.items; trackBy: byId">
+            <div class="pt-size-name">
+              <b>{{ sizeLabel(t, p) }}</b>
+              <small *ngIf="p.pack">{{ 'portal.pack' | translate: { unit: p.unit, n: p.pack, base: p.base_unit || '' } }}</small>
+              <small *ngIf="!p.pack && p.unit">{{ 'portal.per_unit' | translate: { unit: p.unit } }}</small>
+              <small class="pt-min" *ngIf="p.min_qty">{{ 'portal.min' | translate: { n: p.min_qty, unit: p.unit || '' } }}</small>
+            </div>
+            <div class="pt-step" [class.is-empty]="!qty(p.id)">
+              <button type="button" [disabled]="!qty(p.id)" (click)="add(p, -1)" [attr.aria-label]="p.name + ' −'"><pt-icon name="minus"></pt-icon></button>
+              <input type="number" [attr.aria-label]="p.name" [attr.inputmode]="p.whole ? 'numeric' : 'decimal'" min="0" placeholder="0" [ngModel]="qty(p.id) || null"
+                     (change)="setQty(p, $any($event.target).value, $any($event.target))">
+              <button type="button" (click)="add(p, 1)" [attr.aria-label]="p.name + ' +'"><pt-icon name="plus"></pt-icon></button>
+            </div>
+          </div>
+        </div>
+      </ng-container>
     </div>
 
     <div class="pt-center pt-small" *ngIf="loadingProducts && !products.length"><div class="pt-spin"></div></div>
@@ -119,12 +148,12 @@
   </main>
 
   <!-- One product, same card everywhere -->
-  <ng-template #card let-p>
+  <ng-template #card let-p let-last="last">
     <div class="pt-card" [class.in-cart]="qty(p.id)">
-      <button type="button" class="pt-img" tabindex="-1" (click)="!qty(p.id) && add(p)" [ngClass]="p.image_url ? '' : tint(p.name)" [attr.aria-label]="p.name">
+      <button type="button" class="pt-img" tabindex="-1" (click)="!qty(p.id) && (last ? addLast(p) : add(p))" [ngClass]="p.image_url ? '' : tint(p.name)" [attr.aria-label]="p.name">
         <img *ngIf="p.image_url" [src]="p.image_url | assetUrl" [alt]="p.name" loading="lazy">
         <span *ngIf="!p.image_url" class="pt-ph">{{ initial(p.name) }}</span>
-        <span class="pt-size" *ngIf="sizeOf(p.name) as s" data-latin>{{ s }}</span>
+        <span class="pt-size" *ngIf="p.size" data-latin>{{ p.size }}</span>
       </button>
       <div class="pt-card-body">
         <div class="pt-name">{{ p.name }}</div>
@@ -133,7 +162,9 @@
           <span *ngIf="!p.pack">{{ 'portal.per_unit' | translate: { unit: p.unit } }}</span>
         </div>
         <div class="pt-min" *ngIf="p.min_qty">{{ 'portal.min' | translate: { n: p.min_qty, unit: p.unit || '' } }}</div>
-        <button *ngIf="!qty(p.id)" type="button" class="pt-add" (click)="add(p)"><pt-icon name="plus"></pt-icon>{{ 'portal.add' | translate }}</button>
+        <button *ngIf="!qty(p.id) && !last" type="button" class="pt-add" (click)="add(p)"><pt-icon name="plus"></pt-icon>{{ 'portal.add' | translate }}</button>
+        <button *ngIf="!qty(p.id) && last" type="button" class="pt-add pt-add-last" (click)="addLast(p)">
+          <small>{{ 'portal.last_time' | translate }}</small><span><pt-icon name="plus"></pt-icon>{{ last }} {{ p.unit }}</span></button>
         <div *ngIf="qty(p.id)" class="pt-step">
           <button type="button" (click)="add(p, -1)" aria-label="-"><pt-icon name="minus"></pt-icon></button>
           <input type="number" [attr.aria-label]="p.name" [attr.inputmode]="p.whole ? 'numeric' : 'decimal'" min="0" [ngModel]="qty(p.id)" (change)="setQty(p, $any($event.target).value, $any($event.target))">

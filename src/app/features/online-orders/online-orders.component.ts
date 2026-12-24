@@ -1,12 +1,15 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
+import { TenantSettingsService } from '../../core/services/tenant-settings.service';
+import { telLink, waLink } from '../../shared/utils/whatsapp';
+import { orderMessage } from '../../shared/utils/order-message';
 import { OnlineOrdersBadgeService } from './online-orders-badge.service';
 
 /** Staff inbox for orders customers send from the client portal. Shows stock
@@ -26,7 +29,17 @@ export class OnlineOrdersComponent implements OnInit {
   private toast = inject(ToastService);
   private confirmSvc = inject(ConfirmService);
   private badge = inject(OnlineOrdersBadgeService);
+  private settings = inject(TenantSettingsService);
+  private route = inject(ActivatedRoute);
   auth = inject(AuthService);
+
+  /** Order whose status was just changed: offer to tell the customer. */
+  justChanged: any = null;
+
+  /** Regular customers later than their usual gap. */
+  missed: any[] = [];
+  missedOpen = false;
+  shopName = '';
 
   tab: 'OPEN' | 'DELIVERED' | 'CANCELLED' | '' = 'OPEN';
   orders: any[] = [];
@@ -48,6 +61,9 @@ export class OnlineOrdersComponent implements OnInit {
 
   ngOnInit() {
     this.badge.portalLink().subscribe(l => this.portalLink = l);
+    this.settings.getSettings().subscribe({ next: s => this.shopName = s.shop_name, error: () => {} });
+    this.missedOpen = this.route.snapshot.queryParamMap.has('missed');
+    this.api.get('/portal-orders/missed').subscribe({ next: (r: any) => this.missed = r || [], error: () => {} });
     this.load();
   }
 
@@ -132,7 +148,12 @@ export class OnlineOrdersComponent implements OnInit {
     const run = () => {
       this.busy = o.id;
       this.api.post(`/portal-orders/${o.id}/status`, { status }).subscribe({
-        next: () => { this.busy = null; this.toast.success(this.translate.instant('online_orders.status_saved')); this.load(); },
+        next: (r: any) => {
+          this.busy = null;
+          this.toast.success(this.translate.instant('online_orders.status_saved'));
+          this.justChanged = this.canTell(r) ? r : null;
+          this.load();
+        },
         error: () => { this.busy = null; },
       });
     };
@@ -140,6 +161,26 @@ export class OnlineOrdersComponent implements OnInit {
     this.confirmSvc.open(this.translate.instant(ask, { id: o.id }),
       { confirmLabel: this.translate.instant('common.yes'), danger: status === 'CANCELLED' })
       .then(ok => { if (ok) run(); });
+  }
+
+  // ── Tell the customer (WhatsApp opens with the text typed in) ──
+  canTell(o: any): boolean {
+    return !!o && o.status !== 'PENDING' && !o.cancelled_by_customer;
+  }
+  tellUrl(o: any): string {
+    return waLink(o.customer_phone, orderMessage(o, (k, p) => this.translate.instant(k, p), this.portalLink));
+  }
+
+  // ── Regulars who haven't ordered ───────────────────────────────
+  get missedLeft(): number { return this.missed.filter(m => !this.asked(m)).length; }
+  /** Asked already (this device), until they buy again. */
+  asked(m: any): boolean { return localStorage.getItem('oo.asked.' + m.customer_id) === m.last_date; }
+  markAsked(m: any) { localStorage.setItem('oo.asked.' + m.customer_id, m.last_date); }
+  tel(m: any): string { return telLink(m.phone); }
+  askUrl(m: any): string {
+    let text = this.translate.instant('online_orders.missed_text', { name: m.name, shop: this.shopName });
+    if (m.portal) text += '\n' + this.translate.instant('online_orders.wa_link', { link: this.portalLink });
+    return waLink(m.phone, text);
   }
 
   closeRest(o: any) { this.setStatus(o, 'DELIVERED', 'online_orders.ask_close_rest'); }

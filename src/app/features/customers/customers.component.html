@@ -229,6 +229,9 @@
       <ng-container *ngIf="!portalShare">
         <p class="pm-help">{{ 'customers.portal_help' | translate }}</p>
         <div class="pm-row"><span class="pm-lbl">{{ 'common.phone' | translate }}</span><b data-latin>{{ portalFor.phone || '—' }}</b></div>
+        <button type="button" class="btn btn-primary pm-link-btn" [disabled]="portalSaving || !portalFor.phone" (click)="makeLoginLink()">{{ 'customers.portal_link_btn' | translate }}</button>
+        <p class="pm-help">{{ 'customers.portal_link_help' | translate }}</p>
+        <div class="pm-or">{{ 'customers.portal_or_pin' | translate }}</div>
         <label class="pm-lbl" for="pm-pin">{{ (portalFor.portal_enabled ? 'customers.portal_new_pin' : 'customers.portal_pin') | translate }}</label>
         <div class="pm-pin-row">
           <input id="pm-pin" inputmode="numeric" maxlength="6" [(ngModel)]="portalPin" (ngModelChange)="portalErr=''" placeholder="4–6" data-latin>
@@ -246,13 +249,13 @@
       </ng-container>
 
       <ng-container *ngIf="portalShare">
-        <p class="pm-help">{{ 'customers.portal_share_help' | translate }}</p>
+        <p class="pm-help">{{ (shareIsLink ? 'customers.portal_link_share_help' : 'customers.portal_share_help') | translate }}</p>
         <pre class="pm-share" data-latin>{{ portalShare }}</pre>
         <div class="pm-actions">
           <button type="button" class="btn btn-outline btn-sm" (click)="copyShare()">📋 {{ 'online_orders.copy' | translate }}</button>
-          <a class="btn btn-outline btn-sm" [href]="whatsappUrl()" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn btn-primary btn-sm" [href]="whatsappUrl()" target="_blank" rel="noopener">WhatsApp</a>
           <span class="pm-grow"></span>
-          <button type="button" class="btn btn-primary btn-sm" (click)="closePortal()">{{ 'customers.portal_done' | translate }}</button>
+          <button type="button" class="btn btn-outline btn-sm" (click)="closePortal()">{{ 'customers.portal_done' | translate }}</button>
         </div>
       </ng-container>
     </div>

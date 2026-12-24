@@ -9,6 +9,7 @@ import { PaginatorComponent } from '../../shared/paginator/paginator.component';
 import { ToastService } from '../../shared/services/toast.service';
 import { ConfirmService } from '../../shared/services/confirm.service';
 import { AuthService } from '../../core/services/auth.service';
+import { waLink } from '../../shared/utils/whatsapp';
 import { OnlineOrdersBadgeService } from '../online-orders/online-orders-badge.service';
 
 @Component({
@@ -47,6 +48,8 @@ export class CustomersComponent implements OnInit {
   portalErr = '';
   portalSaving = false;
   portalShare = '';
+  /** The message carries a one-time login link instead of a PIN. */
+  shareIsLink = false;
   portalLink = '';
 
   openPortal(c: any) {
@@ -67,6 +70,7 @@ export class CustomersComponent implements OnInit {
     if (enabled && pin && !/^\d{4,6}$/.test(pin)) { this.portalErr = this.translate.instant('customers.portal_pin_rule'); return; }
     if (enabled && !pin && !c.portal_enabled) { this.portalErr = this.translate.instant('customers.portal_pin_needed'); return; }
     this.portalSaving = true;
+    this.shareIsLink = false;
     this.api.post(`/portal-orders/customers/${c.id}`, { enabled, pin: enabled && pin ? pin : null }).subscribe({
       next: () => {
         this.portalSaving = false;
@@ -84,13 +88,30 @@ export class CustomersComponent implements OnInit {
     });
   }
 
+  /** One-time login link: the customer taps it and is in, no PIN to type. */
+  makeLoginLink() {
+    const c = this.portalFor;
+    this.portalSaving = true;
+    this.portalErr = '';
+    this.api.post(`/portal-orders/customers/${c.id}/login-link`, {}).subscribe({
+      next: (r: any) => {
+        this.portalSaving = false;
+        c.portal_enabled = true;
+        this.shareIsLink = true;
+        this.portalShare = this.translate.instant('customers.portal_link_text',
+          { name: c.name, link: `${this.portalLink}#k=${r.token}` });
+      },
+      error: (e: any) => { this.portalSaving = false; this.portalErr = e?.error?.detail || ''; },
+    });
+  }
+
   copyShare() {
     (navigator.clipboard?.writeText(this.portalShare) ?? Promise.reject()).then(
       () => this.toast.success(this.translate.instant('online_orders.link_copied')),
       () => window.prompt('', this.portalShare));
   }
 
-  whatsappUrl(): string { return 'https://wa.me/?text=' + encodeURIComponent(this.portalShare); }
+  whatsappUrl(): string { return waLink(this.portalFor?.phone, this.portalShare); }
 
   /** Known areas, suggested while typing (keeps spellings consistent). */
   areas: string[] = [];

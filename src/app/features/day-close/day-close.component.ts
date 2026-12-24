@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../../core/services/api.service';
+import { waLink } from '../../shared/utils/whatsapp';
+import { dayMessage } from '../../shared/utils/day-message';
 import { localDateStr } from '../../shared/utils/date.utils';
 import {
   DEFAULT_INVOICE_SETTINGS, TenantInvoiceSettings, TenantSettingsService,
@@ -27,7 +29,8 @@ export class DayCloseComponent implements OnInit {
   settings: TenantInvoiceSettings = DEFAULT_INVOICE_SETTINGS;
   printedAt = new Date();
 
-  constructor(private api: ApiService, private tenantSettings: TenantSettingsService) {}
+  constructor(private api: ApiService, private tenantSettings: TenantSettingsService,
+              private translate: TranslateService) {}
 
   ngOnInit(): void {
     this.tenantSettings.getSettings().subscribe({ next: s => this.settings = s, error: () => {} });
@@ -49,6 +52,11 @@ export class DayCloseComponent implements OnInit {
 
   shiftShort(): number {
     return (this.data?.shifts || []).reduce((s: number, x: any) => s + (x.over_short || 0), 0);
+  }
+
+  /** Opens WhatsApp with the day's figures typed in; the user picks the chat. */
+  waUrl(): string {
+    return waLink('', dayMessage(this.data, this.settings.shop_name, (k, p) => this.translate.instant(k, p)));
   }
 
   print(): void { this.printedAt = new Date(); setTimeout(() => window.print(), 50); }

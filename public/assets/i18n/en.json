@@ -307,7 +307,8 @@
       "low_stock": "{{n}} product(s) running low",
       "expired": "{{n}} batch(es) expired on the shelf",
       "expiring": "{{n}} batch(es) expire within 7 days",
-      "old_dues": "{{n}} customer(s) owe for 30+ days (৳{{amount}})"
+      "old_dues": "{{n}} customer(s) owe for 30+ days (৳{{amount}})",
+      "missed_regulars": "{{n}} regular customer(s) later than usual"
     }
   },
   "categories": {
@@ -395,7 +396,12 @@
     "portal_share_help": "Send this to the customer. The PIN isn't shown again; set a new one if they forget it.",
     "portal_share_text": "{{name}}, you can now order from your phone:\n{{link}}\nMobile: {{phone}}\nPIN: {{pin}}",
     "area_label": "Area",
-    "area_placeholder": "e.g. Dhanmondi, Mirpur 10"
+    "area_placeholder": "e.g. Dhanmondi, Mirpur 10",
+    "portal_link_btn": "Make a login link (no PIN needed)",
+    "portal_link_help": "The customer taps the link and is logged in. It works once and expires after 7 days.",
+    "portal_or_pin": "or set a PIN",
+    "portal_link_share_help": "Send this only to this customer. Whoever opens the link can order in their name.",
+    "portal_link_text": "{{name}}, you can now order from your phone. Tap this link to log in, no PIN needed:\n{{link}}\nIt works once; open it within 7 days. Please don't share it."
   },
   "products": {
     "title": "Products",
@@ -1867,7 +1873,8 @@
     "no_shifts": "No drawer was opened on this day.",
     "note": "'Cash that should be left' = cash in − cash out − expenses (expenses are assumed to be paid in cash). Opening cash is not included.",
     "sign_cashier": "Cashier",
-    "sign_owner": "Owner"
+    "sign_owner": "Owner",
+    "whatsapp": "Send on WhatsApp"
   },
   "labels": {
     "title": "Barcode stickers",
@@ -2037,7 +2044,10 @@
     "suggest_text": "You usually order every {{every}} days — your last order was {{since}} days ago. Same order again?",
     "suggest_yes": "Yes, add to cart",
     "suggest_no": "Not now",
-    "all_products": "All products"
+    "all_products": "All products",
+    "n_sizes": "{{n}} sizes",
+    "last_time": "Same as last time",
+    "err_link": "This link has been used or has expired. Log in with your PIN, or ask the shop for a new link."
   },
   "online_orders": {
     "title": "Online orders",
@@ -2098,7 +2108,25 @@
     "notify_body": "{{n}} new order(s)",
     "no_supplier": "No previous supplier",
     "make_purchase": "Make purchase ({{n}})",
-    "purchase_help": "Opens New Purchase filled in with the shortage and last price. Check and save."
+    "purchase_help": "Opens New Purchase filled in with the shortage and last price. Check and save.",
+    "tell": "Tell on WhatsApp",
+    "call": "Call",
+    "missed_title": "{{n}} regular customers haven't ordered yet",
+    "missed_left": "{{n}} left to ask",
+    "missed_gap": "Usually every {{every}} days; {{since}} days so far",
+    "missed_asked": "Asked",
+    "missed_help": "Worked out from the last 6 months of bills and online orders. Tapping Call or WhatsApp marks them as asked (on this device).",
+    "missed_text": "Assalamu alaikum {{name}}, this is {{shop}}. Do you need anything this time?",
+    "wa_CONFIRMED": "Assalamu alaikum {{name}}, your order #{{id}} is confirmed.",
+    "wa_PARTIAL": "Assalamu alaikum {{name}}, part of your order #{{id}} has been delivered.",
+    "wa_DELIVERED": "Assalamu alaikum {{name}}, your order #{{id}} has been delivered. Thank you.",
+    "wa_CANCELLED": "Assalamu alaikum {{name}}, your order #{{id}} has been cancelled.",
+    "wa_dropped": "not available this time",
+    "wa_asked": "you asked for {{n}} {{unit}}",
+    "wa_part": "{{got}} {{unit}} delivered, {{rest}} {{unit}} to come",
+    "wa_all": "{{got}} {{unit}} delivered",
+    "wa_need_by": "Delivery date: {{d}}",
+    "wa_link": "See the order or place a new one: {{link}}"
   },
   "online_products": {
     "title": "Online products",

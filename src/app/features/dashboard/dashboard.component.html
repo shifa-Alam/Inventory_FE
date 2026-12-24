@@ -25,7 +25,7 @@
     <div class="card tasks-card" *ngIf="todayTasks.length">
       <b class="tasks-title">✅ {{ 'dashboard.tasks_title' | translate }}</b>
       <div class="tasks-list">
-        <a *ngFor="let t of todayTasks" class="task" [class.task-danger]="t.level === 'danger'" [routerLink]="t.link">
+        <a *ngFor="let t of todayTasks" class="task" [class.task-danger]="t.level === 'danger'" [routerLink]="t.link" [queryParams]="t.key === 'missed_regulars' ? { missed: 1 } : null">
           <span class="task-ic">{{ taskIcons[t.key] || '•' }}</span>
           <span class="task-txt">{{ ('dashboard.task.' + t.key) | translate: { n: t.count, amount: (t.amount | number:'1.0-0') } }}</span>
           <span class="task-go">›</span>
