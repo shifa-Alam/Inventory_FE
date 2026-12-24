@@ -358,6 +358,9 @@
 .content {
   flex: 1;
   overflow-y: auto;
+  /* Keeps absolutely positioned children inside this scroller; otherwise they
+     escape to the document and add a second scrollbar to the window. */
+  position: relative;
 }
 
 /* App-like page transition: see styles.css for the actual rule.

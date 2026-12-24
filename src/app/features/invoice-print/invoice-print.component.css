@@ -16,7 +16,7 @@
 }
 .toolbar h2   { font-size: 16px; font-weight: 700; margin: 0; }
 .toolbar .sub { font-size: 11px; color: var(--text-muted); margin: 1px 0 0; }
-.toolbar-actions { display: flex; gap: 8px; }
+.toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 @media print {
   .no-print, .toolbar { display: none !important; }

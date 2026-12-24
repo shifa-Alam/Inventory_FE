@@ -1012,6 +1012,7 @@ td input[type="number"] {
 
 .mc-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 5px;
   margin-top: 9px;
   padding-top: 9px;
@@ -1413,7 +1414,17 @@ td input[type="number"] {
 }
 
 /* ── Tables: sticky headers, row hover, aligned numbers ───────── */
-.table-wrapper { max-height: 72vh; overflow-y: auto; }
+/* No max-height: a table scrolling inside a page that also scrolls gives two
+   scrollbars. The page is the only vertical scroller. */
+.table-wrapper { max-height: none; }
+/* Wide screens: tables fit, so drop the wrapper as a scroll container and let
+   the sticky header follow the page. "visible", not "clip": if a table is ever
+   too wide, .content scrolls sideways and no column is lost. Narrower screens
+   keep the wrapper's own sideways scroll. */
+@media screen and (min-width: 1480px) {
+  .table-wrapper,
+  .card:has(.table-wrapper) { overflow: visible; }
+}
 .table-wrapper thead th {
   position: sticky;
   top: 0;

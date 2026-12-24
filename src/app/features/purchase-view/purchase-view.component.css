@@ -120,6 +120,7 @@
 .doc-footer {
   margin-top: 60px;
   display: flex;
+  gap: 16px;
   justify-content: space-between;
 }
 
@@ -128,7 +129,8 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  min-width: 180px;
+  width: 180px;
+  min-width: 0;
 }
 
 .sig-line {
@@ -141,7 +143,7 @@
   color: var(--text-muted);
 }
 
-/* The global .table-wrapper rule (max-height: 72vh + overflow-y: auto) is
+/* The global .table-wrapper rule (a sideways-scrolling box) is
    meant for list pages. Inside an invoice document it hides rows behind an
    inner scrollbar on screen and clips them entirely when printing. */
 .invoice-doc .table-wrapper {

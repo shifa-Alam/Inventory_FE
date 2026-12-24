@@ -204,7 +204,10 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   border: 1.5px solid var(--border); border-radius: 10px;
   background: var(--bg); transition: border-color .15s, background .15s;
 }
-.rm-option input { position: absolute; opacity: 0; pointer-events: none; }
+/* The global input rule is width:100%. Without a positioned parent and a fixed
+   size, this hidden radio was as wide as the window and stretched the page. */
+.rm-option { position: relative; }
+.rm-option input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .rm-option.active { border-color: var(--primary); background: var(--primary-light); }
 .rm-title { font-size: 13px; font-weight: 700; color: var(--text); }
 .rm-option.active .rm-title { color: var(--primary-dark); }
