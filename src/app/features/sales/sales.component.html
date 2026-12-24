@@ -188,32 +188,42 @@
         <div class="search-progress" *ngIf="searching"></div>
         <div class="dropdown" *ngIf="filteredProducts.length > 0 || searching">
           <div class="dp-head" *ngIf="filteredProducts.length > 0">
-            <span>{{ 'sales.dp_count' | translate: { n: filteredProducts.length } }}</span>
-            <button type="button" class="dp-close" (mousedown)="$event.preventDefault()" (click)="closeProductList(true)">
-              ✕ {{ 'sales.dp_close' | translate }} <kbd class="hide-mobile">Ctrl+Enter</kbd>
-            </button>
+            <span class="dp-keys"><b>{{ filteredProducts.length }}</b>
+              <span class="hide-mobile"><kbd>Enter</kbd> {{ 'sales.pick_next' | translate }} · <kbd>Space</kbd> {{ 'sales.pick_last_key' | translate }}</span></span>
+            <span class="dp-actions">
+              <button type="button" class="dp-commit" *ngIf="pickedCount" (click)="commitPicks()">
+                ✓ {{ 'sales.pick_add' | translate: { n: pickedCount } }} <kbd class="hide-mobile">Ctrl+Enter</kbd>
+              </button>
+              <button type="button" class="dp-close" (mousedown)="$event.preventDefault()" (click)="closeProductList()"
+                [attr.aria-label]="'sales.dp_close' | translate" [title]="'sales.dp_close' | translate">✕</button>
+            </span>
           </div>
           <div class="dp-loading" *ngIf="searching && filteredProducts.length === 0">
             <span class="dp-loading-dot"></span><span class="dp-loading-dot"></span><span class="dp-loading-dot"></span>
           </div>
           <div #dpItem class="dropdown-item" *ngFor="let p of filteredProducts; let i = index"
-            [class.active]="i === selectedIndex" (click)="selectProduct(p)">
+            [class.active]="i === selectedIndex" [class.picked]="+p._qty > 0" [class.dp-out]="p._max < 1"
+            (click)="selectProduct(p)">
             <img class="dp-thumb" *ngIf="p.image_url" [src]="p.image_url | assetUrl" alt="" loading="lazy" />
+            <span class="dp-size" *ngIf="p._size" data-latin>{{ p._size }}</span>
             <div class="dp-main">
               <span class="dp-name">{{ p.name }}</span>
               <span class="dp-meta">
+                <span class="dp-price">৳{{ p._rate | number }}<small *ngIf="p._unit"> / {{ p._unit }}</small></span>
                 <span class="dp-stock">{{ 'sales.col_stock' | translate }}: {{ p.current_stock }}</span>
-                <span class="dp-price">৳{{ p.sale_price | number }}</span>
+                <button type="button" class="dp-last" *ngIf="p._last > 0" tabindex="-1" (mousedown)="$event.preventDefault()"
+                  (click)="useLast(p); $event.stopPropagation()" [title]="'sales.pick_last_key' | translate">↻ {{ 'sales.pick_last' | translate: { n: p._last, rate: (p._lastRate | number) } }}</button>
+                <button type="button" class="dp-pin" tabindex="-1" [class.on]="isPinned(p.id)" (mousedown)="$event.preventDefault()"
+                  (click)="togglePin(p, $event)" [title]="(isPinned(p.id) ? 'sales.quick_unpin' : 'sales.quick_pin') | translate">{{ isPinned(p.id) ? '★' : '☆' }}</button>
               </span>
             </div>
-            <button type="button" class="dp-pin" [class.on]="isPinned(p.id)" (mousedown)="$event.preventDefault()"
-              (click)="togglePin(p, $event)" [title]="(isPinned(p.id) ? 'sales.quick_unpin' : 'sales.quick_pin') | translate">{{ isPinned(p.id) ? '★' : '☆' }}</button>
-            <span class="dp-add" aria-hidden="true">
-              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-            </span>
+            <div class="dp-qty" (click)="$event.stopPropagation()">
+              <button type="button" tabindex="-1" (mousedown)="$event.preventDefault()" (click)="stepPick(p, -1)" [disabled]="!(+p._qty > 0)" aria-label="−1">−</button>
+              <input #pickQty type="text" inputmode="numeric" autocomplete="off" placeholder="0" [value]="p._qty ?? ''"
+                [disabled]="p._max < 1" [class.over]="+p._qty > p._max" [attr.aria-label]="p.name + ' · ' + ('sales.col_qty' | translate)"
+                (focus)="selectedIndex = i" (input)="onPickInput(p, pickQty)" (keydown)="onPickKeyDown($event, p, i)" />
+              <button type="button" tabindex="-1" (mousedown)="$event.preventDefault()" (click)="stepPick(p, 1)" [disabled]="p._max < 1 || +p._qty >= p._max" aria-label="+1">+</button>
+            </div>
           </div>
         </div>
       </div>
@@ -553,6 +563,9 @@
       <tr><td><kbd>F2</kbd></td><td>{{ 'sales.sc_search' | translate }}</td></tr>
       <tr><td><kbd>F4</kbd></td><td>{{ 'sales.customer_label' | translate }}</td></tr>
       <tr><td><kbd>↵</kbd></td><td>{{ 'sales.sc_add_product' | translate }}</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>{{ 'sales.pick_last_key' | translate }}</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>↵</kbd></td><td>{{ 'sales.sc_pick_add' | translate }}</td></tr>
+      <tr><td><kbd data-latin>snic 40 *24</kbd></td><td>{{ 'sales.sc_pick_line' | translate }}</td></tr>
       <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>{{ 'sales.sc_move' | translate }}</td></tr>
       <tr><td><kbd>F6</kbd></td><td>{{ 'sales.hold' | translate }}</td></tr>
       <tr><td><kbd>F8</kbd></td><td>{{ 'sales.sc_full_paid' | translate }}</td></tr>

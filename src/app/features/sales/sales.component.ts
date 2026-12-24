@@ -1,13 +1,13 @@
 import { VoiceSearchComponent } from '../../shared/components/voice-search/voice-search.component';
 import { CameraScanComponent } from '../../shared/components/camera-scan/camera-scan.component';
-import { Component, OnInit, OnDestroy, AfterViewInit, DestroyRef, inject, HostListener, ViewChild, ViewChildren, QueryList, ElementRef } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy, AfterViewInit, DestroyRef, inject, HostListener, ViewChild, ViewChildren, QueryList, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { Subject, EMPTY, forkJoin, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { ConfirmService } from '../../shared/services/confirm.service';
 import { BillDraftService, BillState, HeldBill } from '../../shared/services/bill-draft.service';
 import { debounceTime, switchMap } from 'rxjs/operators';
@@ -32,6 +32,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('searchInput') searchInputRef!: ElementRef<HTMLInputElement>;
   @ViewChildren('qtyInput') qtyInputs!: QueryList<ElementRef<HTMLInputElement>>;
   @ViewChild('ddSearch') ddSearchRef?: ElementRef<HTMLInputElement>;
+  @ViewChildren('pickQty') pickInputs!: QueryList<ElementRef<HTMLInputElement>>;
   @ViewChildren('dpItem') dpItems!: QueryList<ElementRef<HTMLElement>>;
 
   customer_id: number = 0;
@@ -39,6 +40,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
    *  so the order is marked delivered and linked to this invoice. */
   portalOrderId: number | null = null;
   private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
   paid_amount: number = 0;
   payment_method = 'CASH';
   discount: number = 0;
@@ -79,6 +81,8 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   filteredProducts: any[] = [];
   selectedIndex = -1;
   searching = false;
+  /** The search text the open list answers — Enter on anything newer looks it up. */
+  private listFor = '';
   items: any[] = [];
 
   searchSubject = new Subject<string>();
@@ -194,17 +198,15 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.autosaveTimer = setInterval(() => this.autosave(), 1500);
     this.searchSubject.pipe(
       debounceTime(300),
-      switchMap(v => v ? this.api.get(`/products/search?q=${encodeURIComponent(v)}`) : EMPTY),
+      switchMap(v => v ? this.searchProducts(v).pipe(
+        map((res: any) => ({ v, res })), catchError(() => { this.searching = false; return EMPTY; })) : EMPTY),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
-      next: (res: any) => {
+      next: ({ v, res }) => {
         if (this.scanInProgress) return;
-        // Products already on the bill are left out of the list.
-        this.filteredProducts = (res || []).filter((p: any) => !this.items.some(i => i.product_id === p.id));
-        this.selectedIndex = this.filteredProducts.length === 1 ? 0 : -1;
+        this.showMatches(res, v);
         this.searching = false;
-      },
-      error: () => { if (!this.scanInProgress) this.searching = false; }
+      }
     });
   }
 
@@ -673,14 +675,19 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onSearchChange(value: string) {
     this.selectedIndex = -1;
-    if (!value || value.length < 2) {
-      this.filteredProducts = [];
+    const { term } = this.parseSearch(value);
+    if (term.length < 2) {
+      this.filteredProducts = this.pickedRows();
+      this.listFor = '';
       this.searching = false;
+      this.searchSubject.next('');
       return;
     }
     if (this.scanInProgress) return;
+    // Only the "*24" part changed: the list on screen is still right.
+    if (term === this.listFor) { this.searching = false; this.searchSubject.next(''); return; }
     this.searching = true;
-    this.searchSubject.next(value);
+    this.searchSubject.next(term);
   }
 
   onKeyDown(event: KeyboardEvent) {
@@ -699,28 +706,204 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
         this.revealSelected();
       }
     } else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-      // Ctrl+Enter: done picking — close the list and go to the quantities.
+      // Ctrl+Enter: put the typed quantities on the bill; with none typed,
+      // close the list and go to the bill's quantities.
       event.preventDefault();
-      this.closeProductList(true);
+      if (this.pickedCount) this.commitPicks(); else this.closeProductList(true);
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      if (this.filteredProducts.length && this.selectedIndex >= 0) {
-        // Manual selection from dropdown
-        this.selectProduct(this.filteredProducts[this.selectedIndex]);
-      } else if (this.productSearch.trim().length >= 2) {
-        // Barcode scanner: immediate lookup, bypass debounce
-        const code = this.productSearch.trim();
+      const { term, qty } = this.parseSearch(this.productSearch);
+      const listIsCurrent = this.filteredProducts.length > 0 && term === this.listFor;
+      if (listIsCurrent && !qty) {
+        // One match goes straight to the bill; several → type each quantity.
+        if (this.filteredProducts.length === 1) this.selectProduct(this.filteredProducts[0]);
+        else this.focusPick(Math.max(this.selectedIndex, 0));
+      } else if (term.length >= 2) {
+        // Barcode scanner, a fast typist, or "snic 40 *24": look it up now,
+        // bypassing the debounce.
         this.scanInProgress = true;
         this.productSearch = '';
-        this.filteredProducts = [];
+        this.filteredProducts = this.pickedRows();
         this.searching = false;
         this.searchSubject.next(''); // cancel any pending debounced search
-        this.lookupBarcode(code);
+        this.lookupBarcode(term, qty);
+      } else if (this.pickedCount) {
+        this.focusPick(0);
       }
     } else if (event.key === 'Escape') {
-      this.filteredProducts = [];
-      this.productSearch = '';
+      this.closeProductList();
     }
+  }
+
+  // ── Fast entry: quantities typed right in the search list ─
+  /** "snic 40 *24" → { term: "snic 40", qty: 24 }. */
+  private parseSearch(text: string): { term: string; qty: number } {
+    const m = /^(.*?)\s*[*×]\s*(\d*\.?\d*)\s*$/.exec(text || '');
+    return m ? { term: m[1].trim(), qty: +m[2] || 0 } : { term: (text || '').trim(), qty: 0 };
+  }
+
+  /** Search, with what this customer took last time (not for walk-in sales). */
+  private searchProducts(term: string) {
+    const c = this.selectedCustomer;
+    const params: any = { q: term };
+    if (c?.id && c.name !== SalesComponent.WALK_IN_NAME) params.customer_id = c.id;
+    return this.api.get('/products/search', params);
+  }
+
+  /** Rows with a quantity typed but not yet on the bill. */
+  private pickedRows(): any[] { return this.filteredProducts.filter(p => +p._qty > 0); }
+  get pickedCount(): number { return this.pickedRows().length; }
+
+  /** Open the list for `term`. Rows already given a quantity stay on top, so
+   *  several products can be searched before adding them all at once. Products
+   *  already on the bill are left out. */
+  private showMatches(res: any[], term: string) {
+    const kept = this.pickedRows();
+    const fresh = (res || []).filter((p: any) =>
+      !this.items.some(i => i.product_id === p.id) && !kept.some(k => k.id === p.id));
+    fresh.forEach(p => this.preparePick(p));
+    this.filteredProducts = [...kept, ...fresh];
+    this.listFor = term;
+    this.selectedIndex = this.filteredProducts.length === 1 ? 0 : (kept.length && fresh.length ? kept.length : -1);
+  }
+
+  /** What the row shows: size badge, unit, price for this customer, last time. */
+  private preparePick(p: any) {
+    const line = this.newLine(p);
+    this.applyLineUnits(line, p);
+    const size = /(\d+(?:\.\d+)?)\s*(kg|gms?|gram|gr|g|ml|ltr|l)(?![a-z])/i.exec(p.name || '');
+    p._size = size ? size[1] + size[2].toLowerCase().replace(/^(gms?|gram|gr)$/, 'g').replace('ltr', 'l') : '';
+    p._unit = line.unit_label;
+    p._rate = line.rate;
+    p._max = this.maxUnitQty(line);
+    p._qty = null;
+    // Last time is stored per base unit; offer it only if it is a whole number
+    // of the unit this line will be sold in.
+    const f = +line.factor || 1;
+    const last = +(((+p.last_qty || 0) / f).toFixed(3));
+    p._last = last > 0 && Number.isInteger(last) ? last : 0;
+    p._lastRate = (+p.last_rate || 0) * f;
+  }
+
+  /** Move to a row's quantity box. Rows already on screen are focused at once,
+   *  not on a timer: a fast typist's next digits must land in the new box. */
+  private focusPick(from: number, step = 1) {
+    const go = (): boolean => {
+      const boxes = this.pickInputs?.toArray().map(r => r.nativeElement) || [];
+      if (boxes.length !== this.filteredProducts.length) return false;   // not drawn yet
+      for (let i = from; i >= 0 && i < boxes.length; i += step) {
+        if (boxes[i].disabled) continue;
+        this.selectedIndex = i;
+        boxes[i].focus();
+        boxes[i].select();
+        boxes[i].scrollIntoView({ block: 'nearest' });
+        return true;
+      }
+      if (step < 0) this.searchInputRef?.nativeElement.focus();
+      return true;
+    };
+    if (!go()) { this.cdr.detectChanges(); go(); }
+  }
+
+  onPickInput(p: any, el: HTMLInputElement) {
+    const clean = el.value.replace(/[^\d.]/g, '');
+    if (clean !== el.value) el.value = clean;
+    p._qty = clean ? +clean : null;
+  }
+
+  onPickKeyDown(event: KeyboardEvent, p: any, i: number) {
+    const el = event.target as HTMLInputElement;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      // A barcode scanned while the cursor sits here is not a quantity.
+      if (/^\d{7,}$/.test(el.value)) {
+        const code = el.value;
+        p._qty = null;
+        el.value = '';
+        this.scanInProgress = true;
+        this.lookupBarcode(code);
+        return;
+      }
+      const last = !this.filteredProducts.slice(i + 1).some(x => x._max >= 1);
+      if (event.ctrlKey || event.metaKey || last) this.commitPicks();
+      else this.focusPick(i + 1);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.focusPick(i + 1);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.focusPick(i - 1, -1);
+    } else if (event.key === ' ') {
+      event.preventDefault();
+      this.useLast(p);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      this.closeProductList();
+    }
+  }
+
+  /** Space / tap on "last time": the quantity this customer took before. */
+  useLast(p: any) {
+    if (p._last > 0) p._qty = Math.min(p._last, p._max);
+  }
+
+  stepPick(p: any, by: number) {
+    const n = Math.max(0, Math.min(p._max, (+p._qty || 0) + by));
+    p._qty = n || null;
+  }
+
+  /** Put every typed quantity on the bill, then back to search for the next. */
+  commitPicks(): boolean {
+    const rows = this.pickedRows();
+    if (!rows.length) {
+      this.showToast(this.translate.instant('sales.pick_none'), 'error');
+      this.focusPick(0);
+      return false;
+    }
+    // Last first: lines are added on top, so the bill keeps the list's order.
+    const added = [...rows].reverse().filter(p => this.addWithQty(p, +p._qty)).length;
+    rows.forEach(p => p._qty = null);
+    this.closeProductList();
+    // The box is cleared on the next render; clear it now so text typed
+    // straight away is not joined to the old search.
+    if (this.searchInputRef) this.searchInputRef.nativeElement.value = '';
+    if (added === rows.length) this.showToast(this.translate.instant('sales.pick_added', { n: added }), 'success');
+    return added > 0;
+  }
+
+  /** Add `qty` of a product, or that many more if it is already on the bill. */
+  private addWithQty(product: any, qty: number): boolean {
+    let line = this.items.find(i => i.product_id === product.id);
+    const isNew = !line;
+    if (!line) {
+      line = this.newLine(product);
+      this.applyLineUnits(line, product);
+      line.quantity = 0;
+    }
+    const max = this.maxUnitQty(line);
+    if (max < 1) {
+      this.showToast(this.translate.instant('sales.out_of_stock_named', { name: product.name }), 'error');
+      return false;
+    }
+    line.quantity = (+line.quantity || 0) + qty;
+    const over = line.quantity > max;
+    this.clampQuantity(line);   // says so when stock caps it
+    if (isNew) this.items.unshift(line);
+    return !over;
+  }
+
+  /** The one product meant by `term`: a barcode hit, a lone match, or the only
+   *  match whose size is exactly a number typed ("40" → 40g, not 140g). */
+  private onlyMatch(res: any[], term: string): any | null {
+    const byCode = res.find(p => p.barcode === term);
+    if (byCode) return byCode;
+    if (res.length === 1) return res[0];
+    const nums = term.split(/\s+/).slice(1).map(w => parseFloat(w)).filter(n => n > 0);
+    const sized = res.filter(p => {
+      const m = /(\d+(?:\.\d+)?)\s*(?:kg|gms?|gram|gr|g|ml|ltr|l)(?![a-z])/i.exec(p.name || '');
+      return m && nums.includes(+m[1]);
+    });
+    return sized.length === 1 ? sized[0] : null;
   }
 
   /**
@@ -740,27 +923,47 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   onCameraScan(code: string) {
     this.scanInProgress = true;
     this.productSearch = '';
-    this.filteredProducts = [];
+    this.filteredProducts = this.pickedRows();
     this.lookupBarcode(code);
   }
 
-  private lookupBarcode(sku: string) {
-    this.api.get(`/products/search?q=${encodeURIComponent(sku)}`).subscribe({
+  private lookupBarcode(sku: string, qty = 0) {
+    this.searchProducts(sku).subscribe({
       next: (res: any) => {
         this.scanInProgress = false;
         this.searching = false;
-        this.filteredProducts = [];
+        this.filteredProducts = this.pickedRows();
         if (!res?.length) {
           this.showToast(this.translate.instant('sales.not_found_sku', { sku }), 'error');
           return;
         }
-        const product = res.find((p: any) => p.barcode === sku) ?? res[0];
+        const product = this.onlyMatch(res, sku);
+        if (!product) {
+          // Several sizes: never guess — list them for the cashier to fill in.
+          this.showMatches(res, sku);
+          if (!this.filteredProducts.length) {
+            this.closeProductList();
+            this.showToast(this.translate.instant('sales.pick_all_on_bill'), 'error');
+            return;
+          }
+          this.productSearch = sku;
+          if (qty) this.showToast(this.translate.instant('sales.pick_which', { n: this.filteredProducts.length }), 'error');
+          this.focusPick(Math.max(this.selectedIndex, 0));
+          return;
+        }
+        if (qty) {
+          if (this.addWithQty(product, qty)) {
+            this.showToast(`${product.name} × ${qty}`, 'success');
+          }
+          this.focusSearch();
+          return;
+        }
         this.addOrIncrement(product);
       },
       error: () => {
         this.scanInProgress = false;
         this.searching = false;
-        this.filteredProducts = [];
+        this.filteredProducts = this.pickedRows();
         this.showToast(this.translate.instant('sales.not_found_sku', { sku }), 'error');
       }
     });
@@ -816,6 +1019,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!this.items.find(i => i.product_id === product.id)) {
       const line: any = this.newLine(product);
       this.applyLineUnits(line, product);
+      if (+product._qty > 0) { line.quantity = +product._qty; this.clampQuantity(line); }
       this.items.unshift(line);
       this.showToast(this.translate.instant('sales.added_named', { name: product.name }), 'success');
     }
@@ -833,6 +1037,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Close the search results (✕ button or Ctrl+Enter). */
   closeProductList(focusQty = false) {
     this.filteredProducts = [];
+    this.listFor = '';
     this.productSearch = '';
     this.selectedIndex = -1;
     this.searching = false;
@@ -949,7 +1154,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** One tap: cash, paid in full, save. */
   quickCashSale() {
-    if (this.saving || !this.items.length) return;
+    if (this.saving || this.flushPicks() || !this.items.length) return;
     this.payment_method = 'CASH';
     this.paid_amount = this.payable;
     this.cashReceived = this.payable;
@@ -957,12 +1162,23 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   closeSheet() { this.sheetOpen = false; }
 
+  /** Quantities typed in the list but not added must not be lost on save: put
+   *  them on the bill and stop, so the new total is seen before saving. */
+  private flushPicks(): boolean {
+    if (!this.pickedCount) return false;
+    const n = this.pickedCount;
+    this.commitPicks();
+    this.toast.warning(this.translate.instant('sales.pick_check_total', { n }));
+    return true;
+  }
+
   itemCount(): number {
     return this.items.reduce((sum, i) => sum + (+i.quantity || 0), 0);
   }
 
   submit() {
     if (this.saving) return;   // block double-click / repeated F9
+    if (this.flushPicks()) return;
     // Every sale must be booked against a registered customer
     if (!this.customer_id || this.customer_id <= 0) {
       this.toast.warning(this.translate.instant('sales.select_customer_first'));
@@ -1069,6 +1285,7 @@ export class SalesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Park this bill and start a fresh one (F6). */
   holdBill() {
+    if (this.pickedCount) this.commitPicks();
     if (!this.items.length) {
       this.toast.warning(this.translate.instant('sales.hold_empty'));
       return;

@@ -638,7 +638,18 @@
     "portal_loaded": "Online order #{{id}} loaded. Check prices and complete the sale.",
     "portal_short": "{{n}} products are short in stock, so their quantity was reduced. Buy them first if you want to send the full order.",
     "portal_closed": "Online order #{{id}} is already closed",
-    "fix_loaded": "Bill {{no}} is back on screen — correct it and save again."
+    "fix_loaded": "Bill {{no}} is back on screen — correct it and save again.",
+    "pick_next": "next size",
+    "pick_last_key": "same as last time",
+    "pick_last": "Last: {{n}} · ৳{{rate}}",
+    "pick_add": "Add {{n}} to bill",
+    "pick_added": "{{n}} product(s) added to the bill",
+    "pick_none": "Type a quantity first",
+    "pick_which": "{{n}} sizes match — type the quantity on the right one",
+    "pick_all_on_bill": "All matches are already on the bill",
+    "pick_check_total": "{{n}} product(s) you had typed were just added. Check the total, then save again.",
+    "sc_pick_add": "Add the typed quantities to the bill",
+    "sc_pick_line": "Add 24 of one size in one line"
   },
   "sales_list": {
     "title": "Sales History",

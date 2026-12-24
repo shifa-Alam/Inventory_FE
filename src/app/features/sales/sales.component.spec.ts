@@ -245,7 +245,87 @@ describe('SalesComponent', () => {
     });
   });
 
-  // ── Price tier: wholesale customers get the wholesale price ──
+  // ── Fast entry: "snickers" → a quantity on each size, all at once ──
+  describe('quantities in the search list', () => {
+    let http: HttpTestingController;
+    const row = (id: number, name: string, extra: any = {}) =>
+      ({ id, name, current_stock: 100, mrp: 0, sale_price: 10, wholesale_price: 0, ...extra });
+    const sizes = () => [row(1, 'SNICKERS-11.5GM'), row(2, 'SNICKERS-22G'), row(3, "Snicker's 40g", { last_qty: 24, last_rate: 118 })];
+    const enter = (text: string, res: any[]) => {
+      component.productSearch = text;
+      component.onKeyDown(key('Enter'));
+      const req = http.expectOne(r => r.url.includes('/products/search'));
+      req.flush(res);
+      return req.request.params;
+    };
+    beforeEach(() => http = TestBed.inject(HttpTestingController));
+
+    it('lists several sizes instead of guessing one', () => {
+      enter('snic', sizes());
+      expect(component.items.length).toBe(0);
+      expect(component.filteredProducts.map(p => p._size)).toEqual(['11.5g', '22g', '40g']);
+    });
+
+    it('adds every typed quantity in list order and skips blanks', () => {
+      enter('snic', sizes());
+      component.filteredProducts[0]._qty = 40;
+      component.filteredProducts[2]._qty = 24;
+      component.commitPicks();
+      expect(component.items.map(i => [i.product_id, i.quantity])).toEqual([[1, 40], [3, 24]]);
+      expect(component.filteredProducts.length).toBe(0);
+    });
+
+    it('"snic 40 *24" adds 24 of the 40g in one line, and more on repeat', () => {
+      const res = [row(3, "Snicker's 40g"), row(4, 'Snickers 140g')];
+      expect(enter('snic 40 *24', res).get('q')).toBe('snic 40');
+      enter('snic 40 *6', res);
+      expect(component.items.map(i => [i.product_id, i.quantity])).toEqual([[3, 30]]);
+    });
+
+    it('"snic *24" is ambiguous: nothing is added', () => {
+      enter('snic *24', sizes());
+      expect(component.items.length).toBe(0);
+      expect(component.filteredProducts.length).toBe(3);
+    });
+
+    it('a scanned barcode still goes straight to the bill', () => {
+      enter('8901234567', [row(9, 'Oreo', { barcode: '8901234567' })]);
+      expect(component.items.map(i => i.product_id)).toEqual([9]);
+    });
+
+    it('last time is only filled in when asked, and never above stock', () => {
+      enter('snic', sizes());
+      const p = component.filteredProducts[2];
+      expect(p._qty).toBeNull();
+      component.useLast(p);
+      expect(p._qty).toBe(24);
+      p._max = 5;
+      component.useLast(p);
+      expect(p._qty).toBe(5);
+    });
+
+    it('caps at stock', () => {
+      enter('snic 40 *500', [row(3, "Snicker's 40g")]);
+      expect(component.items[0].quantity).toBe(100);
+    });
+
+    it('keeps typed quantities while searching the next product', () => {
+      enter('snic', sizes());
+      component.filteredProducts[1]._qty = 32;
+      enter('oreo', [row(7, 'Oreo 41g'), row(8, 'Oreo 120g')]);
+      expect(component.filteredProducts.map(p => p.id)).toEqual([2, 7, 8]);
+    });
+
+    it('saving with quantities still in the list adds them and does not save yet', () => {
+      component.customer_id = 5;
+      enter('snic', sizes());
+      component.filteredProducts[1]._qty = 32;
+      component.submit();
+      expect(component.items.map(i => i.product_id)).toEqual([2]);
+      http.expectNone(r => r.method === 'POST');
+    });
+  });
+
   describe('multi-pick search list', () => {
     const p = (id: number) => ({ id, name: 'P' + id, current_stock: 10, mrp: 0, sale_price: 50, wholesale_price: 0 });
 
@@ -307,6 +387,7 @@ describe('SalesComponent', () => {
     });
   });
 
+  // ── Price tier: wholesale customers get the wholesale price ──
   describe('price tier', () => {
     const product = (over: any = {}) => ({
       id: 10, name: 'Mirzapore 400g', current_stock: 50, mrp: 250,
